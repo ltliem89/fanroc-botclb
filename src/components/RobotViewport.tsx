@@ -4,6 +4,7 @@ import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import {
   ARM_LEN_MM,
+  SCREW_SPEED_RAD_S,
   TRENCH_SPECS,
   type RobotPose,
 } from '../data/robotSpec';
@@ -46,6 +47,10 @@ export interface SimTelemetry {
   flapDir: '—' | 'trái' | 'phải';
   climbState: 'chưa leo' | 'hoãn leo';
   interlockOk: boolean;
+  /** Lệnh 06 §6.3 — trình tự cắm cờ LÁI-TRƯỚC-HẠ-SAU: quãng robot đã lái tiến (mm, 0→16) + đáy cột cờ Z (mm, ≥165 trong lúc lái, 130 khi cắm) + kiểm tra cột–mặt núi (đáy cột ≥ mặt núi khi lái). */
+  flagDriveMm: number;
+  flagPoleBottomZMm: number;
+  flagColumnCheckOk: boolean;
 }
 
 export interface RobotViewportHandle {
@@ -101,8 +106,8 @@ const SIM_CAM_TARGET = new THREE.Vector3(20, 165, -155);
 /** Lỗ cờ: spec Y=-204,5, miệng Z=160 → three z=-344,5. */
 const PEAK_HOLE_Z_THREE = -140 - TRENCH_SPECS.PEAK.frontDistMm;
 
-/** Điểm chờ lấy bóng/cờ: spec (140,−188,5,200) → three (0,200,−328,5). */
-const WAIT_POINT = new THREE.Vector3(0, 200, -328.5);
+/** Điểm chờ lấy bóng: VỊ TRÍ NGHỈ THẬT của bóng trong cốc — spec (140,−169,2,212,5) → three (0,212,5,−309,1). Lệnh 07 §2: điểm chờ dời về (Y −169,2, Z 207,0); tâm cốc + 5,5 mm Z (tâm cốc Z=207,0). Lệnh 06 §6.2: WAIT_POINT cũ (0,205,5,−328,5) là tâm cốc cũ, làm bóng chìm 5,5 mm qua đáy cốc ở chặng pick/carry/place. */
+const WAIT_POINT = new THREE.Vector3(0, 212.5, -309.1);
 
 const ZONE_SCORE: Record<'fire' | 'R1' | 'R2', number> = {
   fire: 5,
@@ -110,48 +115,59 @@ const ZONE_SCORE: Record<'fire' | 'R1' | 'R2', number> = {
   R2: TRENCH_SPECS.R2.score,
 };
 
-/** Góc tay (yaw, elev) theo tư thế — tay cứng 350 mm, trục tháp (140,140,318).
- * Cất elev −59,0° (không phải −58°): −58° cho bao 301,1 mm — VI PHẠM R01 1,1 mm;
- * −59,5° đáy cốc chạm sàn −1,07 mm ở trục 318 (Lệnh 03, hiệu chỉnh Lệnh 04). */
+/** Góc tay (yaw, elev) theo tư thế — tay cứng 328,5 mm (Lệnh 07 §2 — cũ 350 mm),
+ * trục tháp (140,140,318).
+ * Tư thế cất STOW_UP (Lệnh 06 §3.3): yaw 45°, elev +66,4° — tay LÊN, cốc ở
+ * trong thân, bao 280×297×657,2 mm, vừa R01 (Lệnh 07 §7: số cũ 655,7 thiếu boss
+ * đầu Ø28). Cất cũ (45°, −59,0°) VOID: cốc thò ra ngoài thân, xuyên 2 vách
+ * 27,47 mm (N-P0-16). */
 const POSE_ANGLES: Record<RobotPose, { yawDeg: number; elevDeg: number }> = {
-  stowed: { yawDeg: 45, elevDeg: -59.0 },
-  exploded: { yawDeg: 45, elevDeg: -59.0 },
+  stowed: { yawDeg: 45, elevDeg: 66.4 },
+  exploded: { yawDeg: 45, elevDeg: 66.4 },
   flag: { yawDeg: 0, elevDeg: -19.8 },
-  reach_r2: { yawDeg: 0, elevDeg: -40.0 },
+  reach_r2: { yawDeg: 0, elevDeg: -41.85 }, // Lệnh 07 §0.1 — bộ (C)
 };
 
-/** Góc đặt bóng theo vùng (yaw 0°): lửa −53,7° · R1 −55,0° · R2 −40,0°.
- * R1 −55,0° (thật −55,02° = atan(293/205); Lệnh 04 — cũ −53,9° sai 1,1°): cốc cách
- * tâm bóng 7,6 mm (tới gần nhất), thả rơi 6,3 mm < 13,8 mm nên đặt được. Góc cũ
- * −53,9° cho 10,28 mm / rơi 10,2 mm — ghi chú cũ ghi "7,6 mm" ở góc đó là SAI.
- * Lửa −53,7°: thả rơi 15,9 mm xuống sàn — CHƯA CÓ giới hạn rơi cho Vùng lửa. */
+/** Góc đặt bóng theo vùng (yaw 0°) — LỆNH 07 §0.1: CHỈ dùng bộ KẾT HỢP (C):
+ * lửa −59,01° · R1 −60,61° · R2 −41,85° (tầm với 326,9 / 327,2 / 326,9 mm ≤ 328,5;
+ * vị trí cốc (Y −20,4, Z 33,2) / (−103,7, 99,7) / (−28,3, 37,8)).
+ * Bộ (A) tay ngắn chưa bù rãnh (−60,78° / −42,12° / −59,18°) và bộ (B) bù rãnh
+ * trên tay 350 mm cũ (−54,46° / −38,60° / −53,18°) CHỈ để phân tích — KHÔNG TRỘN.
+ * ⚠️ Bộ (C) CHƯA được script sat_lenh07_bot2.py tính lại — kiểm chứng độc lập PHẢI
+ * tính lại bộ (C) từ vị trí cốc + tầm với trước khi chốt (Lệnh 07 §12).
+ * Góc cũ (trước Lệnh 07): lửa −53,7° / R1 −55,0° / R2 −39,0°. Rơi vật lý sau bù
+ * lún rãnh 1,90 mm: R1 11,8 mm (< 13,8, biên 2,0 mm) · R2 +3,3 mm · lửa 21,4 mm
+ * (CHƯA CÓ giới hạn rơi cho Vùng lửa). Định nghĩa rơi vật lý = (tâm cốc Z + 5,5)
+ * − tâm bóng đích (Lệnh 05 §3). */
 const PLACE_ELEV: Record<'fire' | 'R1' | 'R2', number> = {
-  fire: -53.7,
-  R1: -55.0,
-  R2: -40.0,
+  fire: -59.01,
+  R1: -60.61,
+  R2: -41.85,
 };
 
 /**
  * Lịch bóng 14 bóng (§B.5, nhịp 4,5 s/bóng — vít tải 133,3 rpm, 3 s/bóng qua ống):
- * Lượt 1 (10–35 s): 4 cam → lửa · Lượt 2 (35–75 s): 3 cam + 1 xanh R1 ·
- * Lượt 3 (75–120 s): 3 cam + 1 xanh R1 · Lượt 4 (120–160 s): 2 xanh R2 + cờ ·
- * 160–180 s: lượt bóng bổ sung / kết thúc sớm (leo HOÃN, O-3 — nhánh 220đ).
+ * LỆNH 07 §5.2: cắm cờ SỚM 10–30 s (bắt buộc hình học) nên bóng DỜI +20 s so với
+ * lịch cũ — bóng 30–162 s: Lượt 1 (30–55 s): 4 cam → lửa ·
+ * Lượt 2 (55–95 s): 3 cam + 1 xanh R1 · Lượt 3 (95–140 s): 3 cam + 1 xanh R1 ·
+ * Lượt 4 (140–162 s): 2 xanh R2 (cờ đã cắm 10–30 s) ·
+ * 162–180 s: lượt bóng bổ sung / kết thúc sớm (leo HOÃN, O-3 — nhánh 220đ).
  */
 const BALL_SCHEDULE: { start: number; zone: 'fire' | 'R1' | 'R2' }[] = [
-  { start: 10, zone: 'fire' },
-  { start: 14.5, zone: 'fire' },
-  { start: 19, zone: 'fire' },
-  { start: 23.5, zone: 'fire' },
-  { start: 36, zone: 'fire' },
-  { start: 40.5, zone: 'fire' },
-  { start: 45, zone: 'fire' },
-  { start: 49.5, zone: 'R1' },
-  { start: 76, zone: 'fire' },
-  { start: 80.5, zone: 'fire' },
-  { start: 85, zone: 'fire' },
-  { start: 89.5, zone: 'R1' },
-  { start: 122, zone: 'R2' },
-  { start: 126.5, zone: 'R2' },
+  { start: 30, zone: 'fire' },
+  { start: 34.5, zone: 'fire' },
+  { start: 39, zone: 'fire' },
+  { start: 43.5, zone: 'fire' },
+  { start: 56, zone: 'fire' },
+  { start: 60.5, zone: 'fire' },
+  { start: 65, zone: 'fire' },
+  { start: 69.5, zone: 'R1' },
+  { start: 96, zone: 'fire' },
+  { start: 100.5, zone: 'fire' },
+  { start: 105, zone: 'fire' },
+  { start: 109.5, zone: 'R1' },
+  { start: 142, zone: 'R2' },
+  { start: 146.5, zone: 'R2' },
 ];
 
 /** Chu trình 1 bóng (11 s): hút 1,5 · vít 3,0 · đọc 0,5 · khay 1,0 · máng 1,5 · gắp 1,0 · mang 2,0 · đặt 0,5. */
@@ -517,10 +533,11 @@ export const RobotViewport = forwardRef<RobotViewportHandle, RobotViewportProps>
 
       let curExplode = 0;
       let curYawDeg = 45;
-      let curElevDeg = -59.0;
+      let curElevDeg = 66.4; // STOW_UP (Lệnh 06 §3.3)
       let curChute1 = Math.PI / 2;
       let curChute2 = -Math.PI;
       let curFlagArmRad = Math.PI / 2;
+      let curCamRad = 0; // đĩa cam S5 (Lệnh 07 §4) — xoay theo targetCamRad
       let curFlapRad = 0;
       let curHookRad = 0;
       let handledResetCount = 0;
@@ -568,7 +585,7 @@ export const RobotViewport = forwardRef<RobotViewportHandle, RobotViewportProps>
         }
       };
 
-      /** Vị trí đầu cốc (three.js) từ góc yaw/elev — tay cứng 350 mm, trục (0,318,0). */
+      /** Vị trí đầu cốc (three.js) từ góc yaw/elev — tay cứng 328,5 mm (Lệnh 07 §2 — cũ 350 mm), trục (0,318,0). */
       const cupTipAt = (yawDeg: number, elevDeg: number, out: THREE.Vector3): THREE.Vector3 => {
         const yaw = THREE.MathUtils.degToRad(yawDeg);
         const elev = THREE.MathUtils.degToRad(elevDeg);
@@ -630,7 +647,7 @@ export const RobotViewport = forwardRef<RobotViewportHandle, RobotViewportProps>
         // Mục tiêu mặc định (tư thế xem tĩnh)
         let targetYawDeg = POSE_ANGLES[s.pose].yawDeg;
         let targetElevDeg = POSE_ANGLES[s.pose].elevDeg;
-        let flagState: 'holster' | 'presented' | 'carried' | 'planted' = 'holster';
+        let flagState: 'holster' | 'approach' | 'carried' | 'planted' = 'holster';
         let rollerSpeed = 0;
         let screwSpeed = 0;
         let wheelSpeed = 0;
@@ -638,6 +655,7 @@ export const RobotViewport = forwardRef<RobotViewportHandle, RobotViewportProps>
         let targetChute1 = Math.PI / 2;
         let targetChute2 = -Math.PI;
         let targetFlagArmRad = Math.PI / 2;
+        let targetCamRad = 0; // đĩa cam S5 (Lệnh 07 §4): 0° → 180° (4 bước 45°)
         let targetFlapRad = 0;
         let targetHookRad = 0;
         let climbState: SimTelemetry['climbState'] = 'chưa leo';
@@ -645,7 +663,7 @@ export const RobotViewport = forwardRef<RobotViewportHandle, RobotViewportProps>
         if (!s.simMode) {
           if (s.pose === 'flag') {
             flagState = 'carried';
-            targetFlagArmRad = 0; // Giá cờ đã mở ra điểm chờ
+            targetFlagArmRad = THREE.MathUtils.degToRad(13); // Cờ ở chốt tiếp cận α=13° (Lệnh 06 §5)
           }
           if (s.pose !== 'exploded' && curExplode < 0.05) {
             rollerSpeed = 2.6;
@@ -683,9 +701,9 @@ export const RobotViewport = forwardRef<RobotViewportHandle, RobotViewportProps>
             phaseLabel = 'Thử T8 — dừng vít giữa chừng (0–16 s)';
             climbState = 'hoãn leo';
             targetYawDeg = 45;
-            targetElevDeg = -59.0;
+            targetElevDeg = 66.4; // STOW_UP (Lệnh 06 §3.3)
             if (t < 3) {
-              activeStepLabel = 'Vít tải nâng 3 bóng lên giữa ống (u=0,30 / 0,50 / 0,70) — 133,3 rpm';
+              activeStepLabel = 'Vít tải nâng 3 bóng lên giữa ống (u=0,30 / 0,50 / 0,70) — 150 rpm (beltRatioM3 1,25 × TT có tải 120 rpm)';
             } else if (t < 13) {
               activeStepLabel = 'VÍT DỪNG 10 s — lá một chiều PETG giữ bóng, 0 bóng tụt quá 45 mm (tụt tối đa 22,5 mm)';
             } else {
@@ -693,40 +711,113 @@ export const RobotViewport = forwardRef<RobotViewportHandle, RobotViewportProps>
             }
           } else if (t < 10) {
             targetYawDeg = 45;
-            targetElevDeg = -59.0;
+            targetElevDeg = 66.4; // STOW_UP (Lệnh 06 §3.3)
             wheelSpeed = t > 4 ? 1.5 : 0;
             if (t > 4) activeStepLabel = 'Di chuyển tới vạch xuất phát · Bánh M1/M2 chạy';
-          } else if (t < 35) {
-            phaseLabel = 'Lượt 1/4 · 4 bóng Cam → Vùng lửa (10–35 s)';
-          } else if (t < 75) {
-            phaseLabel = 'Lượt 2/4 · 3 Cam + 1 Xanh R1 (35–75 s)';
-          } else if (t < 120) {
-            phaseLabel = 'Lượt 3/4 · 3 Cam + 1 Xanh R1 (75–120 s)';
-          } else if (t < 160) {
-            phaseLabel = 'Lượt 4/4 · 2 Xanh R2 + cắm cờ (120–160 s)';
+          } else if (t < 30) {
+            phaseLabel = 'Cắm cờ SỚM (10–30 s) — BẮT BUỘC hình học (Lệnh 07 §5.2)';
+            // 10–12 s: yaw về 0° ở +66,4° (D4) + mở cờ; 12–14 s: hạ D5;
+            // 14–30 s: lái + cắm (xem khối cờ bên dưới).
+            if (t < 12) {
+              targetYawDeg = 0;
+              targetElevDeg = 66.4;
+            } else {
+              targetYawDeg = 0;
+              targetElevDeg = -19.8;
+            }
+          } else if (t < 55) {
+            phaseLabel = 'Lượt 1/4 · 4 bóng Cam → Vùng lửa (30–55 s)';
+          } else if (t < 95) {
+            phaseLabel = 'Lượt 2/4 · 3 Cam + 1 Xanh R1 (55–95 s)';
+          } else if (t < 140) {
+            phaseLabel = 'Lượt 3/4 · 3 Cam + 1 Xanh R1 (95–140 s)';
+          } else if (t < 162) {
+            phaseLabel = 'Lượt 4/4 · 2 Xanh R2 (140–162 s) — cờ đã cắm 10–30 s';
           } else {
-            // Leo HOÃN (Lệnh 03, O-3): 20 s cuối là lượt bóng bổ sung / kết thúc sớm.
+            // Leo HOÃN (Lệnh 03, O-3): 18 s cuối là lượt bóng bổ sung / kết thúc sớm.
             // Móc/tời giữ nhãn CHƯA CHỨNG MINH, robot KHÔNG nâng lên, không claimed T4.
-            phaseLabel = 'Lượt bóng bổ sung / kết thúc sớm (160–180 s)';
+            phaseLabel = 'Lượt bóng bổ sung / kết thúc sớm (162–180 s)';
             climbState = 'hoãn leo';
             targetYawDeg = 0;
             targetElevDeg = -19.8;
-            activeStepLabel = 'Leo HOÃN (O-3): móc/tời CHƯA CHỨNG MINH — 20 s cuối lượt bóng bổ sung hoặc kết thúc sớm, điểm trận 220đ (×1,00).';
+            activeStepLabel = 'Leo HOÃN (O-3): móc/tời CHƯA CHỨNG MINH — 18 s cuối lượt bóng bổ sung hoặc kết thúc sớm, điểm trận 220đ (×1,00).';
           }
 
-          // --- Cờ (lượt 4): giá giữ gập đưa cờ ra điểm chờ 136–140 s, gắp, cắm 150–152 s
-          if (t >= 136 && t < 140) {
-            flagState = 'presented';
-            targetFlagArmRad = 0; // Tay bình hành B15 mở ra điểm chờ
-            activeStepLabel = 'Giá giữ cờ B15 gập ra — đưa cờ tới điểm chờ (140,−188,5,200)';
-          } else if (t >= 140 && t < 150) {
+          // --- Cờ SỚM (Lệnh 07 §5.2 — BẮT BUỘC hình học): mở cờ 10–12 s → hạ D5
+          // 12–14 s → lái + cắm 14–30 s → bóng 30–162 s. Cắm muộn thì hạ D5 sẽ
+          // VA CỘT (N-P0-19) và không thể cắm cờ (điểm chờ bị cốc chiếm).
+          // Thứ tự mở bắt buộc: cờ → máng A → máng B → chốt tiếp cận (cam S5 4 nấc).
+          // Cờ do RÃNH V + C-CLIP trên giá B15 giữ — "cốc kẹp cột" là SAI hình học
+          // (Lệnh 07 §1.4): cốc KHÔNG kẹp cột; cột đi qua rãnh đĩa B14, giá B15 giữ
+          // cờ trong suốt lúc lái. Sim không dịch chuyển đế robot — bước lái 16 mm
+          // thể hiện trên cột cờ (three z −323,9 → −339,9; spec Y −183,9 → −199,9 —
+          // tâm lỗ −204,5, chênh 4,6 mm trong lỗ Ø45; số lái chính xác 20,6 mm,
+          // chờ V-29 — sim giữ 16 mm theo Lệnh 06 §6.3).
+          // Đĩa cam S5 (Lệnh 07 §4): 4 bước 45° — cờ 10–12 s → máng A 26–27 s →
+          // máng B 27–28 s → chốt tiếp cận 28–30 s (tổng 180°).
+          let flagDriveMm = 0;
+          let flagPoleBottomZMm = 308.5; // cột gập ở holster: đáy Z=308,5
+          // targetCamRad đã khai báo ở trên (đĩa cam S5: 0° → 180°, 4 bước 45°)
+          let camStepLabel = 'cam S5: chờ';
+          if (s.t8TestMode) {
+            // Thử T8 chỉ thử vít tải — cờ ở holster, không mở.
+          } else if (t >= 10 && t < 12) {
+            flagState = 'approach';
+            targetFlagArmRad = THREE.MathUtils.degToRad(13);
+            const u = (t - 10) / 2;
+            flagPoleBottomZMm = 308.5 + (170.2 - 308.5) * u;
+            targetCamRad = THREE.MathUtils.degToRad(45 * u);
+            camStepLabel = 'cam S5 bước 1/4 (0°→45°): nhả chốt CỜ';
+            activeStepLabel = 'MỞ CỜ (Lệnh 07 §5.2): giá cờ B15 mở tới chốt tiếp cận α=13° — đáy cột Z 170,2 mm (mở cờ TRƯỚC máng A/B) · ' + camStepLabel;
+          } else if (t >= 12 && t < 14) {
+            flagState = 'approach';
+            targetFlagArmRad = THREE.MathUtils.degToRad(13);
+            flagPoleBottomZMm = 170.2;
+            targetCamRad = THREE.MathUtils.degToRad(45);
+            camStepLabel = 'cam S5: xong bước 1 (45°) — chốt cờ đã nhả';
+            activeStepLabel = 'HẠ D5 (Lệnh 07 §5.2): tay hạ từ STOW_UP +66,4° xuống điểm chờ −19,8° — cốc hạ quanh cột cờ qua rãnh đĩa B14 (N-P0-19: rãnh theo lệnh DỪNG — xem báo cáo)';
+          } else if (t >= 14 && t < 26) {
             flagState = 'carried';
-            activeStepLabel = 'Cốc Ø60 kẹp giữa cột cờ (tâm cốc 188,5 mm ngoài mặt trước, biên R01 1,5 mm)';
-          } else if (t >= 150) {
+            targetFlagArmRad = THREE.MathUtils.degToRad(13);
+            flagPoleBottomZMm = 165;
+            targetCamRad = THREE.MathUtils.degToRad(45);
+            activeStepLabel = 'Cờ theo giá B15 (rãnh V + C-clip giữ cột — cốc KHÔNG kẹp cột), giữ cao đáy Z=165 mm — lái tới núi';
+          } else if (t >= 26 && t < 27) {
+            flagState = 'carried';
+            targetFlagArmRad = THREE.MathUtils.degToRad(13);
+            flagPoleBottomZMm = 165;
+            targetCamRad = THREE.MathUtils.degToRad(45 + 45 * (t - 26));
+            camStepLabel = 'cam S5 bước 2/4 (45°→90°): nhả chốt MÁNG A';
+            activeStepLabel = 'Lái tới núi — ' + camStepLabel + ' (mở đường cho bóng lượt 1)';
+          } else if (t >= 27 && t < 28) {
+            flagState = 'carried';
+            targetFlagArmRad = THREE.MathUtils.degToRad(13);
+            flagDriveMm = 16 * ((t - 27) / 1);
+            flagPoleBottomZMm = 165;
+            targetCamRad = THREE.MathUtils.degToRad(90 + 45 * (t - 27));
+            camStepLabel = 'cam S5 bước 3/4 (90°→135°): nhả chốt MÁNG B';
+            activeStepLabel = `LÁI TRƯỚC 16 mm (Lệnh 06 §6.3): robot tiến tới Y≈−199,9, cột giữ cao đáy Z=165 mm (≥ mặt núi) — đã lái ${flagDriveMm.toFixed(1)}/16 mm · ${camStepLabel}`;
+          } else if (t >= 28 && t < 30) {
             flagState = 'planted';
+            targetFlagArmRad = 0; // hạ tay cờ về α=0° khi cắm
+            flagDriveMm = 16;
+            const u = (t - 28) / 2;
+            flagPoleBottomZMm = 165 + (130 - 165) * u;
+            targetCamRad = THREE.MathUtils.degToRad(135 + 45 * u);
+            camStepLabel = 'cam S5 bước 4/4 (135°→180°): nhả CHỐT TIẾP CẬN (α 13°→0°)';
+            activeStepLabel = 'CẮM CỜ: hạ cột xuống lỗ Ø45 (đáy 165 → 130 mm, đỉnh Z=270) — +20đ khi cắm xong · ' + camStepLabel;
+          } else if (t >= 30) {
+            flagState = 'planted';
+            targetFlagArmRad = 0;
+            flagDriveMm = 16;
+            flagPoleBottomZMm = 130;
             flagPlanted = true;
-            activeStepLabel = 'Cờ cắm vào lỗ Ø45 sâu 30 mm (đế Z=130, đỉnh Z=270) — +20đ';
+            targetCamRad = THREE.MathUtils.degToRad(180);
+            activeStepLabel = 'Cờ cắm vào lỗ Ø45 sâu 30 mm (đáy cột Z=130, đỉnh Z=270 — KHÔNG đế Ø42, Lệnh 07 §3) — +20đ · cam S5 xong 180° (4/4 bước)';
           }
+          // Kiểm tra cột–mặt núi: lúc lái (26–28 s) đáy cột phải ≥165 mm (mặt
+          // núi Z≈160 tại điểm chờ); lúc cắm (≥28 s) đáy hạ xuống lỗ là đúng.
+          const flagColumnCheckOk = t < 26 ? true : t < 28 ? flagPoleBottomZMm >= 165 : flagPoleBottomZMm >= 130;
 
           // --- Bóng: chu trình 11 s/bóng, nhịp 4,5 s
           const slotOffsets: Record<'fire' | 'R1' | 'R2', number> = { fire: 0, R1: 0, R2: 0 };
@@ -752,7 +843,7 @@ export const RobotViewport = forwardRef<RobotViewportHandle, RobotViewportProps>
                 if (t < 3) uu = (uPark / 3) * t;
                 else if (t < 13) uu = uPark - 0.075 * Math.min(1, (t - 3) / 0.5);
                 else uu = uPark - 0.075 + ((t - 13) / 3) * 0.075;
-                screwSpeed = t < 3 || t >= 13 ? 13.96 : 0;
+                screwSpeed = t < 3 || t >= 13 ? SCREW_SPEED_RAD_S : 0; // 150 rpm = beltRatioM3 1,25 × TT có tải 120 rpm (Lệnh 06 §6.4)
                 sampleScrewPositionLocal(THREE.MathUtils.clamp(uu, 0, 1), tmpPos2);
                 b.mesh.position.set(
                   screwBase.x + tmpPos2.x,
@@ -773,14 +864,14 @@ export const RobotViewport = forwardRef<RobotViewportHandle, RobotViewportProps>
               b.mesh.position.lerpVectors(floorPos, tmpPos2.set(-126, 20, -40), u);
               activeStepLabel = `Hút hông B07 (con lăn cao su, khe ~5 mm) — bóng #${idx + 1} (${b.color === 'blue' ? 'Xanh' : 'Cam'}) vào cửa vít`;
             } else if (stage === 'screw') {
-              screwSpeed = 13.96; // 133,3 rpm — đúng ngưỡng K-B2 (≤3 s/bóng)
+              screwSpeed = SCREW_SPEED_RAD_S; // 150 rpm — beltRatioM3 1,25 × TT có tải 120 rpm (Lệnh 06 §6.4; ngưỡng K-B2 133,3 rpm)
               sampleScrewPositionLocal(u, tmpPos2);
               b.mesh.position.set(
                 screwBase.x + tmpPos2.x,
                 screwBase.y + tmpPos2.y,
                 screwBase.z + tmpPos2.z
               );
-              activeStepLabel = `Vít tải Ø50/ống Ø56 nâng bóng #${idx + 1} — 6,67 vòng, 133,3 rpm; lá một chiều giữ bóng khi dừng (T8)`;
+              activeStepLabel = `Vít tải Ø50/ống Ø56 nâng bóng #${idx + 1} — 6,67 vòng, 150 rpm (2,67 s/bóng); lá một chiều giữ bóng khi dừng (T8)`;
             } else if (stage === 'reading') {
               tcsActive = true;
               tcsReading = 'đang đọc';
@@ -796,8 +887,12 @@ export const RobotViewport = forwardRef<RobotViewportHandle, RobotViewportProps>
               activeStepLabel = `Nắp lật S4 gạt ${flapDir} — bóng ${b.color === 'blue' ? 'Xanh' : 'Cam'} vào ngăn ${b.color === 'blue' ? 'B' : 'A'} khay B09 (2 ngăn, Z~300)`;
             } else if (stage === 'chute') {
               trayCount += 1;
+              // Mở máng THEO GIAI ĐOẠN (N-P2-07, Lệnh 07 §5.2): đoạn A mở trong
+              // 0–0,45 s (bóng trượt ngang từ ngăn khay ra đầu máng); đoạn B mở
+              // ở 0,45 s khi bóng bắt đầu lăn — KHÔNG mở đồng thời A+B.
+              const stageTime0 = u * 1.5;
               targetChute1 = -0.218; // Mở máng: đoạn A nghiêng −12,5° (Lệnh 03)
-              targetChute2 = 0.0785; // Đoạn B gập +4,5° so với A (tổng −8,0° — Lệnh 04)
+              targetChute2 = stageTime0 < 0.45 ? -Math.PI : 0.0785; // Đoạn B gập +4,5° so với A (tổng −8,0° — Lệnh 04), mở ở 0,45 s
               const compX = b.color === 'blue' ? -14 : -86;
               // LĂN VẬT LÝ (Lệnh 04 — chutePhysics.ts, thay lerp thẳng cũ che mất lỗi P0-1):
               // chặng máng dài 1,5 s: 0–0,45 s máng mở + bóng trượt ngang từ ngăn khay ra
@@ -821,7 +916,7 @@ export const RobotViewport = forwardRef<RobotViewportHandle, RobotViewportProps>
                   b.mesh.position.set(tx, ty, tz);
                 }
               }
-              activeStepLabel = `Máng trượt gập B09 mở (A 12,5° + B 8°) — bóng #${idx + 1} lăn vật lý xuống điểm chờ (140,−188,5,200), bay qua mép cốc vào trong`;
+              activeStepLabel = `Máng trượt gập B09 mở theo giai đoạn (A trước, B ở 0,45 s — N-P2-07) — bóng #${idx + 1} lăn vật lý xuống điểm chờ (140,−169,2,207), bay qua mép cốc vào trong`;
             } else if (stage === 'pick') {
               b.mesh.position.copy(WAIT_POINT);
               activeStepLabel = `Cốc Ø60 gimbal kẹp bóng #${idx + 1} tại điểm chờ (tay ở tư thế chờ −19,8°)`;
@@ -867,12 +962,11 @@ export const RobotViewport = forwardRef<RobotViewportHandle, RobotViewportProps>
           // Nhánh 220đ (hoãn leo, ×1,00 — Lệnh 03); chế độ thử T8 không tính điểm trận.
           const matchScore = s.t8TestMode ? score : score + 120;
 
-          // Liên động DR-3 KIỂM TRA THẬT (Lệnh 04 — không ghi cứng true): yaw chỉ được
-          // đổi khi tay dựng ≥66,4° (elev +66,4°) hoặc đã thu đúng tư thế gập
-          // (elev ≤ −58,5° — quét gập ở −59,0° cho 0 vi phạm ở mọi yaw).
+          // Liên động DR-3 KIỂM TRA THẬT (Lệnh 04 — không ghi cứng true; Lệnh 06:
+          // cất cũ −59° VOID nên bỏ nhánh elev ≤ −58,5°): yaw chỉ được đổi khi tay
+          // dựng ≥66,4° (elev +66,4° — tư thế cất STOW_UP cũng ở +66,4°).
           const yawChanging = Math.abs(targetYawDeg - curYawDeg) > 0.5;
-          const interlockOk =
-            !yawChanging || curElevDeg >= 66.4 || curElevDeg <= -58.5;
+          const interlockOk = !yawChanging || curElevDeg >= 66.4;
 
           const nowMs = performance.now();
           if (onSimTelemetryRef.current && nowMs - lastTelemetryPush > 100) {
@@ -895,22 +989,26 @@ export const RobotViewport = forwardRef<RobotViewportHandle, RobotViewportProps>
               flapDir,
               climbState,
               interlockOk,
+              flagDriveMm,
+              flagPoleBottomZMm,
+              flagColumnCheckOk,
             });
           }
         }
 
-        // Chuyển tư thế an toàn R01 (Lệnh 04 — DR-3): xoay yaw xong ở tư thế gập rồi
-        // mới nâng tay (và ngược lại: hạ tay xong rồi mới xoay yaw về cất). Nội suy
-        // đồng thời yaw+elev từ cất (45°,−59°) → chờ (0°,−19,8°) vi phạm R01 0,2 mm
-        // trong p∈[0,088; 0,153] (quét trong audit: transitionPathViolations).
+        // Chuyển tư thế an toàn R01 (Lệnh 06 — DR-3, STOW_UP): nâng tay lên +66,4°
+        // trước khi xoay yaw (và ngược lại: hạ tay xong rồi mới xoay yaw về cất).
+        // Nội suy đồng thời yaw+elev từ STOW_UP (45°,+66,4°) → chờ (0°,−19,8°)
+        // đi qua vùng elev thấp + yaw giữa → vi phạm R01 (quét trong audit:
+        // transitionPathViolations); đường tuần tự 0 vi phạm.
         let effTargetYawDeg = targetYawDeg;
         let effTargetElevDeg = targetElevDeg;
-        // Ra khỏi tư thế gập: giữ elev ở tư thế gập cho tới khi yaw xoay xong.
-        if (curElevDeg < -50 && targetElevDeg > -50 && Math.abs(curYawDeg - targetYawDeg) > 0.5) {
+        // Ra khỏi STOW_UP: giữ elev ở +66,4° cho tới khi yaw xoay xong.
+        if (curElevDeg >= 66.4 && targetElevDeg < 66.4 && Math.abs(curYawDeg - targetYawDeg) > 0.5) {
           effTargetElevDeg = curElevDeg;
         }
-        // Về tư thế gập: giữ yaw cho tới khi elev hạ xong về tư thế gập (≤ −58,5°).
-        if (targetElevDeg <= -58.5 && curElevDeg > -58.5) {
+        // Về STOW_UP: giữ yaw cho tới khi elev nâng xong lên +66,4°.
+        if (targetElevDeg >= 66.4 && curElevDeg < 66.4) {
           effTargetYawDeg = curYawDeg;
         }
         curYawDeg += (effTargetYawDeg - curYawDeg) * damp;
@@ -918,6 +1016,7 @@ export const RobotViewport = forwardRef<RobotViewportHandle, RobotViewportProps>
         curChute1 += (targetChute1 - curChute1) * damp;
         curChute2 += (targetChute2 - curChute2) * damp;
         curFlagArmRad += (targetFlagArmRad - curFlagArmRad) * damp;
+        curCamRad += (targetCamRad - curCamRad) * damp;
         curFlapRad += (targetFlapRad - curFlapRad) * damp;
         curHookRad += (targetHookRad - curHookRad) * damp;
 
@@ -931,6 +1030,7 @@ export const RobotViewport = forwardRef<RobotViewportHandle, RobotViewportProps>
         assembly.chutePivot2.rotation.x = curChute2;
         assembly.flagArmPivot.rotation.x = curFlagArmRad;
         assembly.flagSocketPivot.rotation.x = -curFlagArmRad; // Đối xoay: ổ giữ luôn đứng
+        assembly.camDisc.rotation.y = curCamRad; // Đĩa cam S5 (Lệnh 07 §4): 4 bước 45°
         assembly.flapPivot.rotation.y = curFlapRad;
         assembly.hookSwing.rotation.x = curHookRad;
         const ledMat = tcsActive ? mats.ledActive : mats.ledWhite;
@@ -972,33 +1072,39 @@ export const RobotViewport = forwardRef<RobotViewportHandle, RobotViewportProps>
         );
         assembly.cupNode.group.rotation.set(0, yawRad * (1 - blend), 0);
 
-        // Cờ: giá giữ (mặt trước) → đưa ra điểm chờ → kẹp tại cốc → cắm vào lỗ
+        // Cờ (Lệnh 07 §5.2): holster → chốt tiếp cận α=13° (tâm cột (0, 240,1,
+        // −323,9), spec (140,−183,9,240,1)) → lái 16 mm (three z −323,9 → −339,9;
+        // spec Y −183,9 → −199,9, đáy giữ 165) → cắm (tâm cột (0, 200,
+        // PEAK_HOLE_Z_THREE), đáy 130). Cờ LUÔN ở giá B15 (rãnh V + C-clip giữ)
+        // — cốc KHÔNG kẹp cột, KHÔNG còn trạng thái 'presented' (cốc lấy cờ).
+        // Sim không dịch chuyển đế robot — bước lái thể hiện trên cột cờ.
         if (curExplode < 0.05) {
           if (flagState === 'carried') {
-            cupTipAt(curYawDeg, curElevDeg, tmpPos2);
-            assembly.flagNode.group.position.copy(tmpPos2);
-            assembly.flagNode.group.rotation.set(0, 0, 0);
-          } else if (flagState === 'presented') {
             const t = simTimeRef.current;
-            const u = THREE.MathUtils.clamp((t - 136) / 4, 0, 1);
+            // Cột theo giá B15 tại (0, 240,1, −323,9); lái 16 mm trong 27–28 s.
+            const drive = s.simMode ? (t >= 28 ? 16 : t >= 27 ? 16 * (t - 27) : 0) : 0;
+            assembly.flagNode.group.position.set(0, 240.1, -323.9 - drive);
+            assembly.flagNode.group.rotation.set(0, 0, 0);
+          } else if (flagState === 'approach') {
+            const t = simTimeRef.current;
+            const u = THREE.MathUtils.clamp((t - 10) / 2, 0, 1);
             assembly.flagNode.group.position.lerpVectors(
               tmpPos2.set(0, 378.5, -150),
-              tmpVec.copy(WAIT_POINT),
+              tmpVec.set(0, 240.1, -323.9),
               u
             );
             assembly.flagNode.group.rotation.set(0, 0, 0);
           } else if (flagState === 'planted') {
             const t = simTimeRef.current;
-            const u = THREE.MathUtils.clamp((t - 150) / 2, 0, 1);
-            cupTipAt(0, -19.8, tmpPos2);
+            const u = THREE.MathUtils.clamp((t - 28) / 2, 0, 1);
             assembly.flagNode.group.position.lerpVectors(
-              tmpPos2,
+              tmpPos2.set(0, 235, PEAK_HOLE_Z_THREE),
               tmpVec.set(0, 200, PEAK_HOLE_Z_THREE),
               u
             );
             assembly.flagNode.group.rotation.set(0, 0, 0);
           } else {
-            // holster: cờ đứng dọc mặt trước, giữ bởi ổ giữ B15 (spec (140,−10,378,5))
+            // holster: cờ đứng dọc mặt trước, giữ bởi giá cờ B15 (spec (140,−10,378,5))
             assembly.flagNode.group.position.set(0, 378.5, -150);
             assembly.flagNode.group.rotation.set(0, 0, 0);
           }

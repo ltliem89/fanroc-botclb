@@ -1,8 +1,9 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<!-- B02a - VACH THAN TRUOC / SAU (Formex 10 mm) | Bot 2 / Mau B | 1 unit = 1 mm | Dung sai cat laser +-0,5 mm -->
-<!-- NGUON SO: concepts_3_mau.md SS B + SS 0 + SS 7; lenh-cai-tien-02.md (bang B01-B24) -->
+<!-- B02 - VACH TRUOC KHUNG frame85 (3 manh) + VACH SAU TAM DAC (Formex 10 mm) | Bot 2 / Mau B | 1 unit = 1 mm | Dung sai cat laser +-0,5 mm -->
+<!-- NGUON SO: docs/lenh-cai-tien-07.md N-P1-20/N-P1-21; robotSpec.ts / thingbotSpecs.ts / buildRobot.ts (Lệnh 07, 02/12/2026). -->
+<!-- LENH 07: vach 440 mm (Z 15-455; y = 455-Z). Vach TRUOC thanh KHUNG frame85 - 2 vach hong X 0-76 / 204-280 (76x440, suot cao) + dai duoi X 76-204 x Z 15-70 (128x55, CHOT Z 70 theo audit TS 02/12/2026: dai Z 85 con TayxVach 2,82 mm o R1 dung sai elev +-2 do). Khoang trong X 76-204 x Z 70-455 la LO KHUNG (tay 328,5 mm di qua khi ha). Vach SAU van tam dac 280x440. Vach truoc tam dac 280x440 VOID. -->
 <!-- CANH BAO: so nao ghi "THAM SO / CHO DO" thi CHUA duoc cat theo so do - phai do that truoc (T1-T8). -->
-<svg xmlns="http://www.w3.org/2000/svg" width="280" height="450" viewBox="-30 -45 340 540">
+<svg xmlns="http://www.w3.org/2000/svg" width="700" height="530" viewBox="-30 -45 700 530">
 <style>
  .pl{fill:#ffffff;stroke:#000000;stroke-width:1.2}
  .cut{fill:none;stroke:#c00000;stroke-width:1;stroke-dasharray:5 3}
@@ -12,10 +13,51 @@
  .n{fill:#000000;font-family:sans-serif;font-size:7px}
  .warn{fill:#c00000;font-family:sans-serif;font-size:7px;font-weight:bold}
  .ts{fill:none;stroke:#c00000;stroke-width:1;stroke-dasharray:4 3}
+ .hole{fill:none;stroke:#c00000;stroke-width:0.8;stroke-dasharray:3 2}
 </style>
-<text x="0" y="-32" class="t">B02a - VACH THAN TRUOC / SAU (Formex 10 mm)</text>
-<text x="0" y="-22" class="n">Bot 2 (ThingBot 02) - Mau B | 1 unit = 1 mm | Dung sai cat +-0,5 mm | Goc toa do: goc duoi trai tam (0,0)</text>
-<rect x="0" y="0" width="280" height="450" class="pl"/><text x="140" y="220" class="n" text-anchor="middle">Formex 10 mm</text><text x="140" y="232" class="n" text-anchor="middle">280 (rong) x 450 (cao) mm</text><text x="140" y="244" class="n" text-anchor="middle">Dung 2 tam: vach TRUOC + vach SAU</text><text x="140" y="256" class="warn" text-anchor="middle">LO M3: CHO DO</text><line x1="0" y1="465" x2="280" y2="465" class="dim"/><line x1="0" y1="462" x2="0" y2="468" class="dim"/><line x1="280" y1="462" x2="280" y2="468" class="dim"/><text x="140.0" y="461" class="dt" text-anchor="middle">280 mm</text><line x1="295" y1="0" x2="295" y2="450" class="dim"/><line x1="292" y1="0" x2="298" y2="0" class="dim"/><line x1="292" y1="450" x2="298" y2="450" class="dim"/><text x="299" y="225.0" class="dt">450 mm</text>
-<text x="0" y="478" class="warn">LO M3: xem bang lo trong ban-ve-laser.md - vi tri lo nao ghi CHO DO thi KHONG khoan/cat theo ban ve nay.</text>
-<text x="0" y="488" class="n">Kiem tra ti le: in/khi mo file, do chieu dai tham chieu tren ban ve phai dung so mm ghi tren do (vd B01: 280 mm).</text>
+<text x="0" y="-32" class="t">B02 - VACH TRUOC KHUNG frame85 (3 manh) + VACH SAU TAM DAC (Formex 10 mm)</text>
+<text x="0" y="-22" class="n">Bot 2 (ThingBot 02) - Mau B | Lệnh 07 (N-P1-20/N-P1-21) | 1 unit = 1 mm | Dung sai cat +-0,5 mm | Goc toa do: goc duoi trai tam (0,0); Z len tren; y = 455-Z</text>
+<!-- ============ PANEL TRAI: VACH TRUOC frame85 ============ -->
+<text x="0" y="-8" class="t">VACH TRUOC - KHUNG frame85</text>
+<!-- Vach hong trai X 0-76, Z 15-455 (y 0-440) -->
+<rect x="0" y="0" width="76" height="440" class="pl"/>
+<text x="38" y="215" class="n" text-anchor="middle">VACH HONG</text>
+<text x="38" y="225" class="n" text-anchor="middle">76 x 440</text>
+<text x="38" y="235" class="n" text-anchor="middle">X 0-76</text>
+<!-- Vach hong phai X 204-280, Z 15-455 (y 0-440) -->
+<rect x="204" y="0" width="76" height="440" class="pl"/>
+<text x="242" y="215" class="n" text-anchor="middle">VACH HONG</text>
+<text x="242" y="225" class="n" text-anchor="middle">76 x 440</text>
+<text x="242" y="235" class="n" text-anchor="middle">X 204-280</text>
+<!-- Dai duoi X 76-204 x Z 15-70 (y = 455-Z: Z 70 -> y 385; Z 15 -> y 440) -->
+<rect x="76" y="385" width="128" height="55" class="pl"/>
+<text x="140" y="407" class="n" text-anchor="middle">DAI DUOI 128 x 55</text>
+<text x="140" y="417" class="n" text-anchor="middle">X 76-204 x Z 15-70</text>
+<text x="140" y="427" class="n" text-anchor="middle">CHOT Z 70 (audit TS 02/12/2026)</text>
+<!-- Khoet rong X 76-204 x Z 70-455 (y 0-385) -->
+<rect x="76" y="0" width="128" height="385" class="cut"/>
+<text x="140" y="183" class="warn" text-anchor="middle">KHOET RONG</text>
+<text x="140" y="193" class="n" text-anchor="middle">X 76-204 x Z 70-455</text>
+<text x="140" y="203" class="n" text-anchor="middle">KHONG CO VAT LIEU</text>
+<text x="140" y="213" class="n" text-anchor="middle">(tay 328,5 mm di qua khi ha)</text>
+<!-- Khia 12x4 mat sau dai cho tru B15 (X 84-96 / 184-196), o mep tren dai (Z 66-70) -->
+<rect x="84" y="385" width="12" height="4" class="hole"/>
+<rect x="184" y="385" width="12" height="4" class="hole"/>
+<text x="90" y="380" class="dt" text-anchor="middle">KHIA 12x4</text>
+<text x="190" y="380" class="dt" text-anchor="middle">KHIA 12x4</text>
+<!-- Kich thuoc panel trai -->
+<line x1="0" y1="455" x2="280" y2="455" class="dim"/><line x1="0" y1="452" x2="0" y2="458" class="dim"/><line x1="280" y1="452" x2="280" y2="458" class="dim"/><text x="140.0" y="451" class="dt" text-anchor="middle">280 mm</text>
+<line x1="295" y1="0" x2="295" y2="440" class="dim"/><line x1="292" y1="0" x2="298" y2="0" class="dim"/><line x1="292" y1="440" x2="298" y2="440" class="dim"/><text x="299" y="220.0" class="dt">440 mm</text>
+<line x1="285" y1="385" x2="285" y2="440" class="dim"/><text x="288" y="412" class="dt">55</text>
+<!-- ============ PANEL PHAI: VACH SAU tam dac ============ -->
+<text x="340" y="-8" class="t">VACH SAU - TAM DAC (khong doi)</text>
+<rect x="340" y="0" width="280" height="440" class="pl"/>
+<text x="480" y="210" class="n" text-anchor="middle">Formex 10 mm</text>
+<text x="480" y="222" class="n" text-anchor="middle">280 (rong) x 440 (cao) mm</text>
+<text x="480" y="234" class="n" text-anchor="middle">Tam dac - KHONG khoet</text>
+<text x="480" y="246" class="warn" text-anchor="middle">LO M3: CHO DO</text>
+<line x1="340" y1="455" x2="620" y2="455" class="dim"/><line x1="340" y1="452" x2="340" y2="458" class="dim"/><line x1="620" y1="452" x2="620" y2="458" class="dim"/><text x="480.0" y="451" class="dt" text-anchor="middle">280 mm</text>
+<line x1="635" y1="0" x2="635" y2="440" class="dim"/><line x1="632" y1="0" x2="638" y2="0" class="dim"/><line x1="632" y1="440" x2="638" y2="440" class="dim"/><text x="639" y="220.0" class="dt">440 mm</text>
+<text x="0" y="468" class="warn">LO M3: xem bang lo trong ban-ve-laser.md - vi tri lo nao ghi CHO DO thi KHONG khoan/cat theo ban ve nay. Khia 12x4 mm o MAT SAU dai duoi (2 cho, X 84-96 / 184-196) cho tru B15 bat vit xuyen qua dai.</text>
+<text x="0" y="478" class="n">Kiem tra ti le: in/khi mo file, do chieu dai tham chieu tren ban ve phai dung so mm ghi tren do (vd B01: 280 mm). Vach truoc tam dac 280x440 (Lệnh 03) VOID - chi cat theo khung frame85 tren.</text>
 </svg>

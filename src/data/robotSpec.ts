@@ -206,6 +206,12 @@ export const SCREW_TUBE_DIA_MM = SCREW.tubeDiaMm;
 export const SCREW_TUBE_H_MM = SCREW.tubeHeightMm;
 export const SCREW_PITCH_MM = SCREW.pitchMm;
 export const SCREW_RPM_REQUIRED = SCREW.rpmRequired;
+/** Tỉ số đai M3 (Lệnh 05 §3 / Lệnh 06 §6.4 — tham số tự do, chờ bench B-2 đo puli thật). */
+export const SCREW_BELT_RATIO_M3 = SCREW.beltRatioM3;
+/** Tốc độ vít tải trong sim (Lệnh 06 §6.4 — KHÔNG hardcode 13,96 rad/s nữa): TT có tải
+ * đầu dưới 120 rpm (dải 120–160, xem SCREW) × beltRatioM3 1,25 = 150 rpm = 15,71 rad/s
+ * (2,67 s/bóng, biên 12% trên tiêu chí K-B2 133,3 rpm). Bench B-2 xác nhận có tải. */
+export const SCREW_SPEED_RAD_S = (120 * SCREW.beltRatioM3 * 2 * Math.PI) / 60;
 export const TRAY_Z_MM = 300;
 
 /** Cao độ rãnh thật (CAD TiFa) — chung §B.3/§8.1, lấy từ thingbotSpecs (một nguồn sự thật). */
@@ -272,13 +278,13 @@ export const ROBOT_PARTS: RobotPartSpec[] = [
     id: 'B02',
     code: 'B02',
     groupName: '1.1 Khung thân',
-    name: 'Vách thân / thành bao (×4 tấm đứng)',
-    shapeDesc: '4 tấm phẳng đứng (trước/sau/trái/phải); vách hông trái có lỗ/khe ôm ống vít Ø56',
+    name: 'Vách thân / thành bao — vách TRƯỚC thành khung frame85 (Lệnh 06)',
+    shapeDesc: 'Vách trước thành KHUNG frame85 (2 vách hông + dải dưới); vách sau/trái/phải tấm đặc; vách hông trái có lỗ/khe ôm ống vít Ø56',
     category: 'laser_formex',
     status: 'CHỐT',
     material: 'Formex 10 mm, cắt laser',
     thicknessMm: 10,
-    dimensionsMm: 'Cao 450 mm (thu gọn); vách hông trái ôm ống vít sát hông trái, trong bao 280 mm',
+    dimensionsMm: 'Cao 450 mm (thu gọn); vách trước frame85: 2 vách hông X 0–76 / 204–280 suốt cao + dải dưới X 76–204 × Z 15–70 (128×55 — CHỐT Z 70: audit TS 02/12/2026 chứng minh dải Z 85 còn Tay×Vách 2,82 mm ở R1 dung sai elev ±2°); vách hông trái ôm ống vít sát hông trái, trong bao 280 mm',
     blockingTests: ['V-3'],
     assembledCenter: [140, 140, 235],
     explodeVector: [-210, 0, 0],
@@ -287,7 +293,7 @@ export const ROBOT_PARTS: RobotPartSpec[] = [
     colorLabel: 'Xanh lá Formex',
     assemblyStep: 1,
     fasteners: '12× vít M3×16 + đai ốc M3',
-    notes: 'Vách hông trái khoét lỗ/khe ôm ống vít tải B04 Ø56. Không khoan lỗ trục cố định cho tới khi đo thật TT (V-3).',
+    notes: 'LỆNH 06 §1 (P8f*): vách TRƯỚC thành khung frame85 — 2 vách hông X 0–76 / 204–280 + dải dưới X 76–204 × Z 15–70 (CHỐT Z 70 theo audit TS 02/12/2026: dải Z 85 còn Tay×Vách 2,82 mm ở R1 dung sai elev ±2°, vi phạm yêu cầu 0 cặp §1.2 dòng 59); BỎ mảnh giữa-dưới (Z 15–245) và mảnh giữa-trên (Z 306–455); KHÔNG còn khe vách. Vách hông trái khoét lỗ/khe ôm ống vít tải B04 Ø56. Không khoan lỗ trục cố định cho tới khi đo thật TT (V-3). Trụ B15 bắt vít xuyên dải dưới khung — cắt khía 12×4 mm ở mặt sau dải dưới (xem trinh-tu-lap.md).',
     isLaserFlat: true,
   },
   {
@@ -446,7 +452,7 @@ export const ROBOT_PARTS: RobotPartSpec[] = [
     material: 'Đai cao su + puli PETG/nhôm',
     dimensionsMm: 'Tỉ số truyền đai: CHƯA ĐO — phải đo thật (xem dưới)',
     parametricNote:
-      'CHƯA ĐO — PHẢI ĐO THẬT: tỉ số cố định theo bước vít 45 mm; phải đo tốc độ vít có tải thật K-B2 trước. Nếu vít có tải <133 rpm thì báo lại đội ý tưởng, không tự sửa tỉ số. Để tham số.',
+      'CHƯA ĐO — PHẢI ĐO THẬT: tỉ số cố định theo bước vít 45 mm; phải đo tốc độ vít có tải thật K-B2 trước. Nếu vít có tải <133 rpm thì báo lại đội ý tưởng, không tự sửa tỉ số. Tỉ số đai M3 mục tiêu 1,25:1 (Lệnh 05 §5 / Lệnh 06 §6.4 — beltRatioM3=1,25 đã nối vào code sim, tốc độ vít 15,71 rad/s ở 120 rpm; bench B-2 xác nhận có tải trước khi chốt). Để tham số.',
     blockingTests: ['K-B2'],
     assembledCenter: [20, 140, 150],
     explodeVector: [-220, 0, 100],
@@ -472,7 +478,7 @@ export const ROBOT_PARTS: RobotPartSpec[] = [
     thicknessMm: 10,
     dimensionsMm: 'Cao độ Z~300 mm · 2 ngăn, mỗi ngăn 1 bóng Ø40 (ngăn rộng ~44 mm, hở 2 mm/bên)',
     parametricNote:
-      'O-2 ĐÃ CHỐT HƯỚNG CHÍNH (Lệnh 03) + HÌNH HỌC MỚI Lệnh 04: tay 350 mm KHÔNG với tới điểm nào trên thân ở Z~300, nên khay dùng MÁNG TRƯỢT GẬP 2 đoạn đưa bóng ra điểm chờ (Y=-188,5, Z=200) ở mặt trước: đoạn A 81,9 mm dốc 12,5° trong thân (mép khay Y=80, Z=295 → bản lề mặt trước Y=0, Z=277,3) + đoạn B 123,2 mm dốc 8° (gập nhẹ 4,5° so với A) → đầu máng (Y=-122, Z=260,2), cao hơn mép cốc (Z=217) 43,2 mm. Bóng lăn + bay vào cốc đang chờ ở điểm chờ; thử lăn vật lý 10/10 vào cốc (Lệnh 04). CHƯA ĐO: kích thước máng thật + thử lăn bóng thật 10/10.',
+      'O-2 ĐÃ CHỐT HƯỚNG CHÍNH (Lệnh 03) + HÌNH HỌC MỚI Lệnh 04: tay 328,5 mm (Lệnh 07 §2 — cũ 350 mm) KHÔNG với tới điểm nào trên thân ở Z~300, nên khay dùng MÁNG TRƯỢT GẬP 2 đoạn đưa bóng ra điểm chờ (Y=-169,2, Z=207,0) ở mặt trước: đoạn A 81,9 mm dốc 12,5° trong thân (mép khay Y=80, Z=295 → bản lề mặt trước Y=0, Z=277,3) + đoạn B 107,0 mm dốc 8° (gập nhẹ 4,5° so với A; Lệnh 07 §2 + §12 — cũ 123,2 mm VOID) → đầu máng (Y=-106,0, Z=262,4), cao hơn mép cốc mới (Z=224) 38,4 mm. Bóng lăn + bay vào cốc đang chờ ở điểm chờ; thử lăn vật lý Lệnh 07 làm lại: 10/10 danh nghĩa + 50/50 Monte Carlo ±10 mm (hở mép nhỏ nhất 0,3 mm — BIÊN MỎNG, bench M-1/M-2 quyết định cuối). LỆNH 06 §3.1: tấm máng xẻ 2 rãnh X 118–130 / 150–162 cho ray tay B13 đi qua — máng A xẻ SUỐT 81,9 mm; máng B xẻ rãnh TOÀN CHIỀU DÀI tới s=107,0 mm (Lệnh 07 §2 + §12 — cũ s=123,2 mm VOID; đuôi đặc cũ s=70–123,2 đâm ray tay 13,13 mm ở elev −13,8° — VOID). CHƯA ĐO: kích thước máng thật + thử lăn bóng thật 10/10.',
     blockingTests: ['K-B3', 'K-B5'],
     assembledCenter: [90, 140, 310],
     explodeVector: [0, 175, 175],
@@ -482,7 +488,7 @@ export const ROBOT_PARTS: RobotPartSpec[] = [
     assemblyStep: 7,
     fasteners: '10× vít M3×14 + 2× bản lề máng gập',
     notes:
-      'Cửa ra vít tải → ngăn qua nắp lật S4 (B10). Máng trượt gập 2 đoạn (HƯỚNG CHÍNH ĐÃ DUYỆT, Lệnh 03; HÌNH HỌC MỚI Lệnh 04): khi cất thì gập sát mặt trước (không tính vào R01 cất); khi thi đấu thì mở ra — đoạn A 81,9 mm dốc 12,5° trong thân + đoạn B 123,2 mm dốc 8° ngoài thân; bóng lăn từ khay qua máng tới đầu máng (Y=-122, Z=260,2), rơi vào cốc đón ở điểm chờ (Y=-188,5, Z=200). Dốc 12,5° ĐỀU trên cả quãng là SAI (cần 451 mm chạy, chỉ có 329 mm) — đã sửa thành 2 đoạn (Lệnh 03). Bóng tới đầu máng ~0,70 m/s, hở mép 7,0 mm; thử lăn vật lý 10/10 vào cốc (Lệnh 04).',
+      'Cửa ra vít tải → ngăn qua nắp lật S4 (B10). Máng trượt gập 2 đoạn (HƯỚNG CHÍNH ĐÃ DUYỆT, Lệnh 03; HÌNH HỌC MỚI Lệnh 04): khi cất thì gập sát mặt trước (không tính vào R01 cất); khi thi đấu thì mở ra — đoạn A 81,9 mm dốc 12,5° trong thân + đoạn B 107,0 mm dốc 8° ngoài thân (Lệnh 07 §2 + §12 — cũ 123,2 mm VOID); bóng lăn từ khay qua máng tới đầu máng (Y=-106,0, Z=262,4), rơi vào cốc đón ở điểm chờ mới (Y=-169,2, Z=207,0). Dốc 12,5° ĐỀU trên cả quãng là SAI (cần 451 mm chạy, chỉ có 329 mm) — đã sửa thành 2 đoạn (Lệnh 03). Bóng tới đầu máng 0,676 m/s, hở mép 5,5 mm; thử lăn vật lý Lệnh 07: 10/10 danh nghĩa + 50/50 Monte Carlo ±10 mm.',
     isLaserFlat: true,
   },
   {
@@ -565,13 +571,13 @@ export const ROBOT_PARTS: RobotPartSpec[] = [
     id: 'B13',
     code: 'B13',
     groupName: '1.4 Tháp xoay',
-    name: 'Tay 1 bậc (S2) — thanh tay thẳng ~350 mm',
+    name: 'Tay 1 bậc (S2) — thanh tay thẳng 328,5 mm (Lệnh 07 §2)',
     shapeDesc: 'Thanh tay thẳng 1 đoạn, tiết diện hộp (không thanh dẹt), góc làm việc 0–85° so với phương ngang',
     category: 'turret_arm',
     status: 'CHỐT',
     material: 'Nhôm hộp / Formex 10 mm (tiết diện hộp)',
     thicknessMm: 10,
-    dimensionsMm: 'Dài ~350 mm · Góc làm việc 0–85° · Tay hiệu dụng ≤340 mm (giữ biên trường hợp xấu ≥10 mm)',
+    dimensionsMm: 'Dài 328,5 mm (Lệnh 07 §2 — cũ 350 mm VOID: bao D5 520 mm > R01 500 mm) · Góc làm việc 0–85° · Tay hiệu dụng 328,5 mm (bao trường hợp xấu 498,5 mm, biên 1,5 mm)',
     parametricNote:
       'CHƯA ĐO — PHẢI ĐO THẬT (khối lượng tay + cốc): cân thật để tính mô-men S2 theo tải làm việc, không theo stall (G-P1-05, O-4). Ước tính lập kế hoạch: tay ~150 g; mô-men ngang ~5,5 kg·cm (bóng) / ~7,5 kg·cm (cờ) VƯỢT 3,76 kg·cm (40% stall MG996R) — S2 nhiều khả năng cần giảm tốc ≥2:1.',
     blockingTests: ['V-29', 'M-m', 'K-B5'],
@@ -579,14 +585,14 @@ export const ROBOT_PARTS: RobotPartSpec[] = [
     explodeVector: [0, -210, 275],
     bboxSizeMm: [140, 140, 300],
     colorSwatch: '#ea6c1e',
-    colorLabel: 'Tay 350 mm',
+    colorLabel: 'Tay 328,5 mm',
     assemblyStep: 9,
     fasteners: '4× vít M3×12 vào đĩa nhôm 25T MG996R S2',
     notes:
-      'Tầm với ngang tối đa khỏi mép thân ≤200 mm (cắm cờ / đặt bóng rãnh ngoài). Tư thế cất (Lệnh 03): tay gập chéo xuống góc trước-trái (yaw +45°, elev −59,0°), đầu cốc ở (12,5, 12,5, 18,0) — trong bao 297,5×297,5 mm, đáy cốc cách sàn 0,49 mm (ở −58° bao 301,1 mm VI PHẠM R01; ở −59,5° đáy cốc chạm sàn −1,07 mm với trục 318).',
+      'Tầm với ngang tối đa khỏi mép thân ≤200 mm (cắm cờ / đặt bóng rãnh ngoài). Tư thế cất STOW_UP (Lệnh 06 §3.3): tay LÊN yaw +45°, elev +66,4°, cốc ở trong thân — bao cất 280×297×657,2 mm, vừa R01 (Lệnh 07 §7: số cũ 655,7 thiếu boss đầu Ø28 1,5 mm; bao cất CÓ đế Ø42 là 280×311×657,2 mm — VI PHẠM R01, đế đã BỎ theo Lệnh 07 §3). Cất cũ (45°, −59,0°) VOID: cốc thò ra ngoài thân, xuyên 2 vách 27,47 mm (N-P0-16). LỆNH 06 §3.2: giằng tay CHẺ thành 2 mảnh 4×8×80, mỗi mảnh trên 1 ray (aZ −150) — giằng ngang 30 mm cũ đâm dải máng giữa 5,28/5,03 mm ở elev −9,8° (VOID).',
     isLaserFlat: true,
     isPetg3d: true,
-    stlPrintSpec: 'SL: 1 thanh tay hộp 350 mm · PETG wall 1,2 mm, infill 35% (~150 g ước tính)',
+    stlPrintSpec: 'SL: 1 thanh tay hộp 328,5 mm (Lệnh 07 §2) · PETG wall 1,2 mm, infill 35% (~150 g ước tính)',
   },
   {
     id: 'B14',
@@ -619,40 +625,40 @@ export const ROBOT_PARTS: RobotPartSpec[] = [
     id: 'B15',
     code: 'B15',
     groupName: '1.5 Cờ thi đấu',
-    name: 'Giá giữ cờ gập (mặt trước, chung điểm chờ với máng B09)',
-    shapeDesc: 'Giá đỡ cột cờ gập được ở mặt trước; khi thi đấu mở ra đưa cột cờ tới điểm chờ (Y=-188,5, Z=200)',
+    name: 'Giá cờ gập — 2 ray hẹp + khối bản lề + trụ (Lệnh 06, P8f*)',
+    shapeDesc: 'Giá cờ ở mặt trước: 2 ray hẹp 12 mm + 2 khối bản lề Z 140–153 + 2 trụ Z 0–140 gắn từ đáy + 2 tay cờ độc lập 178,5 mm; mở ra đưa cột cờ tới (Y=-183,9, Z=240,1) — trục cột lệch +4,6 mm so với đầu tay do α=13° (Lệnh 07: điểm chờ cốc mới Y=-169,2, cách trục cột 14,7 mm — xem CUP_SLOT, N-P0-19 DỪNG); KHÔNG thanh ngang, KHÔNG ổ cắm cố định (S-D)',
     category: 'laser_formex',
-    status: 'CHƯA ĐO',
+    status: 'CHỐT',
     material: 'Formex 10 mm / PETG in 3D',
-    dimensionsMm: 'Vị trí + kích thước giá: CHƯA CÓ THIẾT KẾ — chưa đo, để tham số (xem dưới)',
+    dimensionsMm: 'Ray 12 mm (X 84–96 / 184–196) · Khối bản lề 12×28×13 (X 84–96 / 184–196, Y −14–14, Z 140–153 — đỉnh Z 153) · Trụ 12×8×140 (X 84–96 / 184–196, Y 6–14, Z 0–140) · Tay cờ 12×6×178,5 ở X=90/190 · Chốt bản lề Ø3 ở (X 90/190, Y −10, Z 150)',
     parametricNote:
-      'O-2 ĐÃ CHỐT HƯỚNG CHÍNH (Lệnh 03): giá cờ gập ở mặt trước, chung điểm chờ với máng trượt B09. Tấm ray 60×180 chỉ là ray đứng gắn bản lề (tâm 140, 10, 230) — KHÔNG phải phần vươn ra điểm chờ (mâu thuẫn cũ: tấm ngắn hơn 188,5 mm). Phần vươn là TAY GẬP BÌNH HÀNH 2 tay 178,5 mm (giữ ổ giữ luôn đứng khi gập): bản lề ở mặt trước (Y=-10, Z=150), ổ giữ cột Ø14×40 ở đầu tay ôm đáy cột Z=130–170; mở ra cột đứng ở (140, -188,5), giữa cột Z=200 để cốc kẹp giữa cột; gập lên cột đứng ở mặt trước, giữa cột Z=378,5 (đỉnh 448,5). CHƯA ĐO: lực kẹp ổ giữ + chốt khóa khi mở (thử giữ cờ 5/5 khi xe chạy 2 m + phanh gấp + quay 180° ×5).',
+      'LỆNH 06 §2 (P8f*): 2 ray hẹp 12 mm (X 84–96 / 184–196), NGẮN, KHÔNG thanh ngang; 2 tay cờ độc lập X=90/190 (12×6×178,5), giữ cột bằng rãnh V dẫn lỏng (khe 0,5–1 mm) ở Z ~150 — rãnh V là chi tiết vật lý chờ thử thật CG-2 (SAT đặt cột theo vị trí động học tại đầu tay). Khối bản lề PETG Z 140–153 (đỉnh PHẢI Z 153 — Z 155 còn chạm đuôi máng 0,93 mm); trụ Formex Z 0–140 gắn từ đáy (không gắn vách — vách đã thành khung). Bản lề (Y=-10, Z=150); mở ra cột đứng ở (140, -183,9), giữa cột Z=240,1 (đáy 170,2 · đỉnh 310,2) — LỆNH 07: "giữa cột Z=200" là khi ĐÃ CẮM, không phải khi mở; cốc KHÔNG kẹp cột (cờ do rãnh V + C-clip giữ — Lệnh 07 §1.4). Gập lên cột đứng ở mặt trước, giữa cột Z=378,5 (đỉnh 448,5). Ổ cắm theo S-D (§4): ống lót Ø14×30 trên cột cờ B16 — robot KHÔNG còn ổ cố định. CHƯA ĐO: thử 2 tay độc lập giữ/thả cột Ø10 20 lần + võng trụ ≤1 mm (CG-2).',
     blockingTests: ['V-29'],
     assembledCenter: [140, 10, 230],
     explodeVector: [0, -260, 200],
-    bboxSizeMm: [60, 30, 180],
+    bboxSizeMm: [120, 30, 180],
     colorSwatch: '#8fd1a6',
     colorLabel: 'Giá cờ gập',
     assemblyStep: 10,
-    fasteners: '2× bản lề gập + 1× chốt giữ + kẹp đàn hồi giữ cột cờ',
+    fasteners: '2× chốt bản lề Ø3 + 2× vít M3 + ke góc (trụ→đáy, trụ→khối bản lề) + kẹp C-clip mềm 0,29 N (S-D)',
     notes:
-      'Bước lấy cờ vào timeline lượt 4 (120–160 s): tay tháp lấy cờ từ giá như thế nào, mất bao nhiêu giây — trình diễn trong mô phỏng (từ lúc gắp cờ tới khi ấn cờ thẳng đứng vào lỗ Ø45, cờ đứng vững nghiêng ≤45° sau khi nhả).',
+      'Bước lấy cờ vào timeline lượt 4 (120–160 s): tay tháp lấy cờ từ giá như thế nào, mất bao nhiêu giây — trình diễn trong mô phỏng (từ lúc gắp cờ tới khi ấn cờ thẳng đứng vào lỗ Ø45, cờ đứng vững nghiêng ≤45° sau khi nhả). Thứ tự mở bắt buộc (Lệnh 06 §5.2): cờ → máng A → máng B → chốt tiếp cận α=13°.',
     isLaserFlat: true,
     isPetg3d: true,
-    stlPrintSpec: 'SL: 1 giá cờ gập PETG (hướng chính đã duyệt, Lệnh 03)',
+    stlPrintSpec: 'SL: 2 khối bản lề PETG Z 140–153 + ống lót S-D Ø14×30 (B16) + kẹp C-clip PETG (xem danh-muc-stl.md)',
   },
   {
     id: 'B16',
     code: 'B16',
     groupName: '1.5 Cờ thi đấu',
-    name: 'Cột cờ Ø10 + Lá cờ 2:3 + Đế Ø45 (nạp sẵn)',
+    name: 'Cột cờ Ø10 + Lá cờ 2:3 (KHÔNG đế — Lệnh 07 §3 bỏ đế Ø42)',
     shapeDesc: 'Cột tròn Ø10 cao 140 mm, lá Quốc kỳ 90×60 mm (2:3), đế tròn vừa lỗ Ø45 sâu 30 mm CAD',
     category: 'flag',
     status: 'CHỐT',
-    material: 'Cột nhựa/gỗ Ø10 + vải/giấy cờ đỏ sao vàng + đế PETG Ø42',
+    material: 'Cột nhựa/gỗ Ø10 + vải/giấy cờ đỏ sao vàng (KHÔNG đế — Lệnh 07 §3: bỏ đế Ø42, chỉ còn cột + ống lót Ø14)',
     dimensionsMm: `Cột Ø10 × 140 (luật 120–150) · Cờ 90×60 · Lỗ Ø45, sâu ${FLAG.holeDepthCadMm} mm CAD / ${FLAG.holeDepthRuleMm} mm luật`,
     parametricNote:
-      'CHƯA ĐO (điểm kẹp trên cột + sâu lỗ thật): cốc kẹp GIỮA cột (đáy cột Z=130, đỉnh Z=270 khi cắm); sâu lỗ 30 mm CAD vs 45 mm luật — chờ V-29 & T2.',
+      'CHƯA ĐO (sâu lỗ thật): cờ do rãnh V + C-clip trên giá B15 giữ — cốc KHÔNG kẹp cột (Lệnh 07 §1.4 — "cốc kẹp cột" là SAI hình học); khi cắm, đáy cột Z=130, đỉnh Z=270. Đế Ø42 ĐÃ BỎ (Lệnh 07 §3, N-P0-21 — nghiêng sau nhả ~7,4°, luật cho 45°; bench C-9 20 lần quyết). Sâu lỗ 30 mm CAD vs 45 mm luật — chờ V-29 & T2. LỆNH 06 §4 (S-D): ống lót PETG Ø14 (ngoài) × Ø10,5 (trong) × 30 mm gắn CHẶT vào chân cột (ép nóng + keo hoặc 1 vít M2 xuyên) — THUỘC VỀ LÁ CỜ, đi theo cờ khi cắm; ống lót spans Z 120–150 khi cắm, ôm đáy cột 10 mm (Z 120–130); chui vào miệng lỗ Ø45 cùng cột. Gắn chặt: thử kéo 5 N không tuột (trước thi). Rãnh V trên 2 tay cờ chỉ dẫn lỏng (khe 0,5–1 mm); kẹp C-clip mềm 0,29 N. Trình bày cờ KÈM ống lót ở R02 (R04).',
     blockingTests: ['V-29', 'T2'],
     assembledCenter: [140, -10, 230],
     explodeVector: [225, -45, 220],
@@ -660,9 +666,9 @@ export const ROBOT_PARTS: RobotPartSpec[] = [
     colorSwatch: '#dc2626',
     colorLabel: 'Cờ đỏ sao vàng',
     assemblyStep: 10,
-    fasteners: 'Kẹp đàn hồi ở giá gập B15 (cốc B14 kẹp giữa cột rút ra)',
+    fasteners: 'Ống lót S-D Ø14×30 gắn chặt vào cột (keo + vít M2) · Rãnh V dẫn lỏng trên 2 tay cờ B15 + C-clip mềm 0,29 N giữ cột (cốc B14 KHÔNG kẹp cột — Lệnh 07 §1.4)',
     notes:
-      'FAQ Câu 40: cờ nạp sẵn KHÔNG tính vào R01 lúc cất. Cờ cắm ở lượt 4 (120–160 s): tay tháp lấy cờ từ giá B15 rồi ấn thẳng đứng vào lỗ Ø45; sau khi cắm đứng vững, nghiêng ≤45°.',
+      'FAQ Câu 40: cờ nạp sẵn KHÔNG tính vào R01 lúc cất. Cờ cắm ở lượt 4 (120–160 s): tay tháp lấy cờ từ giá B15 rồi ấn thẳng đứng vào lỗ Ø45; sau khi cắm đứng vững, nghiêng ≤45°. Chốt tiếp cận α=13° (đáy cột Z 170,2 mm) khi lái tới núi; tới núi mới hạ α=0° để cắm (Lệnh 06 §5.1). Robot lùi → cột tuột khỏi rãnh V, ống lót đi theo cờ.',
   },
 
   // === 1.6. CỤM LEO (B17–B19) — HOÃN LEO, nhánh dự phòng, KHÔNG DÙNG ở 220đ (O-3) ===
@@ -818,14 +824,14 @@ export const ROBOT_PARTS: RobotPartSpec[] = [
     id: 'B24',
     code: 'B24',
     groupName: '1.7 Điện tử & Pin',
-    name: 'Servo S1/S2/S3/S4 (+ S5 dự phòng) — 5 servo tối đa',
-    shapeDesc: 'Nhóm servo: S1 slew tháp, S2 tay 1 bậc, S3 cốc nhả, S4 nắp lật, S5 dự phòng trống',
+    name: 'Servo S1/S2/S3/S4/S5 (S5 cam ĐÃ DUYỆT 19:11 02/12/2026 — Lệnh 07 §4) — 5 servo tối đa',
+    shapeDesc: 'Nhóm servo: S1 slew tháp, S2 tay 1 bậc, S3 cốc nhả, S4 nắp lật, S5 cam ĐÃ DUYỆT (bộ nhân cam 4 nấc Ø45×3, Lệnh 07 §4 — SG90 trên gá deck (200, 60, 440), chỉ kéo chốt nhả; CẤM lái trực tiếp cờ)',
     category: 'electronics',
     status: 'CHƯA ĐO',
     material: 'Servo SG90/MG996R (mua sẵn)',
-    dimensionsMm: 'Bảng cổng §B.4: S1 ±180°, S2 0–85°, S3 cốc nhả, S4 nắp lật, S5 dự phòng trống',
+    dimensionsMm: 'Bảng cổng §B.4: S1 ±180°, S2 0–85°, S3 cốc nhả, S4 nắp lật, S5 cam ĐÃ DUYỆT (bộ nhân cam 4 nấc Ø45×3, Lệnh 07 §4)',
     parametricNote:
-      'CHƯA ĐO — PHẢI ĐO THẬT (O-4): loại servo từng cổng (đặc biệt S1: 180° hay 360° hay bánh răng 2:1) và kích thước thật servo (V-9: stall + kích thước thật SG90/MG996R, kiểm tra 180°/360°; tiêu chí stall MG996R ≥9,4 kg·cm, ghi số thật). Không tự thêm cổng/cảm biến/công tắc — S5 chỉ dùng khi đội ý tưởng đồng ý; mọi thay đổi linh kiện điện tử phải báo BTC phê duyệt (RE05).',
+      'CHƯA ĐO — PHẢI ĐO THẬT (O-4): loại servo từng cổng (đặc biệt S1: 180° hay 360° hay bánh răng 2:1) và kích thước thật servo (V-9: stall + kích thước thật SG90/MG996R, kiểm tra 180°/360°; tiêu chí stall MG996R ≥9,4 kg·cm, ghi số thật). Không tự thêm cổng/cảm biến/công tắc — S5 chỉ dùng khi đội ý tưởng đồng ý; mọi thay đổi linh kiện điện tử phải báo BTC phê duyệt (RE05). S5 làm bộ nhân cam 4 nấc **ĐÃ ĐƯỢC DUYỆT 19:11 (Lệnh 07 §4)** — chế tạo đĩa cam Ø45×3 + gá S5 (200, 60, 440) + 4 chốt nhả + 3 lò xo xoắn + cáp; S5 chỉ kéo chốt nhả (~0,03–0,115 kg·cm), CẤM lái trực tiếp cờ (0,85 > 0,72 kg·cm).',
     blockingTests: ['V-9'],
     assembledCenter: [140, 140, 300],
     explodeVector: [220, 0, 220],
@@ -835,7 +841,7 @@ export const ROBOT_PARTS: RobotPartSpec[] = [
     assemblyStep: 8,
     fasteners: '8× vít M3×14 (S1/S2) + 4× vít M2×8 (S3/S4)',
     notes:
-      'Trong mô hình 3D: thân S1 đặt ở đế tháp B12, thân S4 ở khay B09; thân S2 gắn trên tay B13, thân S3 gắn trên cốc B14 (bấm vào tay/cốc vẫn hiện B24). S5 dự phòng trống — không tự giao thêm chức năng khi chưa họp.',
+      'Trong mô hình 3D: thân S1 đặt ở đế tháp B12, thân S4 ở khay B09; thân S2 gắn trên tay B13, thân S3 gắn trên cốc B14 (bấm vào tay/cốc vẫn hiện B24). S5 ĐÃ DUYỆT (Lệnh 07 §4): SG90 + đĩa cam Ø45×3 + gá deck (200, 60, 440) + 4 chốt nhả + 3 lò xo xoắn + cáp (xem CAM_S5 trong thingbotSpecs.ts); dùng S5 phải BÁO BTC theo RE05 lúc nộp.',
   },
 ];
 
@@ -886,16 +892,19 @@ export const LASER_PLATE_DRAWINGS: LaserPlateDrawingSpec[] = [
   {
     partId: 'B02',
     code: 'B02',
-    name: 'Vách thân / thành bao (×4 tấm)',
+    name: 'Vách TRƯỚC — khung frame85 (3 mảnh: 2 vách hông + dải dưới)',
     status: 'CHỐT',
     material: 'Formex 10 mm',
     thicknessMm: 10,
     widthMm: 280,
     heightMm: 440,
     toleranceMm: '±0,5 mm',
-    originNote: 'Gốc (0,0) góc trước-dưới tấm; cắt 4 tấm (trước/sau/trái/phải)',
-    matingNote: 'Bắt vào B01 & B03; vách hông trái khoét lỗ ôm ống vít B04 Ø56.',
-    cutouts: [{ label: 'Lỗ ôm ống vít B04 Ø56 (vách trái)', x: 112, y: 0, w: 56, h: 300 }],
+    originNote: 'LỆNH 06 §1: vách trước thành KHUNG frame85 — 2 vách hông X 0–76 / 204–280 (76×440, suốt cao) + dải dưới X 76–204 × Z 15–70 (128×55 — CHỐT Z 70 theo audit TS 02/12/2026). Gốc (0,0) góc trước-dưới; cắt 3 mảnh (vách sau/trái/phải vẫn tấm đặc 280×440 như cũ).',
+    matingNote: 'Bắt vào B01 & B03; vách hông trái khoét lỗ ôm ống vít B04 Ø56. Dải dưới: trụ B15 bắt vít xuyên — cắt khía 12×4 mm ở mặt sau dải (2 chỗ, X 84–96 / 184–196).',
+    cutouts: [
+      { label: 'Lỗ ôm ống vít B04 Ø56 (vách trái)', x: 112, y: 0, w: 56, h: 300 },
+      { label: 'Khoảng trống khung frame85 (X 76–204 × Z 85–455 — KHÔNG có tấm)', x: 76, y: 85, w: 128, h: 370 },
+    ],
     holes: [
       { label: 'Đáy-1', x: 50, y: 12, diameter: 3.2 },
       { label: 'Đáy-2', x: 150, y: 12, diameter: 3.2 },
@@ -990,21 +999,22 @@ export const LASER_PLATE_DRAWINGS: LaserPlateDrawingSpec[] = [
   {
     partId: 'B15',
     code: 'B15',
-    name: 'Giá giữ cờ gập (mặt trước)',
-    status: 'CHƯA ĐO',
+    name: 'Trụ đứng giá cờ B15 (×2, Formex — khối bản lề PETG in 3D riêng)',
+    status: 'CHỐT',
     material: 'Formex 10 mm',
     thicknessMm: 10,
-    widthMm: 60,
-    heightMm: 180,
+    widthMm: 12,
+    heightMm: 140,
     toleranceMm: '±0,5 mm',
-    originNote: 'Gốc (0,0) chân trước-dưới giá; gập sát mặt trước khi cất',
-    matingNote: 'Bắt bản lề vào mặt trước B02; kẹp đàn hồi giữ cột cờ Ø10; mở ra đưa cột tới điểm chờ (Y=-188,5, Z=200).',
-    parametricWarning: 'CHỜ ĐO THẬT — CHƯA CẮT: Vị trí + kích thước giá chờ đội ý tưởng duyệt (O-2, S-P0-06).',
+    originNote: 'LỆNH 06 §2: 2 trụ đứng 12×140 (X 84–96 / 184–196, Y 6–14, Z 0–140), đứng trên tấm đáy thân. Gốc (0,0) chân trụ; cắt 2 trụ. Khối bản lề (12×28×13, Z 140–153) là PETG in 3D — xem danh-muc-stl.md, KHÔNG cắt laser.',
+    matingNote: 'Bắt vít M3 + ke góc vào tấm đáy B01 (chân trụ) và vào khối bản lề (đỉnh trụ). KHÔNG bắt vào vách — vách trước đã thành khung frame85. Trụ bắt xuyên dải dưới khung: khía 12×4 mm ở mặt sau dải dưới B02.',
+    parametricWarning: 'CHỜ ĐO THẬT — CHƯA CẮT: võng trụ ≤1 mm chưa đo (CG-2); thử 2 tay độc lập giữ/thả cột Ø10 20 lần trước khi cắt loạt.',
     cutouts: [],
     holes: [
-      { label: 'Bản lề-1', x: 10, y: 10, diameter: 3.2 },
-      { label: 'Bản lề-2', x: 50, y: 10, diameter: 3.2 },
-      { label: 'Chốt giữ', x: 30, y: 170, diameter: 3.2 },
+      { label: 'Ke chân-1', x: 6, y: 10, diameter: 3.2 },
+      { label: 'Ke chân-2', x: 6, y: 22, diameter: 3.2 },
+      { label: 'Ke đỉnh-1', x: 6, y: 118, diameter: 3.2 },
+      { label: 'Ke đỉnh-2', x: 6, y: 130, diameter: 3.2 },
     ],
   },
   {
@@ -1041,59 +1051,59 @@ export const LASER_PLATE_DRAWINGS: LaserPlateDrawingSpec[] = [
 export const R01_AUDIT_ROWS: R01AuditRow[] = [
   {
     poseId: 'stowed',
-    poseName: 'Thu gọn (Xuất phát)',
-    datum: 'Mép ngoài thân/bánh đến mép cốc Ø60 (tính tới mép thật, như tư thế cờ)',
-    widthX: 297.5,
-    lengthY: 297.5,
-    worstCaseLenY: 299.0,
-    heightZ: 450,
+    poseName: 'Thu gọn STOW_UP (Xuất phát)',
+    datum: 'Mép ngoài thân/bánh đến mép cốc Ø60 (tính tới mép thật, như tư thế cờ); min Y −17 do cột cờ gập',
+    widthX: 280,
+    lengthY: 297,
+    worstCaseLenY: 298.5,
+    heightZ: 657.2, // LỆNH 07 §7: 655,7 thiếu boss đầu Ø28 1,5 mm.
     limitSummary: '≤300×300×850',
-    marginMm: 2.5,
-    worstMarginMm: 1.0,
+    marginMm: 3,
+    worstMarginMm: 1.5,
     status: 'CÓ ĐIỀU KIỆN',
-    note: 'Tay gập chéo xuống góc trước-trái (yaw +45°, elev −59,0°), đầu cốc ở (12,5, 12,5, 18,0) — cốc Ø60 vừa trong bao 297,5×297,5 mm, đáy cốc cách sàn 0,49 mm. HIỆU CHỈNH Lệnh 03 (trục 321 → 318 mm): elev −59,5° cho đáy cốc −1,07 mm (chạm sàn) nên đổi thành −59,0°; elev −58° cho bao 301,1×301,1 mm — VI PHẠM R01 1,1 mm (bản cũ đo tới TÂM cốc nên ghi sai 280 mm). Biên chỉ 2,5 mm — bắt buộc giữ đúng elev −59,0° ±0,5° khi cất.',
+    note: 'Tư thế cất STOW_UP (Lệnh 06 §3.3): tay LÊN yaw +45°, elev +66,4°, cốc ở trong thân — bao 280×297×657,2 mm, vừa R01 (biên Y 3 mm, X 20 mm, Z 192,8 mm; Lệnh 07 §7: số cũ 655,7 thiếu boss đầu Ø28 1,5 mm). Bao cất CÓ đế Ø42 là 280×311×657,2 mm — VI PHẠM R01, đế đã BỎ theo Lệnh 07 §3 (N-P0-21). Cất cũ (45°, −59,0°) VOID: cốc thò ra ngoài thân, xuyên 2 vách 27,47 mm (N-P0-16) — số bao 297,5×297,5 mm cũ đo AABB không tính cốc thò ra theo Y. Biên Y mỏng — giữ đúng STOW_UP khi cất; ống lót S-D gập cho min Y −17 mm.',
   },
   {
     poseId: 'flag',
-    poseName: 'Tay vươn cắm cờ (tâm cốc 187–190 mm ngoài mặt trước)',
+    poseName: 'Tay vươn cắm cờ (tâm cốc 169,2 mm ngoài mặt trước ở điểm chờ)',
     datum: 'Mặt sau robot (280) → mép trước nhất thật của cốc Ø60 (tâm cốc + 30 mm)',
     widthX: 280,
-    lengthY: 498.5,
+    lengthY: 479.2,
     worstCaseLenY: 500.0,
     heightZ: 450,
     limitSummary: '≤500 một chiều × 300 × 850',
-    marginMm: 1.5,
+    marginMm: 20.8,
     worstMarginMm: 0.0,
     status: 'CÓ ĐIỀU KIỆN',
-    note: 'ĐO THEO MÉP CỐC (không phải tâm cốc): tâm cốc 188,5 + bán kính cốc 30 = 218,5 ngoài mặt trước → tổng 498,5 mm, biên danh nghĩa chỉ 1,5 mm, worst-case 0,0 mm. Bảng §4.5 Lệnh 02 ghi "467–470 mm, biên 30–33 mm" là đo tới TÂM cốc — mâu thuẫn quy tắc "mặt trước nhất thật", đã sửa ở đây. CẢNH BÁO R07 ±25 mm: biên này < 25 mm — bắt buộc đo V-29 & căn mặt trước vuông góc chân núi. Phương án nới biên: rãnh kẹp cờ ở mép cốc (đưa tâm cốc về ~175 mm, biên ~15 mm) hoặc rút tay hiệu dụng ≤340 mm — chờ đội quyết.',
+    note: 'LỆNH 07 §2: ĐO THEO MÉP CỐC (không phải tâm cốc): điểm chờ mới tâm cốc 169,2 + bán kính cốc 30 = 199,2 ngoài mặt trước → tổng 479,2 mm, biên 20,8 mm (cũ 498,5 / biên 1,5 ở điểm chờ cũ). Worst-case 500,0 mm là bao D5 MAX ở elev 0° (tâm cốc 188,5 + 30 → 498,5) + 1,5 mm dung sai — biên 0,0 mm: KHÔNG được hạ tay quá elev 0° khi cắm cờ. Bảng §4.5 Lệnh 02 ghi "467–470 mm, biên 30–33 mm" là đo tới TÂM cốc — mâu thuẫn quy tắc "mặt trước nhất thật", đã sửa ở đây. CẢNH BÁO R07 ±25 mm: biên D5 max 1,5 mm < 25 mm — bắt buộc đo V-29 & căn mặt trước vuông góc chân núi. Tay rút 350 → 328,5 mm chính là phương án nới biên (cũ: rút tay ≤340 mm) — ĐÃ ÁP DỤNG.',
   },
   {
     poseId: 'reach_r2',
     poseName: 'Tay vươn đặt bóng xa nhất (R2)',
-    datum: 'Mặt sau (280) → mép trước nhất của cốc ở tư thế đặt R2 (tâm cốc 126,7 mm ngoài mặt trước)',
+    datum: 'Mặt sau (280) → mép trước nhất của cốc ở tư thế đặt R2 (tâm cốc 103,7 mm ngoài mặt trước)',
     widthX: 280,
-    lengthY: 436.7,
-    worstCaseLenY: 438.2,
+    lengthY: 413.7,
+    worstCaseLenY: 415.2,
     heightZ: 380,
     limitSummary: '≤500 một chiều × 300 × 850',
-    marginMm: 63.3,
-    worstMarginMm: 61.8,
+    marginMm: 86.3,
+    worstMarginMm: 84.8,
     status: 'ĐẠT',
-    note: 'Tâm cốc tới gần nhất 8,8 mm so với tâm rãnh R2 (Y=-120, Z=100); cốc thấp hơn tâm rãnh 5,7 mm — bóng tự lăn vào rãnh, cần thử K-B5 (≥9/10 đúng rãnh). Hạ cốc sát đáy rãnh rồi mới mở; tránh tầng trang trí đáy 40 mm (0đ).',
+    note: 'LỆNH 07 §2 — bộ (C): góc đặt R2 −41,85°, tâm cốc (Y=-103,7, Z=99,7), tầm với 327,2 mm ≤ 328,5. Tâm cốc lệch tâm rãnh R2 (Y=-120, Z=100) 16,3 mm theo Y (cũ 8,8 mm ở góc −39,0° tay 350) — ⚠️ CẦN KIỂM CHỨNG: rãnh R2 dài bao nhiêu mà lệch 16,3 mm vẫn vào rãnh? Thử K-B5 (≥9/10 đúng rãnh) PHẢI LÀM LẠI với bộ (C). Hạ cốc sát đáy rãnh rồi mới mở; tránh tầng trang trí đáy 40 mm (0đ).',
   },
   {
     poseId: 'turret_sweep',
-    poseName: 'Tháp xoay góc 23,3°–66,7° + 113,3°–156,7° (tay chưa dựng) — TƯ THẾ CẤM',
+    poseName: 'Tháp xoay góc 25°–65° + 115°–155° (tay chưa dựng) — TƯ THẾ CẤM',
     datum: 'Bao hình khi tay lệch góc θ so với trục dọc thân, tay duỗi ngang (elev 0°)',
-    widthX: 387,
-    lengthY: 443,
-    worstCaseLenY: 445,
+    widthX: 374,
+    lengthY: 427,
+    worstCaseLenY: 429,
     heightZ: 450,
     limitSummary: '≤300 chiều còn lại (trong trận chỉ mở rộng MỘT chiều tới 500)',
-    marginMm: -87,
-    worstMarginMm: -87,
+    marginMm: -74,
+    worstMarginMm: -74,
     status: 'VI PHẠM',
-    note: 'VI PHẠM R01 nếu xoay khi tay ở elev làm việc thấp (−19,8°): θ=30° → 334×455 mm; θ=45° → 403×403 mm — cả 2 chiều >300 mm. Quét đầy đủ yaw 0–180°: vi phạm hai dải 23,3°–66,7° + 113,3°–156,7° (quét bước 0,1° Lệnh 04; Lệnh 02 §2.2 ghi 23,6°–66,4° — khớp trong sai số làm tròn; giữa 66,7°–113,3° an toàn). LIÊN ĐỘNG DR-3: chỉ xoay khi tay dựng ≥66,4° (tầm ngang còn ≤140 mm) HOẶC tay đã thu đúng tư thế cất (elev ≈ −59,0°, yaw 45° — quét 0 vi phạm). "Thu" KHÔNG có nghĩa elev ≤ −50° chung chung: ở −50° cửa sổ vi phạm vẫn rộng 36–144°. Mô phỏng + bảng R01 này KHÔNG giấu vi phạm — tư thế này bị cấm bằng liên động phần mềm, quét kiểm tra trong tab Kiểm tra.',
+    note: 'VI PHẠM R01 nếu xoay khi tay ở elev làm việc thấp (−19,8°): θ=30° → 324,5×437,7 mm; θ=45° → 388,6×388,6 mm — cả 2 chiều >300 mm (tay 350 cũ: 334×455 / 403×403). Quét đầy đủ yaw 0–180° (LỆNH 07, tay 328,5 mm, audit TS bước 1°): 82/181 mẫu vi phạm, hai dải 25°–65° + 115°–155° (dải cũ 23,3°–66,7° + 113,3°–156,7°, quét bước 0,1° tay 350 mm, VOID; giữa 65°–115° an toàn). Đường chuyển tuần tự cất ↔ chờ: 0 vi phạm (tay 350 cũ: 90/402 mẫu — đã giải bằng tay 328,5 mm, N-P0-20). Bao hình minh họa ở θ=38,5°, tay duỗi ngang (elev 0°): 374×427 mm (tay 350 cũ: 387×443). LIÊN ĐỘNG DR-3 (Lệnh 06): chỉ xoay khi tay dựng ≥66,4° (tầm ngang còn ≤140 mm) — tư thế cất STOW_UP cũng ở +66,4° (quét 0 vi phạm); cất cũ (45°, −59,0°) VOID, KHÔNG còn là tư thế thu cho phép xoay. "Thu" KHÔNG có nghĩa elev ≤ −50° chung chung: ở −50° cửa sổ vi phạm vẫn rộng 38°–142° (tay 350 cũ: 36°–144°). Mô phỏng + bảng R01 này KHÔNG giấu vi phạm — tư thế này bị cấm bằng liên động phần mềm, quét kiểm tra trong tab Kiểm tra.',
   },
   {
     poseId: 'climb',
@@ -1111,57 +1121,57 @@ export const R01_AUDIT_ROWS: R01AuditRow[] = [
   },
   {
     poseId: 'worst_case',
-    poseName: 'Trường hợp xấu (tháp tâm thân, tay 350 mm duỗi ngang về trước)',
-    datum: 'Mặt sau (280) → mép cốc khi tay ngang 0° về trước (tâm cốc 210 + bán kính 30)',
+    poseName: 'Trường hợp xấu (tháp tâm thân, tay 328,5 mm duỗi ngang về trước)',
+    datum: 'Mặt sau (280) → mép cốc khi tay ngang 0° về trước (tâm cốc 188,5 + bán kính 30)',
     widthX: 280,
-    lengthY: 520,
-    worstCaseLenY: 521.5,
+    lengthY: 498.5,
+    worstCaseLenY: 500.0,
     heightZ: 450,
     limitSummary: '≤500 một chiều',
-    marginMm: -20,
-    worstMarginMm: -21.5,
-    status: 'VI PHẠM',
-    note: 'VI PHẠM R01 nếu tay duỗi ngang 0° về trước — tư thế này KHÔNG BAO GIỜ dùng trong mô phỏng/timeline (tay làm việc ở elev −19,8°…−54°). Điều kiện brief: tháp lùi ≥150 mm khỏi mép trước HOẶC tay hiệu dụng ≤340 mm để giữ biên trường hợp xấu ≥10 mm — nhưng rút tay ≤340 mm làm cờ thiếu tầm với (O-1 đã giải: tháp giữ ở tâm thân 140 mm, tay giữ 350 mm, trục chốt 318 mm).',
+    marginMm: 1.5,
+    worstMarginMm: 0.0,
+    status: 'CÓ ĐIỀU KIỆN',
+    note: 'LỆNH 07 §2: tay rút 350 → 328,5 mm nên tay duỗi ngang 0° về trước NAY ĐẠT R01 (498,5 mm, biên 1,5 mm; worst-case +1,5 mm dung sai = 500,0, biên 0,0) — ĐÃ SỬA VI PHẠM 520 mm cũ. Điều kiện brief "tay hiệu dụng ≤340 mm" nay ĐÃ THỎA (328,5 mm) mà vẫn đủ tầm với (điểm chờ cách gốc đúng 328,5 mm; góc đặt bộ (C) tầm với ≤327,2 mm). Tư thế này vẫn KHÔNG BAO GIỜ dùng trong mô phỏng/timeline (tay làm việc ở elev −19,8°…−60,6°).',
   },
 ];
 
-/** Port Budget Table (§B.4, RE02, RE05: 4 TT + 5 Servo, S5 dự phòng trống) */
+/** Port Budget Table (§B.4, RE02, RE05: 4 TT + 5 Servo, S5 ĐÃ DUYỆT — bộ nhân cam 4 nấc Ø45×3, Lệnh 07 §4) */
 export const PORT_BUDGET_ROWS: PortBudgetRow[] = [
   { port: 'M1', partRef: 'B22', device: 'Động cơ TT chạy trái', modelType: 'TT Thing Edges (đo V-3)', task: 'Dẫn động bánh nhựa trái', status: 'Đang dùng' },
   { port: 'M2', partRef: 'B22', device: 'Động cơ TT chạy phải', modelType: 'TT Thing Edges (đo V-3)', task: 'Dẫn động bánh nhựa phải', status: 'Đang dùng' },
   { port: 'M3', partRef: 'B07/B05/B23', device: 'Động cơ TT con lăn hút + vít tải đứng', modelType: 'TT Thing Edges (đo V-3)', task: 'CHUNG qua dây đai B23, đồng bộ nhịp cấp–nâng; vít cần ≥133,3 rpm', status: 'Đang dùng' },
   { port: 'M4', partRef: 'B18', device: 'Động cơ TT tời leo (vít vô tận)', modelType: 'TT Thing Edges (đo V-3)', task: 'Tời leo tự khóa, không pawl — CHƯA CHỨNG MINH (O-3, T4)', status: 'bỏ trống (nhánh hoãn leo)' },
   { port: 'S1', partRef: 'B12/B24', device: 'Servo tháp xoay (slew)', modelType: 'CHƯA CHỐT: 180° / 360° / bánh răng 2:1 (đo V-9)', task: 'Xoay tháp ±180° (tổng 360°); ±90° là đủ nhu cầu thực', status: 'CHƯA CHỐT' },
-  { port: 'S2', partRef: 'B13/B24', device: 'Servo tay 1 bậc', modelType: 'MG996R 180° (stall datasheet 9,4 kg·cm — đo V-9)', task: 'Nâng/hạ tay 350 mm (0–85°); nhiều khả năng cần giảm tốc ≥2:1 (O-4)', status: 'Đang dùng' },
+  { port: 'S2', partRef: 'B13/B24', device: 'Servo tay 1 bậc', modelType: 'MG996R 180° (stall datasheet 9,4 kg·cm — đo V-9)', task: 'Nâng/hạ tay 328,5 mm (Lệnh 07 §2 — cũ 350 mm) (0–85°); nhiều khả năng cần giảm tốc ≥2:1 (O-4)', status: 'Đang dùng' },
   { port: 'S3', partRef: 'B14/B24', device: 'Servo cốc nhả (gimbal)', modelType: 'SG90 180° (đo V-9)', task: 'Mở/đóng cốc Ø60; gimbal giữ cốc luôn đứng', status: 'Đang dùng' },
   { port: 'S4', partRef: 'B10/B24', device: 'Servo nắp lật khay chờ', modelType: 'SG90 180° (đo V-9)', task: 'Gạt phân luồng cam/xanh; mặc định gạt cam nếu đọc lỗi', status: 'Đang dùng' },
-  { port: 'S5', partRef: '—', device: '(DỰ PHÒNG — chưa gán)', modelType: 'SG90 dự phòng', task: 'Giữ trống cho sửa chữa sau thử nghiệm; không tự giao thêm chức năng khi chưa họp', status: 'Dự phòng trống' },
-  { port: 'IO / PS2 / PWR', partRef: 'B20/B21/B11', device: 'ThingBot + PS2 + TCS3200 + Pin 2S', modelType: 'Bắt buộc V4 · 2×18650 ≤9V (RE03)', task: 'Không tự thêm cổng/cảm biến/công tắc ngoài RE05', status: 'Đủ 4 TT + 5 Servo (S5 trống)' },
+  { port: 'S5', partRef: 'B24', device: 'Servo cam SG90 — bộ nhân cam 4 nấc (Lệnh 07 §4, ĐÃ DUYỆT 19:11 02/12/2026)', modelType: 'SG90', task: 'ĐÃ DUYỆT: S5 chỉ kéo chốt nhả qua đĩa cam Ø45×3 PETG (4 nấc cách 45° — cờ → máng A → máng B → chốt tiếp cận; ~0,03–0,115 kg·cm, biên 6–24× so với SG90 làm việc 0,72 kg·cm). CẤM lái TRỰC TIẾP cờ (0,85 > 0,72 kg·cm). Gá S5 (200, 60, 440) + 4 chốt + 3 lò xo xoắn + cáp (xem CAM_S5). Báo BTC theo RE05 lúc nộp.', status: 'Đang dùng — ĐÃ DUYỆT' },
+  { port: 'IO / PS2 / PWR', partRef: 'B20/B21/B11', device: 'ThingBot + PS2 + TCS3200 + Pin 2S', modelType: 'Bắt buộc V4 · 2×18650 ≤9V (RE03)', task: 'Không tự thêm cổng/cảm biến/công tắc ngoài RE05', status: 'Đủ 4 TT + 5 Servo (S5 đã dùng — cam)' },
 ];
 
 /**
  * Turret + Arm Mass & Torque Budget (G-P1-05 / O-4)
  * Khối lượng là ƯỚC TÍNH LẬP KẾ HOẠCH — CHƯA ĐO (cân thật M-m). Mô-men tính theo tải làm việc,
- * không theo stall. Tay 350 mm + cốc: mô-men ngang ~5,5 kg·cm (bóng) / ~7,5 kg·cm (cờ)
+ * không theo stall. Tay 328,5 mm (Lệnh 07 §2 — cũ 350 mm) + cốc: mô-men ngang ~5,2 kg·cm (bóng) / ~7,0 kg·cm (cờ)
  * VƯỢT 3,76 kg·cm (40% stall MG996R 9,4) — S2 nhiều khả năng cần giảm tốc ≥2:1.
- * Ở tư thế làm việc −42°…−54° (cos 0,59–0,74) mô-men còn ~3,3–4,1 kg·cm — vẫn sát/vượt giới hạn.
+ * Ở tư thế đặt bóng −41,9°…−60,6° (cos 0,49–0,74) mô-men còn ~2,5–3,9 kg·cm (bóng) / ~3,4–5,2 kg·cm (cờ) — vẫn sát/vượt giới hạn.
  */
 export const ARM_MASS_ROWS: ArmMassRow[] = [
   { partCode: 'B12', name: 'Đế slew + cột tháp + vòng bi (trên trục, CoG ~0)', estMassG: 180, cogFromShoulderMm: 0, torqueKgCmAtHoriz: 0, measureNote: 'Cân thật bằng cân nhà bếp ±1 g (M-m)' },
-  { partCode: 'B13', name: 'Tay 1 bậc 350 mm (nhôm hộp/Formex, CoG ~175 mm)', estMassG: 150, cogFromShoulderMm: 175, torqueKgCmAtHoriz: 2.63, measureNote: 'Cân thật riêng đoạn B13 (M-m)' },
-  { partCode: 'B14 (S3)', name: 'Cốc nhả Ø60 + gimbal + SG90 S3', estMassG: 80, cogFromShoulderMm: 350, torqueKgCmAtHoriz: 2.8, measureNote: 'Cân thật sau khi in PETG (M-m)' },
-  { partCode: 'Bóng Ø40', name: 'Bóng bàn thi đấu 40+ (tải hữu ích)', estMassG: 2.7, cogFromShoulderMm: 350, torqueKgCmAtHoriz: 0.09, measureNote: 'Luật V4: 2,7 g chuẩn' },
-  { partCode: 'B16 (cờ)', name: 'Cột cờ Ø10×140 + lá cờ (kẹp giữa cột)', estMassG: 60, cogFromShoulderMm: 350, torqueKgCmAtHoriz: 2.06, measureNote: 'Cân thật cột + lá cờ (M-m)' },
+  { partCode: 'B13', name: 'Tay 1 bậc 328,5 mm (nhôm hộp/Formex, CoG ~164,25 mm) — Lệnh 07 §2', estMassG: 150, cogFromShoulderMm: 164.25, torqueKgCmAtHoriz: 2.47, measureNote: 'Cân thật riêng đoạn B13 (M-m)' },
+  { partCode: 'B14 (S3)', name: 'Cốc nhả Ø60 + gimbal + SG90 S3', estMassG: 80, cogFromShoulderMm: 328.5, torqueKgCmAtHoriz: 2.63, measureNote: 'Cân thật sau khi in PETG (M-m)' },
+  { partCode: 'Bóng Ø40', name: 'Bóng bàn thi đấu 40+ (tải hữu ích)', estMassG: 2.7, cogFromShoulderMm: 328.5, torqueKgCmAtHoriz: 0.08, measureNote: 'Luật V4: 2,7 g chuẩn' },
+  { partCode: 'B16 (cờ)', name: 'Cột cờ Ø10×140 + lá cờ (KHÔNG đế — Lệnh 07 §3)', estMassG: 60, cogFromShoulderMm: 328.5, torqueKgCmAtHoriz: 1.93, measureNote: 'Cân thật cột + lá cờ (M-m)' },
   { partCode: 'B24 (S2)', name: 'Servo tay MG996R S2 tại trục (CoG ~0)', estMassG: 55, cogFromShoulderMm: 0, torqueKgCmAtHoriz: 0, measureNote: 'Kiểm tra khối lượng & stall thật V-9' },
 ];
 
 export const ARM_MASS_SUMMARY = {
   totalEstMassG: Number(ARM_MASS_ROWS.reduce((s, r) => s + r.estMassG, 0).toFixed(1)),
   limitMassG: 500,
-  /** Mô-men ngang lớn nhất khi tay duỗi ngang hoàn toàn (mang bóng: 2,63+2,80+0,09 = 5,52; mang cờ: 2,63+2,80+2,06 = 7,49). */
-  estWorstHorizTorqueKgCm: 7.49,
+  /** Mô-men ngang lớn nhất khi tay duỗi ngang hoàn toàn (mang bóng: 2,47+2,63+0,08 = 5,18; mang cờ: 2,47+2,63+1,93 = 7,03) — tỉ lệ lại ×328,5/350 theo Lệnh 07 §2. */
+  estWorstHorizTorqueKgCm: 7.03,
   workingTorqueLimit40PctKgCm: 3.76, // 40% of 9.4 kg·cm datasheet (V-9 unmeasured)
-  note: 'Mô-men tay duỗi ngang hoàn toàn ~5,5 kg·cm (mang bóng) / ~7,5 kg·cm (mang cờ) VƯỢT 3,76 kg·cm (40% stall MG996R datasheet) — S2 nhiều khả năng cần giảm tốc ≥2:1 (không tự đổi servo, RE05). Ở tư thế làm việc −42°…−54° (cos 0,59–0,74) mô-men còn ~3,3–4,1 kg·cm — vẫn sát/vượt giới hạn. BẮT BUỘC cân thật M-m & đo stall V-9 rồi chốt tỉ số giảm tốc S2 (O-4). Khối lượng trên là ước tính lập kế hoạch, CHƯA ĐO.',
+  note: 'Mô-men tay duỗi ngang hoàn toàn ~5,2 kg·cm (mang bóng) / ~7,0 kg·cm (mang cờ) VƯỢT 3,76 kg·cm (40% stall MG996R datasheet) — S2 nhiều khả năng cần giảm tốc ≥2:1 (không tự đổi servo, RE05). Ở tư thế đặt bóng −41,9°…−60,6° (cos 0,49–0,74) mô-men còn ~2,5–3,9 kg·cm (bóng) / ~3,4–5,2 kg·cm (cờ) — vẫn sát/vượt giới hạn. BẮT BUỘC cân thật M-m & đo stall V-9 rồi chốt tỉ số giảm tốc S2 (O-4). Khối lượng trên là ước tính lập kế hoạch, CHƯA ĐO.',
 };
 
 /** Pin & ThingBot CoG Coordinates (§B.4, G-P2-06) */
@@ -1379,11 +1389,11 @@ export const ASSEMBLY_STEPS: AssemblyStepSpec[] = [
   {
     step: 1,
     stage: '1. Khung thân',
-    title: 'Đặt tấm đáy B01 và lắp 4 vách thân B02',
+    title: 'Đặt tấm đáy B01 và lắp vách thân B02 — vách TRƯỚC thành khung frame85 (Lệnh 06)',
     partIds: ['B01', 'B02'],
     fasteners: '16× vít M3×16 + 16× đai ốc M3 + vòng đệm',
     tool: 'Tua vít lục giác M3, thước vuông',
-    check: 'Khung vuông 280×280 mm; vách hông trái ôm ống vít B04 Ø56 đúng vị trí.',
+    check: 'Khung vuông 280×280 mm; vách trước frame85: 2 vách hông X 0–76 / 204–280 + dải dưới X 76–204 × Z 15–70 (CHỐT Z 70 — audit TS 02/12/2026); vách hông trái ôm ống vít B04 Ø56 đúng vị trí; cắt khía 12×4 mm ở mặt sau dải dưới cho trụ B15 (2 chỗ).',
     jamWarning: 'Chờ đo chiều cao thật B03 trước khi cắt vách cố định.',
   },
   {
@@ -1439,11 +1449,11 @@ export const ASSEMBLY_STEPS: AssemblyStepSpec[] = [
   {
     step: 7,
     stage: '4. Khay chờ & Phân loại',
-    title: 'Lắp khay chờ 2 ngăn B09 + nắp lật S4 B10 + TCS3200 B11 + máng trượt gập',
+    title: 'Lắp khay chờ 2 ngăn B09 + nắp lật S4 B10 + TCS3200 B11 + máng trượt gập (đuôi B xẻ rãnh toàn chiều dài, Lệnh 06)',
     partIds: ['B09', 'B10', 'B11'],
     fasteners: '10× vít M3×14 (B09) + 4× M3×10 (TCS3200) + 4× vít M2×8 (S4)',
     tool: 'Tua vít M2/M3',
-    check: 'Rộng lòng mỗi ngăn 44 mm (Ø40 + 2 mm/bên); S4 gạt đúng ngăn; mắt TCS3200 đọc khi bóng DỪNG trong khay.',
+    check: 'Rộng lòng mỗi ngăn 44 mm (Ø40 + 2 mm/bên); S4 gạt đúng ngăn; mắt TCS3200 đọc khi bóng DỪNG trong khay; máng B xẻ rãnh X 117–131 / 150–162 toàn chiều dài (A suốt, B tới s=107,0 — Lệnh 07 §2 + §6.1 + §12) cho ray tay đi qua.',
     jamWarning: 'Chỉnh giới hạn góc S4 trên mạch trước khi vặn vít tay đòn để tránh gãy bánh răng SG90. Máng gập phải mở/khóa chắc khi thi đấu.',
   },
   {
@@ -1459,22 +1469,22 @@ export const ASSEMBLY_STEPS: AssemblyStepSpec[] = [
   {
     step: 9,
     stage: '5. Tháp xoay',
-    title: 'Lắp tay 1 bậc B13 + cốc nhả gimbal B14 (kèm servo S2/S3)',
+    title: 'Lắp tay 1 bậc B13 + cốc nhả gimbal B14 (kèm servo S2/S3) — giằng tay chẻ 2 mảnh (Lệnh 06)',
     partIds: ['B13', 'B14'],
     fasteners: '4× vít M3×12 (S2) + 1× trục gimbal M3 + 2× vít M2×10 (S3)',
     tool: 'Tua vít M2/M3, cân điện tử ±1 g',
-    check: 'Tay dài 350 mm, góc 0–85°; cốc Ø60 gimbal giữ thăng bằng (mang bóng nâng 0→85° không rơi 10/10); cân cụm tháp+tay (M-m).',
-    jamWarning: 'Quét thử tay khi gắp bóng ở điểm chờ đảm bảo không quét chạm ống vít B04 & khay B09. Liên động DR-3: chỉ xoay khi tay dựng ≥66,4° hoặc đã thu.',
+    check: 'Tay dài 328,5 mm (Lệnh 07 §2 — cũ 350 mm), góc 0–85°; cốc Ø60 gimbal giữ thăng bằng (mang bóng nâng 0→85° không rơi 10/10); cân cụm tháp+tay (M-m); giằng tay chẻ 2 mảnh 4×8×80 (aZ −150), mỗi mảnh trên 1 ray — KHÔNG còn giằng ngang 30 mm.',
+    jamWarning: 'Quét thử tay khi gắp bóng ở điểm chờ đảm bảo không quét chạm ống vít B04 & khay B09. Liên động DR-3: chỉ xoay khi tay dựng ≥66,4° (tư thế cất STOW_UP cũng ở +66,4°; cất cũ −59° VOID).',
   },
   {
     step: 10,
     stage: '6. Cờ & Kiểm tra R01',
-    title: 'Lắp giá giữ cờ gập B15 + nạp sẵn cờ B16 dọc mặt trước & đo kiểm R01',
+    title: 'Lắp giá cờ B15 (trụ→khối→tay cờ) + nạp sẵn cờ B16 & đo kiểm R01 (Lệnh 06)',
     partIds: ['B15', 'B16'],
-    fasteners: '2× bản lề gập + 1× chốt giữ + kẹp đàn hồi giữ cột cờ',
+    fasteners: '2× chốt bản lề Ø3 + 2× vít M3 + ke góc (trụ→đáy, trụ→khối) + ống lót S-D Ø14×30 (keo + vít M2 vào cột cờ)',
     tool: 'Thước dây đo R01 các tư thế',
-    check: 'Thu gọn 280×280×450; vươn cờ 498,5 mm tới mép cốc (biên 1,5 mm — CÓ ĐIỀU KIỆN); vươn R2 436,7 mm; tháp xoay chỉ khi tay dựng/thu.',
-    jamWarning: 'Đo trực tiếp từ mặt trước nhất thật (mép cốc) — phải xác nhận V-29 trước khi thi đấu.',
+    check: 'Trình tự lắp: trụ (từ đáy, xuyên dải dưới khung) → khối bản lề (đỉnh Z 153) → tay cờ (X=90/190) → ống lót S-D gắn chặt vào cột cờ (thử kéo 5 N không tuột). Thu gọn STOW_UP 280×297×657,2 mm (Lệnh 07 §7); điểm chờ vươn 479,2 mm tới mép cốc (biên 20,8 mm), bao D5 max 498,5 mm ở elev 0° (biên 1,5 mm — CÓ ĐIỀU KIỆN); vươn R2 413,7 mm; cắm cờ SỚM 10–30 s (Lệnh 07 §5.2); tháp xoay chỉ khi tay dựng ≥66,4°.',
+    jamWarning: 'Đo trực tiếp từ mặt trước nhất thật (mép cốc) — phải xác nhận V-29 trước khi thi đấu. S5 (bộ nhân cam 4 nấc Ø45×3) ĐÃ DUYỆT (Lệnh 07 §4, 19:11 02/12/2026) — ĐƯA VÀO THIẾT KẾ (đĩa cam + gá S5 + 4 chốt + 3 lò xo + cáp); báo BTC theo RE05 lúc nộp. N-P0-19 DỪNG: rãnh đĩa B14 17×30 theo lệnh KHÔNG chứa được cột/ống ở điểm chờ mới — chờ nghiên cứu/hội đồng quyết lại.',
   },
   {
     step: 11,
@@ -1605,7 +1615,7 @@ export const BENCH_TEST_ROWS: BenchTestRow[] = [
     methodAndTool: 'Áp mặt trước robot tì sát chân núi, căn vuông góc; cắm 5 lần; đo R01 từ mặt trước nhất thật',
     passCriterion: '5/5 cờ vào lỗ Ø45 đứng vững nghiêng ≤45°, tổng dài R01 ≤500 mm (tới mép cốc)',
     blockedParts: 'B13, B14, B15, B16',
-    cadStatus: 'Tâm cốc 188,5 mm ngoài mặt trước; tổng dài tới mép cốc 498,5 mm (biên 1,5 mm)',
+    cadStatus: 'Điểm chờ: tâm cốc 169,2 mm ngoài mặt trước, tổng dài tới mép cốc 479,2 mm (biên 20,8 mm); bao D5 max 498,5 mm ở elev 0° (biên 1,5 mm) — Lệnh 07 §2',
     benchStatus: 'Chưa xác định được — thử 5/5 trên núi thật sau khi đo V-29',
   },
   {
@@ -1660,14 +1670,14 @@ export const CHANGELOG_V2: ChangeLogEntry[] = [
   {
     item: 'Tay servo + phân loại',
     v1Value: 'Tay 2 bậc (vai + khuỷu MG996R) + kẹp 2 ngón mở 46 mm + cửa đọc S5 + cửa phân luồng S4',
-    v2Value: 'Tháp xoay ±180° (S1) + tay 1 bậc 350 mm (S2) + cốc nhả Ø60 gimbal (S3) + nắp lật S4; đọc màu khi bóng DỪNG trong khay 2 ngăn (B09–B11)',
+    v2Value: 'Tháp xoay ±180° (S1) + tay 1 bậc 328,5 mm (S2 — Lệnh 07 §2, cũ 350 mm) + cốc nhả Ø60 gimbal (S3) + nắp lật S4; đọc màu khi bóng DỪNG trong khay 2 ngăn (B09–B11)',
     reason: '§B.2/B.3/B.4 + Lệnh 02 §2.5 (cốc gimbal, không gắn cứng) + §2.6 (loại S1 chưa chốt)',
   },
   {
     item: 'Cao độ trục tháp',
     v1Value: 'Không ghi trong brief (Lệnh 02 §2.3: "≤221,8 mm mới tới được miệng lỗ")',
     v2Value: 'Trục (140, 140, Z=318 mm) — O-1 ĐÃ GIẢI (Lệnh 03)',
-    reason: 'Cửa sổ khả thi [315,3; 320,8] (cờ Z ≤ 320,8; R1 Z ≤ 320,9; R2 Z ≤ 334,3; cất Z ≥ 315,3); chốt 318 mm (giữa cửa sổ): cờ 349,05 (biên 0,95); R1 357,6 (tới gần 7,6 < 10); R2 339,3 (biên 10,7); cất −59,0° → bao 297,5, đáy cốc cách sàn 0,49 mm. Z=321 cũ nằm ngoài cửa sổ 0,2 mm. Hai giới hạn Lệnh 02 §2.3 (≤221,8; ≤276,6) KHÔNG áp dụng — giả định cốc hạ tới miệng lỗ Z=160, tiền đề sai.',
+    reason: 'Cửa sổ khả thi [315,3; 320,8] (cờ Z ≤ 320,8; R1 Z ≤ 320,9; R2 Z ≤ 334,3; cất Z ≥ 315,3); chốt 318 mm (giữa cửa sổ): cờ 349,05 (biên 0,95); R1 357,6 (tới gần 7,6 < 10); R2 339,3 (biên 10,7); cất STOW_UP (45°, +66,4°) → bao 280×297×657,2 mm (Lệnh 06; Lệnh 07 §7 hiệu chỉnh 655,7 → 657,2 do boss đầu Ø28; cất cũ −59,0° → bao 297,5, đáy cốc cách sàn 0,49 mm, VOID — xuyên 2 vách 27,47 mm). Z=321 cũ nằm ngoài cửa sổ 0,2 mm. Hai giới hạn Lệnh 02 §2.3 (≤221,8; ≤276,6) KHÔNG áp dụng — giả định cốc hạ tới miệng lỗ Z=160, tiền đề sai. ⚠️ LỆNH 07: cửa sổ O-1 tính cho tay 350 mm CŨ — với tay 328,5 mm cửa sổ CHƯA tính lại; Z=318 giữ nguyên theo nghiên cứu.',
   },
   {
     item: 'Tư thế cắm cờ & biên R01',
@@ -1682,10 +1692,22 @@ export const CHANGELOG_V2: ChangeLogEntry[] = [
     reason: 'Tay cứng 350 mm từ trục tâm thân không với tới điểm nào trên thân ở Z~300 (mặt cầu R=350 chỉ cắt cột thân ở Z ≳ 600) — khay/cờ trên thân không gắp trực tiếp được. Lệnh 03 giải 2 mâu thuẫn: dốc máng 12,5° đều (cần 451 mm chạy) → 2 đoạn 12,5° + 28,5°; tấm giá 60×180 ngắn hơn 188,5 mm → tay gập 178,5 mm vươn ra điểm chờ. Lệnh 04 sửa handoff P0-1/P0-2 (trong hướng O-2 đã duyệt): B đổi thành 123,2 mm @8° (đầu máng Y=-122, Z=260,2) — xem thingbotSpecs.ts CHUTE.',
   },
   {
+    item: 'Đường triển khai P8f* (Lệnh 06)',
+    v1Value: 'Lệnh 05 (b)+(d-mix): ray B15 đỉnh Z=245 + máng A xẻ rãnh suốt + máng B xẻ tới s=70 + vách B02 khoét khe X 76–204 × Z 245–306 + tư thế cất (45°, −59,0°) — 0 cặp ở tư thế MỞ danh nghĩa nhưng 18 cặp xuyên thật ở vị trí trung gian (TG1–TG6) + trạng thái mặc định kẹt (tay cất × vách trái 18,88 mm); Lệnh 05 DỪNG GIỮA CHỪNG (CHƯA ĐẠT 7 P0 / 15 P1 / 6 P2)',
+    v2Value: 'P8f*: vách trước thành khung frame85 (2 vách hông + dải dưới Z 15–70 — CHỐT Z 70 theo audit TS 02/12/2026) + giá cờ 2 ray hẹp 12 mm + khối bản lề Z 140–153 + trụ Z 0–140 gắn từ đáy + đuôi máng B xẻ rãnh toàn chiều dài (s=123,2) + giằng tay chẻ 2 mảnh + tư thế cất STOW_UP (45°, +66,4°) + ổ cắm cờ S-D (ống lót Ø14×30 trên cột cờ) + chốt tiếp cận α=13° — SAT 0 cặp toàn đường (G1/G2) + quét dung sai elev ±2° / yaw ±1°',
+    reason: 'Kiểm chứng Lệnh 05: (b)+(d-mix) chỉ cứu tư thế cuối, không cứu đường triển khai; tay đặt bóng xuyên vách trước 46–52 mm (R1 52,00; R2 46,07; FIRE 52,00) → phải bỏ vách đặc. Lệnh 06 §1–§6: thay cả vách, cờ, đuôi máng, giằng và tư thế cất; thứ tự mở bắt buộc cờ → máng A → máng B → chốt tiếp cận. Dang dở Lệnh 05 đã làm xong (§6): R2 −39,0° (rơi vật lý +3,3 mm), WAIT_POINT Z=205,5 (vị trí nghỉ thật của bóng), lái 16 mm trước khi cắm cờ vào sim, beltRatioM3=1,25 nối vào code (tốc độ vít 15,71 rad/s), roll test ±10 mm. S5 (bộ nhân cam 4 nấc) CHỜ QUYẾT ĐỊNH — không chế tạo đĩa cam.',
+  },
+  {
     item: 'Điểm robot & điểm trận',
     v1Value: '110đ robot (12 bóng + cờ), trận ~220–230đ (×1,00)',
     v2Value: '100đ robot (10 cam + 4 xanh: 2 R1, 2 R2 + cờ); trận 220đ (×1,00 — hoãn leo đã chốt, Lệnh 03); 242đ (×1,10) chỉ là dự phòng khi T4 ĐẠT + ông chủ quyết lại',
     reason: '§B.5: Mẫu B chỉ nhắm R1/R2 (đủ 100đ robot); R3 để đồng đội hoặc bản sau',
+  },
+  {
+    item: 'Lệnh 07 (02/12/2026) — rút tay + điểm chờ + máng B + S5 cam + cắm cờ sớm',
+    v1Value: 'Tay 350 mm + điểm chờ (Y=-188,5, Z=200) + máng B 123,2 mm + góc đặt lửa −53,7° / R1 −55,0° / R2 −39,0° + S5 CHỜ QUYẾT ĐỊNH + cắm cờ lượt 4 (120–160 s) + bao D5 520 mm (VI PHẠM R01) + bao cất 655,7 mm + đế cờ Ø42',
+    v2Value: 'Tay 328,5 mm + điểm chờ (Y=-169,2, Z=207,0) + máng B 107,0 mm (chốt sau quét roll test; ~103,7 mm nghiên cứu TRƯỢT 9/10 + 43/50) + góc đặt bộ (C) lửa −59,01° / R1 −60,61° / R2 −41,85° + S5 cam Ø45×3 ĐÃ DUYỆT (19:11) + cắm cờ SỚM 10–30 s (bóng 30–162 s) + bao D5 max 498,5 mm (điểm chờ 479,2 mm) + bao cất 657,2 mm (số cũ thiếu boss đầu Ø28) + BỎ đế cờ Ø42 + khe máng X 117–131 + chặn cứng yaw ±0,5° + rãnh đĩa B14 17×30 mm',
+    reason: 'Lệnh 07 §0–§7: tay 350 cho bao D5 520 mm > R01 500 mm → rút tay 21,5 mm + dời điểm chờ 20,55 mm về gốc tay + rút máng B 19,5 mm → bao D5 498,5 mm (biên 1,5 mm), trường hợp xấu tay ngang cũng ĐẠT (498,5 mm, trước VI PHẠM 520 mm). Góc đặt CHỈ dùng bộ (C) — bộ (A)/(B) chỉ để phân tích, KHÔNG TRỘN; bộ (C) ĐÃ được kiểm chứng độc lập tính lại (sat_lenh07_verify_l07.py exit 0 + SAT 15 trục Python — góc khớp lệnh). S5 ĐÃ DUYỆT làm bộ nhân cam 4 nấc (chỉ kéo chốt ~0,03–0,115 kg·cm; CẤM lái trực tiếp cờ 0,85 > 0,72); báo BTC theo RE05 lúc nộp. ⛔ N-P0-19 DỪNG: rãnh đĩa B14 17×30 theo lệnh KHÔNG chứa được cột/ống ở điểm chờ mới (tay 328,5 mm) — đĩa va cột từ elev ≈ −8,5° tới WAIT (cột ở ΔY −14,8, rãnh chỉ tới −4); rãnh cần Y [−21,7..+11,6] (dài 33,3 mm), mở mép TRƯỚC — chờ nghiên cứu/hội đồng quyết lại, KHÔNG tự sửa lén. ⛔ DỪNG MỚI (audit TS Lệnh 07, 02/12/2026): tư thế đặt bộ (C) R1 −60,61° / FIRE −59,01° làm ray tay B13 xuyên dải dưới vách trước B02 (Z 15–70): R1 danh nghĩa 12,3 mm (dung sai elev ±2°: 2,3–22,4 mm — cả 9 mẫu đều xuyên), FIRE danh nghĩa 4,3 mm (dung sai −2°: 14,3 mm; +2°: sạch); R2 −41,85° và WAIT −19,8° sạch. Kiểm chứng độc lập 2 phương pháp (audit TS OBB + SAT 15 trục Python) khớp ≤0,2 mm. KHÔNG tự sửa (không hạ dải, không đổi góc, không đổi đường đi) — chờ hội đồng/nghiên cứu quyết. Cửa sổ O-1 [315,3; 320,8] tính cho tay 350 cũ, CHƯA tính lại cho tay 328,5 — Z=318 giữ nguyên. Cáp cam ~306/158/183/306 mm là ƯỚC LƯỢNG (đo lại trên mô hình trước khi cắt); máng B 107,0 mm ĐÃ CHỐT sau quét roll test (cửa sổ ĐẠT [105,5; 109,0] mm — BIÊN MỎNG, MC hở mép nhỏ nhất 0,3 mm, bench M-1/M-2 quyết định cuối).',
   },
   {
     item: 'Cụm leo',

@@ -46,7 +46,7 @@ interface ControlDockProps {
 }
 
 const POSES: { id: RobotPose; label: string; sub: string }[] = [
-  { id: 'stowed', label: 'Thu gọn', sub: '297,5 mm' },
+  { id: 'stowed', label: 'Thu gọn', sub: '280×297 mm' },
   { id: 'exploded', label: 'Phân rã', sub: '100%' },
   { id: 'flag', label: 'Cắm cờ', sub: '498,5 mm' },
   { id: 'reach_r2', label: 'Đặt R2', sub: '436,7 mm' },
@@ -216,7 +216,10 @@ export function ControlDock({
               Cờ: {simTelemetry?.flagPlanted ? '+20đ' : '0đ'} · R1:{simTelemetry?.r1Count ?? 0} ·
               R2:{simTelemetry?.r2Count ?? 0} · Chữa cháy:
               {simTelemetry?.fireCount ?? 0} · TCS: {simTelemetry?.tcsReading ?? '—'} · Nắp S4:{' '}
-              {simTelemetry?.flapDir ?? '—'} · Leo: {simTelemetry?.climbState ?? 'chưa leo'}
+              {simTelemetry?.flapDir ?? '—'} · Leo: {simTelemetry?.climbState ?? 'chưa leo'} · Lái cờ:{' '}
+              {(simTelemetry?.flagDriveMm ?? 0).toFixed(1)}/16 mm · Đáy cột Z=
+              {(simTelemetry?.flagPoleBottomZMm ?? 308.5).toFixed(1)} mm
+              {simTelemetry && !simTelemetry.flagColumnCheckOk ? ' (CỘT CHẠM NÚI!)' : ''}
               {simTelemetry?.climbState === 'hoãn leo' ? ' — 220đ (×1,00)' : ''}
             </div>
           </div>

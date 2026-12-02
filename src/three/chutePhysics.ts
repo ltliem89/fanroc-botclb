@@ -1,5 +1,5 @@
 /**
- * MÔ PHỎNG LĂN BÓNG TRÊN MÁNG B09 — Bot 2 "ThingBot 02" · Mẫu B (Lệnh 04)
+ * MÔ PHỎNG LĂN BÓNG TRÊN MÁNG B09 — Bot 2 "ThingBot 02" · Mẫu B (Lệnh 07)
  * ==========================================================================
  * Toán thuần (không import three.js) để chạy được cả trong app (vite) lẫn trong
  * script kiểm chứng bằng node (scripts/chute-roll-test.mjs — bundle bằng esbuild).
@@ -9,20 +9,25 @@
  *   vận tốc tại đầu máng v = √(10/7·g·Δh) với Δh = độ rơi của tâm bóng.
  * Sau đầu máng: bay tự do (trọng lực), va chạm thành cốc / mép cốc / đáy trong cốc.
  *
- * Hình học máng (Lệnh 04, xem CHUTE trong thingbotSpecs.ts):
+ * Hình học máng (Lệnh 07, xem CHUTE trong thingbotSpecs.ts):
  *   A: 81,9 mm @12,5° từ mép khay (Y=80, Z=295) tới bản lề (Y=0, Z=277,3);
- *   B: 123,2 mm @8° (gập nhẹ 4,5° so với A tại bản lề) tới đầu máng (Y=-122, Z=260,2).
- * Cốc chờ: tâm (140,−188,5,200), Ø60, mép Z=217, đáy trong Z=185,5 (tâm bóng nghỉ
- * Z=205,5), đáy ngoài Z=182,5. Đầu máng kết thúc trước thành gần cốc 36,5 mm và cao
- * hơn mép cốc 43,2 mm — bóng bay qua mép vào trong, thành xa cốc giữ bóng lại.
+ *   B: 107,0 mm @8° (gập nhẹ 4,5° so với A tại bản lề) tới đầu máng
+ *   (Y=−106,0, Z=262,4). B=107,0 mm CHỐT SAU QUÉT ROLL TEST (Lệnh 07 §12):
+ *   ~103,7 mm nghiên cứu TRƯỢT (9/10 + 43/50, toàn bộ CẤN MÉP); cửa sổ ĐẠT
+ *   [105,5; 109,0] mm, B=107,0 ở giữa, MC hở mép nhỏ nhất +0,3 mm — BIÊN MỎNG,
+ *   bench lăn thật M-1/M-2 là quyết định cuối (xem scripts/sweep-b.mjs).
+ * Cốc chờ: tâm (140,−169,2,207), Ø60, mép Z=224, đáy trong Z=192,5 (tâm bóng nghỉ
+ * Z=212,5), đáy ngoài Z=189,5. Đầu máng kết thúc trước thành gần cốc 36,5 mm và cao
+ * hơn mép cốc 38,9 mm — bóng bay qua mép vào trong, thành xa cốc giữ bóng lại.
+ * Rơi từ đầu máng xuống tâm bóng nghỉ: 262,4 − 212,5 = 49,9 mm ≈ 50 mm.
  */
 import { CHUTE } from '../data/thingbotSpecs';
 
 export const BALL_RADIUS_MM = 20;
 const G_MM_S2 = 9810; // mm/s²
 const CUP_X = 140;
-const CUP_Y0 = -188.5;
-const CUP_Z0 = 200;
+const CUP_Y0 = -169.2; // Lệnh 07 §2 — điểm chờ mới (cũ −188,5)
+const CUP_Z0 = 207; // Lệnh 07 §2 — tâm cốc Z=207,0 (cũ 200)
 const CUP_WALL_R = 30;
 
 export interface ChuteGeometry {
@@ -38,8 +43,9 @@ export interface ChuteRollOptions {
   /** Hình học máng — mặc định lấy từ CHUTE (thingbotSpecs.ts). Truyền hình học cũ
    *  (B 227,6 mm @28,5°) để chạy đối chứng: thiết kế cũ phải HỎNG. */
   geometry?: ChuteGeometry;
-  /** Vị trí cốc chờ (Y, Z tâm cốc) — mặc định (140,−188,5,200). Truyền lệch để thử
-   *  độ nhạy với sai số lắp ráp / góc tay (cốc cao/thấp ±1 mm, lệch Y ±2 mm). */
+  /** Vị trí cốc chờ (Y, Z tâm cốc) — mặc định (140,−169,2,207) (Lệnh 07 §2).
+   *  Truyền lệch để thử độ nhạy với sai số lắp ráp / góc tay (cốc cao/thấp ±1 mm,
+   *  lệch Y ±2 mm). */
   cupY?: number;
   cupZ?: number;
   /** Vận tốc ban đầu của bóng tại mép khay (m/s) — mặc định 0 (đứng yên trong khay). */
@@ -232,7 +238,7 @@ export function simulateChuteRoll(opts: ChuteRollOptions = {}): ChuteRollResult 
       py += vy * dt;
       pz += vz * dt;
 
-      // Khoảng cách tâm bóng -> vòng mép (tâm (140,-188,5,217), bán kính 30) — chỉ
+      // Khoảng cách tâm bóng -> vòng mép (tâm (140,−169,2,224), bán kính 30 — Lệnh 07 §2) — chỉ
       // tính trong lúc tiếp cận (trước khi qua mặt phẳng mép); sau đó bóng đã ở trong
       // cốc, thành trong là va chạm bình thường, không tính vào độ hở mép nữa.
       const dx = px - CUP_X;

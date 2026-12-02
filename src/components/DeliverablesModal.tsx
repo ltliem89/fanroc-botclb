@@ -375,6 +375,12 @@ export function DeliverablesModal({
                         </div>
                       ))}
                     </div>
+                    <p className="mt-2 text-[11px] leading-relaxed text-slate-600">
+                      31 cặp ở 0% là chồng AABB của chi tiết lồng nhau (N-P2-05 — ví dụ
+                      trục/gối, ray/giá), không phải va chạm thật; số cặp giảm khi tách
+                      (explode) vì AABB tách ra. Va chạm thật kiểm tra bằng OBB chính
+                      xác ở 2d/2e, không dùng số này.
+                    </p>
                   </div>
 
                   <div className="rounded-lg border border-slate-200 p-4">
@@ -404,9 +410,19 @@ export function DeliverablesModal({
                         </span>
                       </div>
                       <p className="text-[10px] text-slate-500">
-                        Hai dải vi phạm thật (quét bước 0,1°: 23,3°–66,7° + 113,3°–156,7°);
-                        giữa 66,7°–113,3° là AN TOÀN — dải min–max [24°–156°] cũ gộp cả vùng
-                        an toàn nên sai. Ngưỡng elev thật 58,3°; code giữ 66,4° (biên 8,1°).
+                        Hai dải vi phạm thật (quét bước 1°, tay 328,5 mm, Lệnh 07 —{' '}
+                        {auditReport.turretSweep.violationBandsDeg
+                          .map(([lo, hi]) => `${lo.toFixed(1)}°–${hi.toFixed(1)}°`)
+                          .join(' + ')}
+                        ); giữa{' '}
+                        {auditReport.turretSweep.violationBandsDeg.length === 2
+                          ? `${auditReport.turretSweep.violationBandsDeg[0][1].toFixed(1)}°–${auditReport.turretSweep.violationBandsDeg[1][0].toFixed(1)}°`
+                          : '—'}{' '}
+                        là AN TOÀN — dải min–max [24°–156°] cũ gộp cả vùng an toàn nên
+                        sai. Ngưỡng elev thật 56,0° (tay 328,5 mm, Lệnh 07); code giữ
+                        66,4° (biên 10,4°). Đường chuyển tuần tự: {auditReport.turretSweep.transitionPathViolations}{' '}
+                        vi phạm (tay 350 cũ: 90/402 mẫu — đã giải bằng tay 328,5 mm,
+                        N-P0-20).
                       </p>
                       <div className="flex items-center justify-between">
                         <span className="text-slate-700">Tay dựng ≥66,4° (được xoay)</span>
@@ -437,7 +453,7 @@ export function DeliverablesModal({
                         </span>
                       </div>
                       <div className="flex items-center justify-between">
-                        <span className="text-slate-700">Tay gập chéo −59,0° (được xoay)</span>
+                        <span className="text-slate-700">Tư thế cất STOW_UP (45°, +66,4°) (được xoay)</span>
                         <span
                           className={`font-bold ${
                             auditReport.turretSweep.foldedViolations === 0
@@ -451,7 +467,7 @@ export function DeliverablesModal({
                       </div>
                       <div className="flex items-center justify-between">
                         <span className="text-slate-700">
-                          Đường chuyển tư thế tuần tự cất ↔ chờ (Lệnh 04)
+                          Đường chuyển tư thế tuần tự cất ↔ chờ (Lệnh 06)
                         </span>
                         <span
                           className={`font-bold ${
@@ -469,13 +485,15 @@ export function DeliverablesModal({
 
                   <div className="rounded-lg border border-slate-200 p-4">
                     <h3 className="text-xs font-bold text-slate-900">
-                      2d. Quét xuyên nhau ở tư thế MỞ (P0-2, Lệnh 04)
+                      2d. Quét xuyên nhau ở tư thế MỞ (P0-2, Lệnh 04; P8f* Lệnh 06)
                     </h3>
                     <p className="mt-1 text-[11px] text-slate-600">
-                      Máng A −12,5° + B −8° mở, tay yaw 0°/elev −19,8°, cột cờ B15 mở. Kiểm
-                      tra OBB chính xác (SAT 15 trục) từng mesh hộp của máng A/B, giá cờ
-                      B15 và tay B13; cốc Ø60 kiểm tra giải tích. Loại trừ khớp có chủ
-                      đích (bản lề máng, khớp gimbal cốc–tay).
+                      Máng A −12,5° + B −8° mở, tay yaw 0°/elev −19,8°, cột cờ B15 mở
+                      (α=0 — cờ đã cắm, cột không còn trên robot). Kiểm tra OBB chính
+                      xác (SAT 15 trục) từng mesh hộp của máng A/B, giá cờ B15, tay B13
+                      và vách trước B02 (khung frame85, Lệnh 06); cốc Ø60 kiểm tra OBB
+                      bao. Loại trừ khớp có chủ đích (bản lề máng, khớp gimbal cốc–tay,
+                      cốc × cột cờ).
                     </p>
                     <div className="mt-2 space-y-1 font-mono text-xs">
                       <div className="flex items-center justify-between">
@@ -502,6 +520,50 @@ export function DeliverablesModal({
                       {auditReport.openPose.pairs.length === 0 && (
                         <p className="text-[11px] text-emerald-700">
                           Máng–cốc 0 cặp xuyên (P0-2 đã sửa bằng hình học mới).
+                        </p>
+                      )}
+                    </div>
+                  </div>
+
+                  <div className="rounded-lg border border-slate-200 p-4">
+                    <h3 className="text-xs font-bold text-slate-900">
+                      2e. Quét ĐƯỜNG TRIỂN KHAI P8f* + dung sai (Lệnh 06 — N-P1-15)
+                    </h3>
+                    <p className="mt-1 text-[11px] text-slate-600">
+                      Đường mở bắt buộc cờ → máng A → máng B → chốt tiếp cận α=13°:
+                      D1 cờ mở tới α=13°, D2 máng A mở, D3 máng B mở (tay STOW_UP),
+                      D4 yaw 45°→0° ở +66,4°, D5 hạ về WAIT (cột cờ vẫn trên robot,
+                      cột 10×10×140 + ống lót S-D Ø14×30 quét cùng); sau đó quét dung
+                      sai elev ±2° / yaw ±0,5° ở WAIT/R1/R2/FIRE (cờ đã cắm). Kỳ vọng 0
+                      cặp — còn cặp nào &gt;0 thì DỪNG phần đó, không cố đẩy.
+                    </p>
+                    <div className="mt-2 space-y-1 font-mono text-xs">
+                      <div className="flex items-center justify-between">
+                        <span className="text-slate-700">
+                          {auditReport.openPose.intermediatePosesChecked} tư thế ×{' '}
+                          {auditReport.openPose.intermediatePairsChecked} cặp đã quét
+                        </span>
+                        <span
+                          className={`font-bold ${
+                            auditReport.openPose.intermediatePass ? 'text-emerald-700' : 'text-red-700'
+                          }`}
+                        >
+                          {auditReport.openPose.intermediateOverlappingPairs} cặp xuyên [
+                          {auditReport.openPose.intermediatePass ? 'ĐẠT' : 'CHƯA ĐẠT'}]
+                        </span>
+                      </div>
+                      {auditReport.openPose.intermediatePairs.map((p, i) => (
+                        <div key={`${i}:${p.a}×${p.b}`} className="rounded border border-red-200 bg-red-50 p-2">
+                          <div className="font-bold text-red-700">
+                            {p.a} × {p.b} — xuyên {p.penetrationMm.toFixed(2)} mm
+                          </div>
+                          <div className="mt-0.5 font-sans text-[11px] text-slate-600">{p.note}</div>
+                        </div>
+                      ))}
+                      {auditReport.openPose.intermediatePairs.length === 0 && (
+                        <p className="text-[11px] text-emerald-700">
+                          Đường triển khai P8f* + dung sai 0 cặp xuyên (D1–D5 và
+                          WAIT/R1/R2/FIRE đều sạch).
                         </p>
                       )}
                     </div>

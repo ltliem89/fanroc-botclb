@@ -1,6 +1,6 @@
 # BOM GIÁ THẬT — BOT 2 / MẪU B
 
-- **Bot:** Bot 2 "ThingBot 02" — repo `ltliem89/fanroc-bot2` — tài khoản Studio: `clbkhkthimlam@gmail.com` — Mẫu B.
+- **Bot:** Bot 2 "ThingBot 02" — repo `ltliem89/fanroc-botclb` — tài khoản Studio: `clbkhkthimlam@gmail.com` — Mẫu B.
 - **Ngày lập:** 02/12/2026 (giá tra ngày 02/12/2026; giá bán lẻ thay đổi theo thời điểm — kiểm tra lại trước khi đặt mua).
 - **Nguồn số lượng/kích thước:** `concepts_3_mau.md` §B + §5; `docs/lenh-cai-tien-02.md` (bảng B01–B24).
 - **Quy tắc:** món chưa có giá ghi **"chưa có giá"**; còn món chưa có giá thì **KHÔNG chốt tổng tuyệt đối**.
@@ -54,7 +54,7 @@ Kịch bản A + MG996R 160.200–290.000 + SG90 111.000–143.700
 
 **Đối chiếu brief:** `concepts_3_mau.md` §5 ước tính Mẫu B **~3,5–3,8 triệu** (vật tư ~500–800k) — nhưng đó là **ƯỚC TÍNH của điều phối viên, bản thảo B không có BOM**. Tổng phần đã có giá ở kịch bản B (**3,90–4,16 triệu**) đã vượt khoảng ước tính này **trước khi cộng 14 món chưa có giá** — chênh lệch cần ông chủ lưu ý: hoặc KIT đã gồm servo (về kịch bản A, trong khoảng ước tính), hoặc ước tính cũ thiếu. **Không cộng sai / không giấu khoản thiếu** (bài học v2: 1,79 triệu cộng sai, đúng 2,002 triệu; v3: 2,15–2,20 triệu chỉ là cận dưới).
 
-**Kiểm tra cộng:** mọi mảnh trên mô hình đều có mặt trong BOM và ngược lại (CG-5) — kiểm tra này **chưa làm được hoàn toàn** vì B15/B17/B18/B19 chưa có thiết kế/kích thước; sau khi Studio chốt mô hình, đối chiếu lại từng mảnh B01–B24 với BOM và ghi ngày đối chiếu vào đây.
+**Kiểm tra cộng:** mọi mảnh trên mô hình đều có mặt trong BOM và ngược lại (CG-5) — kiểm tra này **chưa làm được hoàn toàn** vì B17/B18/B19 chưa có thiết kế/kích thước (nhánh hoãn leo); B15 đã có thiết kế Lệnh 06 (trụ Formex + khối bản lề PETG + ống lót S-D + kẹp C-clip — xem `danh-muc-stl.md`); sau khi Studio chốt mô hình, đối chiếu lại từng mảnh B01–B24 với BOM và ghi ngày đối chiếu vào đây.
 
 ## 4. Cổng CG — tự đánh giá
 
