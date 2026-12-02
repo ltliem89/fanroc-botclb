@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="112mm" height="146mm" viewBox="0 0 112 146">
+<style>.ln{stroke:#111;stroke-width:0.7;fill:none}.plate{stroke:#111;stroke-width:1.1;fill:#f4f8ff}.hole{stroke:#b3261e;stroke-width:0.8;fill:#fff}.ctr{stroke:#b3261e;stroke-width:0.4}.dim{stroke:#333;stroke-width:0.4}.tx{fill:#111;font-family:sans-serif}.txw{fill:#fff;font-family:sans-serif}.banner{stroke:none}.hl{stroke:#b26a00;stroke-width:0.6;fill:none}.param{stroke:#b3261e;stroke-width:0.7;fill:none}</style>
+<defs><marker id="ar" markerWidth="6" markerHeight="6" refX="3" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6 Z" fill="#333"/></marker></defs>
+<rect x="4" y="4" width="104" height="12" class="banner"/>
+<rect x="4" y="4" width="104" height="12" fill="#1a7f37"/>
+<text x="8" y="12.5" font-size="5.5" text-anchor="start" class="txw" font-weight="bold">D03 — CẮT ĐƯỢC — SỐ CHỐT</text>
+<text x="104" y="12.5" font-size="3.8" text-anchor="end" class="txw">BOT 1 — Mẫu A — ThingBot 01 — repo ltliem89/fanroc-botclb</text>
+<line x1="22" y1="22" x2="82" y2="22" class="dim"/>
+<line x1="22" y1="20.5" x2="22" y2="23.5" class="dim"/>
+<line x1="82" y1="20.5" x2="82" y2="23.5" class="dim"/>
+<text x="52.0" y="20" font-size="4.2" text-anchor="middle" class="tx" font-weight="bold">60 mm</text>
+<line x1="14" y1="30" x2="14" y2="70" class="dim"/>
+<line x1="12.5" y1="30" x2="15.5" y2="30" class="dim"/>
+<line x1="12.5" y1="70" x2="15.5" y2="70" class="dim"/>
+<text x="12" y="50.0" font-size="4.2" text-anchor="middle" class="tx" font-weight="bold">40 mm</text>
+<rect x="22" y="30" width="60" height="40" class="plate"/>
+<text x="20" y="28" font-size="3.8" text-anchor="start" class="tx">Gốc (0,0): góc trước-trái  •  X→phải, Y→về sau</text>
+<circle cx="22" cy="30" r="1.2" class="hole"/>
+<text x="52" y="44" font-size="4.0" text-anchor="middle" class="tx">gạt bóng Ø40 sang 2 lối</text>
+<text x="52" y="60" font-size="4.0" text-anchor="middle" class="tx">xoay ~45° (S4)</text>
+<circle cx="32" cy="50" r="1.5" class="hole"/>
+<line x1="29" y1="50" x2="35" y2="50" class="ctr"/>
+<line x1="32" y1="47" x2="32" y2="53" class="ctr"/>
+<text x="35.5" y="47.5" font-size="3.8" text-anchor="start" class="tx">Ø3 — trục xoay S4 (vị trí thiết kế, kiểm tra theo gá servo V-9)</text>
+<circle cx="72" cy="50" r="1.5" class="hole"/>
+<line x1="69" y1="50" x2="75" y2="50" class="ctr"/>
+<line x1="72" y1="47" x2="72" y2="53" class="ctr"/>
+<text x="75.5" y="47.5" font-size="3.8" text-anchor="start" class="tx">Ø3 — lỗ liên kết còi servo S4</text>
+<line x1="4" y1="82" x2="108" y2="82" class="ln"/>
+<text x="6" y="88" font-size="5.5" text-anchor="start" class="tx" font-weight="bold">D03 — Cửa phân luồng S4 — tấm gạt xoay</text>
+<text x="6" y="94" font-size="4.2" text-anchor="start" class="tx">Vật liệu: Formex 10 mm (hoặc PETG), cắt laser   •   60 × 40 × 10 mm</text>
+<text x="6" y="100" font-size="4.2" text-anchor="start" class="tx">Dung sai cắt laser ±0,5 mm  •  Bo cạnh, không cạnh sắc (RC01)  •  1 đơn vị SVG = 1 mm — in 1:1</text>
+<text x="6" y="106" font-size="3.8" text-anchor="start" class="tx">Nguồn: Lệnh 02 §1 + §3.1 (CG-3) — ngày 02/12/2026  •  Kiểm tra khớp lỗ với mảnh đối tác trước khi cắt.</text>
+<text x="6" y="112" font-size="4.2" text-anchor="start" class="tx" font-weight="bold">Ghi chú lắp ráp:</text>
+<text x="8" y="117.5" font-size="4.0" text-anchor="start" class="tx">• Lắp sau cửa đọc D02; gạt bóng Ø40 sang 2 lối: A (cam → Khu Chữa Cháy) / B (xanh → tay).</text>
+<text x="8" y="123.0" font-size="4.0" text-anchor="start" class="tx">• Góc xoay ~45° theo kết quả đọc; đọc không chắc chắn thì mặc định thả cam (R-A5).</text>
+<text x="8" y="128.5" font-size="4.0" text-anchor="start" class="tx">• Dài 60 mm — giá trị thiết kế, kiểm tra gạt đủ bóng Ø40 sau thử K-A3 rồi mới cắt loạt.</text>
+<text x="8" y="134.0" font-size="4.0" text-anchor="start" class="tx">• Lắp sau D02; kiểm tra hành trình xoay không chạm thành khay D01.</text>
+<text x="6" y="142.0" font-size="4.2" text-anchor="start" class="tx" font-weight="bold">Bảng lỗ M3 (gốc tại góc trước-trái tấm):</text>
+<text x="8" y="147.0" font-size="3.9" text-anchor="start" class="tx">— (10, 20)  Ø3 — trục xoay S4 (vị trí thiết kế, kiểm tra theo gá servo V-9)</text>
+<text x="8" y="152.0" font-size="3.9" text-anchor="start" class="tx">— (50, 20)  Ø3 — lỗ liên kết còi servo S4</text>
+</svg>

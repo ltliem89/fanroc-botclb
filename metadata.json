@@ -1,5 +1,5 @@
 {
-  "name": "ThingBot CAD 3D — Thiết kế Mô-đun & Khớp nối Cơ khí",
+  "name": "Bot 1 · ThingBot 01 — Mẫu A (CAD 3D & Mô phỏng 180 s)",
   "description": "Xưởng thiết kế 3D CAD tương tác cho robot ThingBot Green STEM với khả năng phân rã/kết hợp từng chi tiết, cơ chế khớp nối cơ học chính xác (đuôi én 60°, mộng chữ T, trục chữ D, ray trượt điều chỉnh mạch) và thông số chế tạo thực tế theo milimet.",
   "requestFramePermissions": [],
   "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]

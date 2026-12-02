@@ -1,0 +1,58 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="472mm" height="166mm" viewBox="0 0 472 166">
+<style>.ln{stroke:#111;stroke-width:0.7;fill:none}.plate{stroke:#111;stroke-width:1.1;fill:#f4f8ff}.hole{stroke:#b3261e;stroke-width:0.8;fill:#fff}.ctr{stroke:#b3261e;stroke-width:0.4}.dim{stroke:#333;stroke-width:0.4}.tx{fill:#111;font-family:sans-serif}.txw{fill:#fff;font-family:sans-serif}.banner{stroke:none}.hl{stroke:#b26a00;stroke-width:0.6;fill:none}.param{stroke:#b3261e;stroke-width:0.7;fill:none}</style>
+<defs><marker id="ar" markerWidth="6" markerHeight="6" refX="3" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6 Z" fill="#333"/></marker></defs>
+<rect x="4" y="4" width="464" height="12" class="banner"/>
+<rect x="4" y="4" width="464" height="12" fill="#1a7f37"/>
+<text x="8" y="12.5" font-size="5.5" text-anchor="start" class="txw" font-weight="bold">C04 — CẮT ĐƯỢC — SỐ CHỐT</text>
+<text x="464" y="12.5" font-size="3.8" text-anchor="end" class="txw">BOT 1 — Mẫu A — ThingBot 01 — repo ltliem89/fanroc-botclb</text>
+<line x1="22" y1="22" x2="442" y2="22" class="dim"/>
+<line x1="22" y1="20.5" x2="22" y2="23.5" class="dim"/>
+<line x1="442" y1="20.5" x2="442" y2="23.5" class="dim"/>
+<text x="232.0" y="20" font-size="4.2" text-anchor="middle" class="tx" font-weight="bold">420 mm</text>
+<line x1="14" y1="30" x2="14" y2="90" class="dim"/>
+<line x1="12.5" y1="30" x2="15.5" y2="30" class="dim"/>
+<line x1="12.5" y1="90" x2="15.5" y2="90" class="dim"/>
+<text x="12" y="60.0" font-size="4.2" text-anchor="middle" class="tx" font-weight="bold">60 mm</text>
+<rect x="22" y="30" width="420" height="60" class="plate"/>
+<text x="20" y="28" font-size="3.8" text-anchor="start" class="tx">Gốc (0,0): góc trước-trái  •  X→phải, Y→về sau</text>
+<circle cx="22" cy="30" r="1.2" class="hole"/>
+<line x1="22" y1="50" x2="442" y2="50" class="hl" stroke-dasharray="6,3"/>
+<text x="232" y="46" font-size="4.0" text-anchor="middle" class="tx">mặt băng (tham chiếu) — thành cao 40 mm trên mặt băng</text>
+<text x="232" y="64" font-size="3.8" text-anchor="middle" class="tx">20 mm dưới mặt băng: che khe chân băng</text>
+<circle cx="37" cy="40" r="1.5" class="hole"/>
+<line x1="34" y1="40" x2="40" y2="40" class="ctr"/>
+<line x1="37" y1="37" x2="37" y2="43" class="ctr"/>
+<text x="40.5" y="37.5" font-size="3.8" text-anchor="start" class="tx">M3×10 — bắt vào hông A03 / khung</text>
+<circle cx="142" cy="40" r="1.5" class="hole"/>
+<line x1="139" y1="40" x2="145" y2="40" class="ctr"/>
+<line x1="142" y1="37" x2="142" y2="43" class="ctr"/>
+<text x="145.5" y="37.5" font-size="3.8" text-anchor="start" class="tx">M3×10</text>
+<circle cx="247" cy="40" r="1.5" class="hole"/>
+<line x1="244" y1="40" x2="250" y2="40" class="ctr"/>
+<line x1="247" y1="37" x2="247" y2="43" class="ctr"/>
+<text x="250.5" y="37.5" font-size="3.8" text-anchor="start" class="tx">M3×10</text>
+<circle cx="352" cy="40" r="1.5" class="hole"/>
+<line x1="349" y1="40" x2="355" y2="40" class="ctr"/>
+<line x1="352" y1="37" x2="352" y2="43" class="ctr"/>
+<text x="355.5" y="37.5" font-size="3.8" text-anchor="start" class="tx">M3×10</text>
+<circle cx="427" cy="40" r="1.5" class="hole"/>
+<line x1="424" y1="40" x2="430" y2="40" class="ctr"/>
+<line x1="427" y1="37" x2="427" y2="43" class="ctr"/>
+<text x="430.5" y="37.5" font-size="3.8" text-anchor="start" class="tx">M3×10</text>
+<line x1="4" y1="102" x2="468" y2="102" class="ln"/>
+<text x="6" y="108" font-size="5.5" text-anchor="start" class="tx" font-weight="bold">C04 — Thành dẫn hướng băng (×2, 2 bên băng)</text>
+<text x="6" y="114" font-size="4.2" text-anchor="start" class="tx">Vật liệu: Formex 10 mm (hoặc mica 5 mm), cắt laser   •   420 × 60 × 10 mm (mỗi tấm)</text>
+<text x="6" y="120" font-size="4.2" text-anchor="start" class="tx">Dung sai cắt laser ±0,5 mm  •  Bo cạnh, không cạnh sắc (RC01)  •  1 đơn vị SVG = 1 mm — in 1:1</text>
+<text x="6" y="126" font-size="3.8" text-anchor="start" class="tx">Nguồn: Lệnh 02 §1 + §3.1 (CG-3) — ngày 02/12/2026  •  Kiểm tra khớp lỗ với mảnh đối tác trước khi cắt.</text>
+<text x="6" y="132" font-size="4.2" text-anchor="start" class="tx" font-weight="bold">Ghi chú lắp ráp:</text>
+<text x="8" y="137.5" font-size="4.0" text-anchor="start" class="tx">• Lắp 2 bên băng C01, khe giữa thành và mép băng ≤ 2 mm; thành cao 40 mm trên mặt băng.</text>
+<text x="8" y="143.0" font-size="4.0" text-anchor="start" class="tx">• 5 lỗ M3 mỗi tấm, cách mép dưới 10 mm, bước ~105 mm — giá trị thiết kế, kiểm tra</text>
+<text x="8" y="148.5" font-size="4.0" text-anchor="start" class="tx">• khớp vị trí hông A03 sau khi đo A03 rồi mới khoan/cắt lỗ. Mép trên bo tròn.</text>
+<text x="8" y="154.0" font-size="4.0" text-anchor="start" class="tx">• Chiều dài 420 theo băng C01; góc lắp 35° theo khung (không phải 35–40°).</text>
+<text x="6" y="162.0" font-size="4.2" text-anchor="start" class="tx" font-weight="bold">Bảng lỗ M3 (gốc tại góc trước-trái tấm):</text>
+<text x="8" y="167.0" font-size="3.9" text-anchor="start" class="tx">— (15, 10)  M3×10 — bắt vào hông A03 / khung</text>
+<text x="8" y="172.0" font-size="3.9" text-anchor="start" class="tx">— (120, 10)  M3×10</text>
+<text x="8" y="177.0" font-size="3.9" text-anchor="start" class="tx">— (225, 10)  M3×10</text>
+<text x="8" y="182.0" font-size="3.9" text-anchor="start" class="tx">— (330, 10)  M3×10</text>
+<text x="8" y="187.0" font-size="3.9" text-anchor="start" class="tx">— (405, 10)  M3×10</text>
+</svg>

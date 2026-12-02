@@ -1,150 +1,359 @@
+// Viewport CAD 3D — Bot 1 Mẫu A. 1 unit = 1 mm, trục Z hướng lên.
 import {
   forwardRef,
+  useCallback,
   useEffect,
   useImperativeHandle,
   useRef,
+  useState,
 } from "react";
 import * as THREE from "three";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
 import {
-  BOT2_MODULES,
+  BOT1_POSES,
   type ModuleId,
   type SimulationState,
-} from "../data/bot2ModelBSpecs";
-import {
-  buildBot2ModelBAssembly,
-  type Bot2ModelBAssembly,
-  type CollisionScanResult,
-  type ScaleCheckResult,
-  type SimulationReadout,
-} from "../three/bot2ModelBBuilder";
+} from "../data/bot1ModelASpecs";
 import { createCadMaterials } from "../three/materials";
 import { createProceduralTextures } from "../three/textures";
+import {
+  buildBot1ModelA,
+  simulateMatch,
+  type Bot1Assembly,
+  type CollisionScanResult,
+  type R01Measured,
+  type ScaleCheckResult,
+} from "../three/bot1ModelABuilder";
+import type { CadMaterialLibrary } from "../three/materials";
 
-export type CameraPreset =
-  | "iso"
-  | "auger"
-  | "hopper"
-  | "turret"
-  | "climb"
-  | "top"
-  | "arena";
+export type CameraPreset = "iso" | "front" | "side" | "top" | "flag";
 
 export interface CadViewportHandle {
-  exportModuleStl: (id: ModuleId) => string;
   runCollisionSuite: () => CollisionScanResult[];
   getScaleChecks: () => ScaleCheckResult[];
+  getR01Measurements: () => R01Measured[];
+  exportModuleStl: (id: ModuleId) => string;
   startRecordingWebm: () => boolean;
   stopRecordingWebm: () => void;
 }
 
+export interface SimulationReadout {
+  timeSec: number;
+  phaseName: string;
+  score: number;
+  ballsPlaced: number;
+  flagPlanted: boolean;
+  armA1Deg: number;
+  armA2Deg: number;
+  events: string[];
+}
+
 interface CadViewportProps {
-  explodeProgress: number;
-  assemblyStage: number;
+  explodeProgress: number; // 0..1
+  assemblyStage: number; // 0..6 nhóm đã lắp
   selectedModuleId: ModuleId | null;
   isolateSelected: boolean;
   xrayMode: boolean;
   showEnvelope: boolean;
   cameraPreset: CameraPreset;
   cameraTrigger: number;
+  poseId: string;
   simulation: SimulationState;
   onSelectModule: (id: ModuleId | null) => void;
-  onSimTimeTick: (nextSec: number, readout: SimulationReadout) => void;
+  onSimTimeTick: (timeSec: number, readout: SimulationReadout) => void;
   onSimFinished: () => void;
   onRecordingChange: (recording: boolean) => void;
-  onReadyDiagnostics?: (
+  onReadyDiagnostics: (
     scales: ScaleCheckResult[],
-    collisions: CollisionScanResult[]
+    collisions: CollisionScanResult[],
+    r01: R01Measured[]
   ) => void;
 }
 
-// 1 unit = 1 mm camera presets
-const CAMERA_PRESETS: Record<
-  CameraPreset,
-  { pos: [number, number, number]; target: [number, number, number] }
-> = {
-  iso: { pos: [470, 390, 520], target: [0, 185, 10] },
-  auger: { pos: [-370, 230, 260], target: [-94, 175, 76] },
-  hopper: { pos: [-310, 415, 210], target: [-97, 330, 30] },
-  turret: { pos: [290, 310, 290], target: [18, 200, -15] },
-  climb: { pos: [410, 360, 220], target: [110, 260, 50] },
-  top: { pos: [0, 820, 40], target: [0, 120, 0] },
-  arena: { pos: [760, 740, 1180], target: [40, 180, 310] },
+const CAMERA_PRESETS: Record<CameraPreset, { pos: [number, number, number]; target: [number, number, number] }> = {
+  // Khung nhìn ban đầu thấy đủ robot (cao ~450, dài ~410) — P2-01.
+  iso: { pos: [620, -780, 560], target: [-20, 0, 190] },
+  front: { pos: [950, 0, 260], target: [-40, 0, 200] },
+  side: { pos: [0, -950, 260], target: [-40, 0, 200] },
+  top: { pos: [30, -30, 1150], target: [0, 0, 0] },
+  flag: { pos: [760, -420, 420], target: [180, 0, 220] },
 };
 
 export const CadViewport = forwardRef<CadViewportHandle, CadViewportProps>(
-  function CadViewport(
-    {
-      explodeProgress,
-      assemblyStage,
-      selectedModuleId,
-      isolateSelected,
-      xrayMode,
-      showEnvelope,
-      cameraPreset,
-      cameraTrigger,
-      simulation,
-      onSelectModule,
-      onSimTimeTick,
-      onSimFinished,
-      onRecordingChange,
-      onReadyDiagnostics,
-    },
-    ref
-  ) {
-    const mountRef = useRef<HTMLDivElement>(null);
-    const assemblyRef = useRef<Bot2ModelBAssembly | null>(null);
-    const materialsRef = useRef<ReturnType<typeof createCadMaterials> | null>(
-      null
-    );
-    const rendererRef = useRef<THREE.WebGLRenderer | null>(null);
-    const cameraRef = useRef<THREE.PerspectiveCamera | null>(null);
+  function CadViewport(props, ref) {
+    const containerRef = useRef<HTMLDivElement>(null);
+    const assemblyRef = useRef<Bot1Assembly | null>(null);
+    const materialsRef = useRef<CadMaterialLibrary | null>(null);
     const controlsRef = useRef<OrbitControls | null>(null);
+    const cameraRef = useRef<THREE.PerspectiveCamera | null>(null);
+    const rendererRef = useRef<THREE.WebGLRenderer | null>(null);
+    const envelopeRef = useRef<THREE.Group | null>(null);
     const mediaRecorderRef = useRef<MediaRecorder | null>(null);
-    const recordedChunksRef = useRef<Blob[]>([]);
+    const simTimeRef = useRef(props.simulation.timeSec);
+    const diagnosticsDoneRef = useRef(false);
+    const propsRef = useRef(props);
+    propsRef.current = props;
+    const [webglError, setWebglError] = useState<string | null>(null);
 
-    const simStateRef = useRef<SimulationState>(simulation);
-    simStateRef.current = simulation;
+    const applyCameraPreset = useCallback((preset: CameraPreset) => {
+      const camera = cameraRef.current;
+      const controls = controlsRef.current;
+      if (!camera || !controls) return;
+      const p = CAMERA_PRESETS[preset];
+      camera.position.set(...p.pos);
+      controls.target.set(...p.target);
+      controls.update();
+    }, []);
 
-    const onSelectRef = useRef(onSelectModule);
-    onSelectRef.current = onSelectModule;
+    // --- Khởi tạo renderer / scene (1 lần) ---
+    useEffect(() => {
+      const container = containerRef.current;
+      if (!container) return;
+      let renderer: THREE.WebGLRenderer;
+      try {
+        renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
+      } catch {
+        setWebglError("Không khởi tạo được WebGL trên trình duyệt này.");
+        return;
+      }
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+      renderer.shadowMap.enabled = true;
+      renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+      renderer.toneMapping = THREE.ACESFilmicToneMapping;
+      renderer.toneMappingExposure = 1.05;
+      rendererRef.current = renderer;
+      container.appendChild(renderer.domElement);
 
-    const onSimTickRef = useRef(onSimTimeTick);
-    onSimTickRef.current = onSimTimeTick;
+      const scene = new THREE.Scene();
+      scene.background = new THREE.Color(0xeef3f8);
+      scene.fog = new THREE.Fog(0xeef3f8, 2200, 4200);
 
-    const onSimFinishedRef = useRef(onSimFinished);
-    onSimFinishedRef.current = onSimFinished;
+      const camera = new THREE.PerspectiveCamera(42, 1, 1, 8000);
+      camera.up.set(0, 0, 1); // Z hướng lên (đúng hệ mm của mô hình)
+      camera.position.set(...CAMERA_PRESETS.iso.pos);
+      cameraRef.current = camera;
 
-    const onRecordingChangeRef = useRef(onRecordingChange);
-    onRecordingChangeRef.current = onRecordingChange;
+      const controls = new OrbitControls(camera, renderer.domElement);
+      controls.target.set(...CAMERA_PRESETS.iso.target);
+      controls.enableDamping = true;
+      controls.dampingFactor = 0.08;
+      controls.minDistance = 200;
+      controls.maxDistance = 3500;
+      controls.update();
+      controlsRef.current = controls;
 
-    const onReadyDiagRef = useRef(onReadyDiagnostics);
-    onReadyDiagRef.current = onReadyDiagnostics;
+      const pmrem = new THREE.PMREMGenerator(renderer);
+      scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
 
-    const cameraLerpRef = useRef<{
-      active: boolean;
-      goalPos: THREE.Vector3;
-      goalTarget: THREE.Vector3;
-    }>({
-      active: false,
-      goalPos: new THREE.Vector3(),
-      goalTarget: new THREE.Vector3(),
-    });
+      const hemi = new THREE.HemisphereLight(0xffffff, 0x94a3b8, 0.9);
+      scene.add(hemi);
+      const dir = new THREE.DirectionalLight(0xffffff, 1.6);
+      dir.position.set(600, -700, 900);
+      dir.castShadow = true;
+      dir.shadow.mapSize.set(2048, 2048);
+      dir.shadow.camera.left = -900;
+      dir.shadow.camera.right = 900;
+      dir.shadow.camera.top = 900;
+      dir.shadow.camera.bottom = -900;
+      dir.shadow.camera.far = 3000;
+      scene.add(dir);
+
+      const textures = createProceduralTextures(renderer);
+      const materials = createCadMaterials(textures, false);
+      materialsRef.current = materials;
+      const assembly = buildBot1ModelA(materials);
+      assemblyRef.current = assembly;
+      scene.add(assembly.group);
+      scene.add(assembly.arena);
+
+      // Hộp bao R01: cất 300×300×850 (xanh) + mở rộng 500×300×850 (đỏ).
+      const envelope = new THREE.Group();
+      envelope.name = "R01Envelope";
+      const stowBox = new THREE.LineSegments(
+        new THREE.EdgesGeometry(new THREE.BoxGeometry(300, 300, 850)),
+        new THREE.LineBasicMaterial({ color: 0x15803d })
+      );
+      stowBox.position.set(0, 0, 425);
+      const extBox = new THREE.LineSegments(
+        new THREE.EdgesGeometry(new THREE.BoxGeometry(500, 300, 850)),
+        new THREE.LineBasicMaterial({ color: 0xdc2626 })
+      );
+      extBox.position.set(100, 0, 425);
+      envelope.add(stowBox, extBox);
+      envelope.visible = false;
+      envelopeRef.current = envelope;
+      scene.add(envelope);
+
+      // Raycast chọn mảnh.
+      const raycaster = new THREE.Raycaster();
+      const pointer = new THREE.Vector2();
+      const onPointerDown = (e: PointerEvent) => {
+        const rect = renderer.domElement.getBoundingClientRect();
+        pointer.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
+        pointer.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
+        raycaster.setFromCamera(pointer, camera);
+        const hits = raycaster.intersectObjects(assembly.group.children, true);
+        for (const h of hits) {
+          let o: THREE.Object3D | null = h.object;
+          while (o && !o.userData.partId) o = o.parent;
+          if (o?.userData.partId) {
+            props.onSelectModule(o.userData.partId as ModuleId);
+            return;
+          }
+        }
+        props.onSelectModule(null);
+      };
+      renderer.domElement.addEventListener("pointerdown", onPointerDown);
+
+      const resize = () => {
+        const w = container.clientWidth;
+        const h = container.clientHeight;
+        renderer.setSize(w, h);
+        camera.aspect = w / h;
+        camera.updateProjectionMatrix();
+      };
+      resize();
+      const ro = new ResizeObserver(resize);
+      ro.observe(container);
+
+      let raf = 0;
+      let last = performance.now();
+      const loop = (now: number) => {
+        raf = requestAnimationFrame(loop);
+        const dt = Math.min(0.1, (now - last) / 1000);
+        last = now;
+        const live = propsRef.current;
+        const simState = live.simulation;
+        if (simState.playing) {
+          const next = simTimeRef.current + dt * simState.speed;
+          if (next >= 180) {
+            simTimeRef.current = 180;
+            const sim = simulateMatch(180);
+            assembly.setSimState(sim);
+            live.onSimTimeTick(180, {
+              timeSec: 180, phaseName: sim.phaseName, score: sim.score,
+              ballsPlaced: sim.ballsPlaced, flagPlanted: sim.flagPlanted,
+              armA1Deg: sim.arm.a1Deg, armA2Deg: sim.arm.a2Deg, events: sim.events,
+            });
+            live.onSimFinished();
+          } else {
+            simTimeRef.current = next;
+            const sim = simulateMatch(next);
+            assembly.setSimState(sim);
+            live.onSimTimeTick(next, {
+              timeSec: next, phaseName: sim.phaseName, score: sim.score,
+              ballsPlaced: sim.ballsPlaced, flagPlanted: sim.flagPlanted,
+              armA1Deg: sim.arm.a1Deg, armA2Deg: sim.arm.a2Deg, events: sim.events,
+            });
+          }
+        }
+        controls.update();
+        renderer.render(scene, camera);
+      };
+      raf = requestAnimationFrame(loop);
+
+      // Chẩn đoán khi sẵn sàng: tỉ lệ + quét va chạm + đo R01 mọi tư thế.
+      if (!diagnosticsDoneRef.current) {
+        diagnosticsDoneRef.current = true;
+        try {
+          const scales = assembly.runScaleChecks();
+          const collisions = assembly.runCollisionSuite();
+          const r01 = BOT1_POSES.map((p) => assembly.measureR01(p.id));
+          assembly.applyPose("stow");
+          props.onReadyDiagnostics(scales, collisions, r01);
+        } catch (err) {
+          console.error("Diagnostics failed", err);
+        }
+      }
+
+      return () => {
+        cancelAnimationFrame(raf);
+        ro.disconnect();
+        renderer.domElement.removeEventListener("pointerdown", onPointerDown);
+        controls.dispose();
+        assembly.dispose();
+        materials.dispose();
+        pmrem.dispose();
+        renderer.dispose();
+        container.removeChild(renderer.domElement);
+      };
+      // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, []);
+
+    // --- Đồng bộ props → scene ---
+    useEffect(() => {
+      simTimeRef.current = props.simulation.timeSec;
+      const assembly = assemblyRef.current;
+      if (assembly && !props.simulation.playing) {
+        assembly.setSimState(simulateMatch(props.simulation.timeSec));
+      }
+    }, [props.simulation.timeSec, props.simulation.playing]);
+
+    useEffect(() => {
+      const assembly = assemblyRef.current;
+      if (!assembly) return;
+      if (!props.simulation.playing) {
+        if (simTimeRef.current === 0) {
+          assembly.setSimState(simulateMatch(0));
+          assembly.applyPose(props.poseId as never);
+          assembly.group.position.set(0, 0, 0);
+          assembly.group.rotation.z = 0;
+        } else {
+          assembly.setSimState(simulateMatch(simTimeRef.current));
+        }
+      }
+    }, [props.poseId, props.simulation.playing]);
+
+    useEffect(() => {
+      assemblyRef.current?.setExplode(props.explodeProgress);
+    }, [props.explodeProgress]);
+
+    useEffect(() => {
+      assemblyRef.current?.setAssemblyStage(props.assemblyStage);
+    }, [props.assemblyStage]);
+
+    useEffect(() => {
+      materialsRef.current?.setXRayMode(props.xrayMode);
+    }, [props.xrayMode]);
+
+    useEffect(() => {
+      const assembly = assemblyRef.current;
+      if (assembly) assembly.arena.visible = props.simulation.showArena;
+    }, [props.simulation.showArena]);
+
+    useEffect(() => {
+      const assembly = assemblyRef.current;
+      if (!assembly) return;
+      const sel = props.selectedModuleId;
+      if (!props.isolateSelected || !sel) {
+        for (const g of assembly.partGroups.values()) g.visible = true;
+        return;
+      }
+      const armParts = ["E01", "E02", "E03", "F01"];
+      for (const [id, g] of assembly.partGroups) {
+        if (armParts.includes(sel)) {
+          g.visible = armParts.includes(id);
+        } else {
+          g.visible = id === sel;
+        }
+      }
+    }, [props.isolateSelected, props.selectedModuleId]);
+
+    useEffect(() => {
+      if (envelopeRef.current) envelopeRef.current.visible = props.showEnvelope;
+    }, [props.showEnvelope]);
+
+    useEffect(() => {
+      applyCameraPreset(props.cameraPreset);
+    }, [props.cameraPreset, props.cameraTrigger, applyCameraPreset]);
 
     useImperativeHandle(ref, () => ({
-      exportModuleStl: (id: ModuleId) => {
-        return assemblyRef.current?.exportModuleStl(id) ?? "";
-      },
-      runCollisionSuite: () => {
-        if (!assemblyRef.current) return [];
-        return [0, 25, 50, 75].map((pct) =>
-          assemblyRef.current!.scanCollisions(pct)
-        );
-      },
-      getScaleChecks: () => {
-        return assemblyRef.current?.verifyScaleChecks() ?? [];
-      },
+      runCollisionSuite: () => assemblyRef.current?.runCollisionSuite() ?? [],
+      getScaleChecks: () => assemblyRef.current?.runScaleChecks() ?? [],
+      getR01Measurements: () =>
+        BOT1_POSES.map((p) => assemblyRef.current!.measureR01(p.id)),
+      exportModuleStl: (id: ModuleId) => assemblyRef.current?.exportModuleStl(id) ?? "",
       startRecordingWebm: () => {
         const canvas = rendererRef.current?.domElement;
         if (!canvas || typeof MediaRecorder === "undefined") return false;
@@ -154,386 +363,42 @@ export const CadViewport = forwardRef<CadViewportHandle, CadViewportProps>(
             ? "video/webm;codecs=vp9"
             : "video/webm";
           const recorder = new MediaRecorder(stream, { mimeType });
-          recordedChunksRef.current = [];
-          recorder.ondataavailable = (ev) => {
-            if (ev.data.size > 0) recordedChunksRef.current.push(ev.data);
+          const chunks: Blob[] = [];
+          recorder.ondataavailable = (e) => {
+            if (e.data.size > 0) chunks.push(e.data);
           };
           recorder.onstop = () => {
-            const blob = new Blob(recordedChunksRef.current, { type: "video/webm" });
+            const blob = new Blob(chunks, { type: "video/webm" });
             const url = URL.createObjectURL(blob);
             const a = document.createElement("a");
             a.href = url;
-            a.download = "BOT2_MAU_B_FANROC_180S_SIMULATION.webm";
+            a.download = "bot1-mau-a-mo-phong-180s.webm";
             a.click();
             URL.revokeObjectURL(url);
-            onRecordingChangeRef.current(false);
+            props.onRecordingChange(false);
           };
-          recorder.start(250);
           mediaRecorderRef.current = recorder;
-          onRecordingChangeRef.current(true);
+          recorder.start();
+          props.onRecordingChange(true);
           return true;
         } catch {
           return false;
         }
       },
       stopRecordingWebm: () => {
-        if (
-          mediaRecorderRef.current &&
-          mediaRecorderRef.current.state !== "inactive"
-        ) {
-          mediaRecorderRef.current.stop();
+        if (mediaRecorderRef.current?.state !== "inactive") {
+          mediaRecorderRef.current?.stop();
         }
       },
     }));
 
-    // Initialize Three.js WebGL scene once
-    useEffect(() => {
-      const container = mountRef.current;
-      if (!container) return;
-
-      const width = container.clientWidth || window.innerWidth;
-      const height = container.clientHeight || window.innerHeight;
-
-      const renderer = new THREE.WebGLRenderer({
-        antialias: true,
-        powerPreference: "high-performance",
-        preserveDrawingBuffer: true,
-      });
-      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
-      renderer.setSize(width, height);
-      renderer.outputColorSpace = THREE.SRGBColorSpace;
-      renderer.toneMapping = THREE.ACESFilmicToneMapping;
-      renderer.toneMappingExposure = 1.04;
-      renderer.shadowMap.enabled = true;
-      renderer.shadowMap.type = THREE.PCFSoftShadowMap;
-      container.innerHTML = "";
-      container.appendChild(renderer.domElement);
-      rendererRef.current = renderer;
-
-      const gl = renderer.getContext();
-      const debugInfo = gl.getExtension("WEBGL_debug_renderer_info");
-      const rendererStr = debugInfo
-        ? String(gl.getParameter(debugInfo.UNMASKED_RENDERER_WEBGL))
-        : "";
-      const isSoftwareGl = /SwiftShader|llvmpipe|Software/i.test(rendererStr);
-
-      const scene = new THREE.Scene();
-      scene.background = new THREE.Color(0xeef3f8);
-      scene.fog = new THREE.FogExp2(0xeef3f8, 0.00028);
-
-      const pmrem = new THREE.PMREMGenerator(renderer);
-      const envTex = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
-      scene.environment = envTex;
-      scene.environmentIntensity = 0.72;
-
-      const camera = new THREE.PerspectiveCamera(36, width / height, 2, 7500);
-      camera.position.set(...CAMERA_PRESETS.iso.pos);
-      cameraRef.current = camera;
-
-      const controls = new OrbitControls(camera, renderer.domElement);
-      controls.target.set(...CAMERA_PRESETS.iso.target);
-      controls.enableDamping = true;
-      controls.dampingFactor = 0.08;
-      controls.minDistance = 120;
-      controls.maxDistance = 2600;
-      controls.maxPolarAngle = Math.PI / 2 - 0.02;
-      controls.update();
-      controlsRef.current = controls;
-
-      // Studio CAD 3-point lighting scaled to millimeter world
-      const hemi = new THREE.HemisphereLight(0xf8fafc, 0xcbd5e1, 0.9);
-      scene.add(hemi);
-
-      const keyLight = new THREE.DirectionalLight(0xfffaf2, 2.0);
-      keyLight.position.set(520, 920, 620);
-      keyLight.castShadow = true;
-      keyLight.shadow.mapSize.set(isSoftwareGl ? 1024 : 2048, isSoftwareGl ? 1024 : 2048);
-      keyLight.shadow.camera.near = 100;
-      keyLight.shadow.camera.far = 2600;
-      const d = 820;
-      keyLight.shadow.camera.left = -d;
-      keyLight.shadow.camera.right = d;
-      keyLight.shadow.camera.top = d;
-      keyLight.shadow.camera.bottom = -d;
-      keyLight.shadow.bias = -0.0005;
-      scene.add(keyLight);
-
-      const fillLight = new THREE.DirectionalLight(0xdbeafe, 0.85);
-      fillLight.position.set(-540, 460, -480);
-      scene.add(fillLight);
-
-      // Procedural textures & PBR materials
-      const textures = createProceduralTextures(renderer);
-      const materials = createCadMaterials(textures, isSoftwareGl);
-      materialsRef.current = materials;
-
-      // 2400 mm × 2400 mm calibrated CAD engineering floor
-      const floorMesh = new THREE.Mesh(
-        new THREE.PlaneGeometry(2400, 2400),
-        new THREE.MeshStandardMaterial({
-          map: textures.floorGridMap,
-          roughness: 0.92,
-          metalness: 0.0,
-        })
+    if (webglError) {
+      return (
+        <div className="flex h-full w-full items-center justify-center bg-slate-100 p-6 text-center text-sm text-slate-600">
+          {webglError}
+        </div>
       );
-      floorMesh.rotation.x = -Math.PI / 2;
-      floorMesh.position.y = -0.5;
-      floorMesh.receiveShadow = true;
-      scene.add(floorMesh);
-
-      // Soft contact shadow under robot at origin
-      const shadowPlane = new THREE.Mesh(
-        new THREE.PlaneGeometry(340, 340),
-        new THREE.MeshBasicMaterial({
-          map: textures.contactShadowMap,
-          transparent: true,
-          opacity: 0.65,
-          depthWrite: false,
-        })
-      );
-      shadowPlane.rotation.x = -Math.PI / 2;
-      shadowPlane.position.y = 0.2;
-      scene.add(shadowPlane);
-
-      // Build complete 1:1 mm Model B assembly
-      const assembly = buildBot2ModelBAssembly(materials);
-      assemblyRef.current = assembly;
-      scene.add(assembly.root);
-
-      // Compute initial real diagnostics (scale check + 0/25/50/75% AABB collision scan)
-      const scaleResults = assembly.verifyScaleChecks();
-      const collisionResults = [0, 25, 50, 75].map((pct) =>
-        assembly.scanCollisions(pct)
-      );
-      onReadyDiagRef.current?.(scaleResults, collisionResults);
-
-      // Raycasting for click-to-select any of the 13 modules
-      const raycaster = new THREE.Raycaster();
-      const pointer = new THREE.Vector2();
-      let pointerDownPos = { x: 0, y: 0 };
-
-      const handlePointerDown = (ev: PointerEvent) => {
-        pointerDownPos = { x: ev.clientX, y: ev.clientY };
-        cameraLerpRef.current.active = false;
-      };
-
-      const handlePointerUp = (ev: PointerEvent) => {
-        const dx = ev.clientX - pointerDownPos.x;
-        const dy = ev.clientY - pointerDownPos.y;
-        if (Math.hypot(dx, dy) > 6) return;
-
-        const rect = renderer.domElement.getBoundingClientRect();
-        pointer.x = ((ev.clientX - rect.left) / rect.width) * 2 - 1;
-        pointer.y = -((ev.clientY - rect.top) / rect.height) * 2 + 1;
-
-        raycaster.setFromCamera(pointer, camera);
-        const hits = raycaster.intersectObjects(
-          Object.values(assembly.moduleGroups),
-          true
-        );
-        const firstHit = hits.find(
-          (h) => h.object.visible && h.object.userData?.moduleId
-        );
-        if (firstHit) {
-          onSelectRef.current(firstHit.object.userData.moduleId as ModuleId);
-        } else {
-          onSelectRef.current(null);
-        }
-      };
-
-      renderer.domElement.addEventListener("pointerdown", handlePointerDown);
-      renderer.domElement.addEventListener("pointerup", handlePointerUp);
-
-      // Resize observer
-      const resizeObserver = new ResizeObserver(() => {
-        if (!container) return;
-        const w = container.clientWidth || window.innerWidth;
-        const h = container.clientHeight || window.innerHeight;
-        camera.aspect = w / h;
-        camera.updateProjectionMatrix();
-        renderer.setSize(w, h);
-      });
-      resizeObserver.observe(container);
-
-      // Animation loop
-      let rafId = 0;
-      let lastTs = performance.now();
-      let lastUiEmitTs = 0;
-      let simTimeLocal = simStateRef.current.timeSec;
-
-      const animate = (now: number) => {
-        rafId = requestAnimationFrame(animate);
-        const dt = Math.min(0.05, (now - lastTs) / 1000);
-        lastTs = now;
-
-        // Smooth camera preset transition
-        if (cameraLerpRef.current.active) {
-          const alpha = 1 - Math.exp(-dt * 7.5);
-          camera.position.lerp(cameraLerpRef.current.goalPos, alpha);
-          controls.target.lerp(cameraLerpRef.current.goalTarget, alpha);
-          if (
-            camera.position.distanceTo(cameraLerpRef.current.goalPos) < 2 &&
-            controls.target.distanceTo(cameraLerpRef.current.goalTarget) < 2
-          ) {
-            cameraLerpRef.current.active = false;
-          }
-        }
-
-        // Simulation playback
-        const sim = simStateRef.current;
-        if (sim.playing) {
-          simTimeLocal += dt * sim.speed;
-          if (simTimeLocal >= 180) {
-            simTimeLocal = 180;
-            const readout = assembly.updateSimulationAtTime(180);
-            onSimTickRef.current(180, readout);
-            onSimFinishedRef.current();
-          } else {
-            const readout = assembly.updateSimulationAtTime(simTimeLocal);
-            if (now - lastUiEmitTs > 85) {
-              lastUiEmitTs = now;
-              onSimTickRef.current(simTimeLocal, readout);
-            }
-          }
-        } else {
-          if (Math.abs(simTimeLocal - sim.timeSec) > 0.001) {
-            simTimeLocal = sim.timeSec;
-            const readout = assembly.updateSimulationAtTime(simTimeLocal);
-            onSimTickRef.current(simTimeLocal, readout);
-          }
-        }
-
-        // Sync contact shadow position with robot floor footprint
-        shadowPlane.position.x = assembly.robotRoot.position.x;
-        shadowPlane.position.z = assembly.robotRoot.position.z;
-        shadowPlane.material.opacity = Math.max(
-          0.12,
-          0.65 - assembly.robotRoot.position.y * 0.0035
-        );
-
-        controls.update();
-        renderer.render(scene, camera);
-      };
-
-      rafId = requestAnimationFrame(animate);
-
-      return () => {
-        cancelAnimationFrame(rafId);
-        resizeObserver.disconnect();
-        renderer.domElement.removeEventListener("pointerdown", handlePointerDown);
-        renderer.domElement.removeEventListener("pointerup", handlePointerUp);
-        controls.dispose();
-        assembly.dispose();
-        materials.dispose();
-        textures.dispose();
-        floorMesh.geometry.dispose();
-        (floorMesh.material as THREE.Material).dispose();
-        shadowPlane.geometry.dispose();
-        (shadowPlane.material as THREE.Material).dispose();
-        envTex.dispose();
-        pmrem.dispose();
-        renderer.dispose();
-      };
-    }, []);
-
-    // Sync explode progress
-    useEffect(() => {
-      assemblyRef.current?.setExplodeProgress(explodeProgress);
-    }, [explodeProgress]);
-
-    // Sync assembly stage
-    useEffect(() => {
-      assemblyRef.current?.setAssemblyStage(assemblyStage);
-    }, [assemblyStage]);
-
-    // Sync selected module & isolate mode
-    useEffect(() => {
-      assemblyRef.current?.setSelectedModule(selectedModuleId, isolateSelected);
-    }, [selectedModuleId, isolateSelected]);
-
-    // Sync X-ray mode
-    useEffect(() => {
-      materialsRef.current?.setXRayMode(xrayMode);
-    }, [xrayMode]);
-
-    // Sync R01 envelope & arena visibility
-    useEffect(() => {
-      assemblyRef.current?.setEnvelopeVisible(showEnvelope);
-    }, [showEnvelope]);
-
-    useEffect(() => {
-      assemblyRef.current?.setArenaVisible(simulation.showArena);
-    }, [simulation.showArena]);
-
-    // Trigger smooth camera preset change
-    useEffect(() => {
-      if (cameraTrigger === 0) return;
-      const preset = CAMERA_PRESETS[cameraPreset];
-      if (!preset) return;
-      cameraLerpRef.current.goalPos.set(...preset.pos);
-      cameraLerpRef.current.goalTarget.set(...preset.target);
-      cameraLerpRef.current.active = true;
-    }, [cameraPreset, cameraTrigger]);
-
-    // Selected module quick floating HUD card (bottom-left above dock, solid surface, zero backdrop-filter)
-    const selectedSpec = selectedModuleId
-      ? BOT2_MODULES.find((m) => m.id === selectedModuleId)
-      : null;
-
-    return (
-      <div className="relative h-full w-full overflow-hidden bg-[#eef3f8]">
-        <div ref={mountRef} className="h-full w-full cursor-grab active:cursor-grabbing" />
-
-        {selectedSpec && (
-          <div className="pointer-events-auto absolute top-16 left-4 z-10 w-80 rounded-lg border border-slate-300 bg-white p-3.5 shadow-md">
-            <div className="flex items-start justify-between gap-2 border-b border-slate-200 pb-2">
-              <div>
-                <div className="font-mono text-xs font-semibold text-cyan-800">
-                  {selectedSpec.code} · {selectedSpec.materialType}
-                </div>
-                <div className="mt-0.5 text-sm font-semibold text-slate-900">
-                  {selectedSpec.name}
-                </div>
-              </div>
-              <button
-                onClick={() => onSelectModule(null)}
-                className="rounded px-1.5 py-0.5 text-xs font-medium text-slate-500 hover:bg-slate-100 hover:text-slate-900"
-                title="Đóng chọn mảnh"
-              >
-                ✕
-              </button>
-            </div>
-            <div className="mt-2.5 grid grid-cols-3 gap-2 font-mono text-[11px]">
-              <div className="rounded bg-slate-50 p-1.5">
-                <div className="text-slate-500">Kích thước</div>
-                <div className="font-semibold text-slate-900">
-                  {selectedSpec.dimensionsMm.length}×{selectedSpec.dimensionsMm.width}×
-                  {selectedSpec.dimensionsMm.height}
-                </div>
-              </div>
-              <div className="rounded bg-slate-50 p-1.5">
-                <div className="text-slate-500">Độ dày</div>
-                <div className="font-semibold text-slate-900">
-                  {selectedSpec.thicknessMm}
-                </div>
-              </div>
-              <div className="rounded bg-slate-50 p-1.5">
-                <div className="text-slate-500">Khối lượng</div>
-                <div className="font-semibold text-slate-900">
-                  {selectedSpec.massGrams} g
-                </div>
-              </div>
-            </div>
-            <p className="mt-2 text-xs leading-relaxed text-slate-600">
-              <span className="font-semibold text-slate-800">Khớp nối: </span>
-              {selectedSpec.jointMechanism}
-            </p>
-            <div className="mt-1.5 font-mono text-[11px] text-slate-500">
-              Ốc/Bu-lông: {selectedSpec.fasteners}
-            </div>
-          </div>
-        )}
-      </div>
-    );
+    }
+    return <div ref={containerRef} className="h-full w-full" />;
   }
 );

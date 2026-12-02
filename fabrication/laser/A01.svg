@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="332mm" height="386mm" viewBox="0 0 332 386">
+<style>.ln{stroke:#111;stroke-width:0.7;fill:none}.plate{stroke:#111;stroke-width:1.1;fill:#f4f8ff}.hole{stroke:#b3261e;stroke-width:0.8;fill:#fff}.ctr{stroke:#b3261e;stroke-width:0.4}.dim{stroke:#333;stroke-width:0.4}.tx{fill:#111;font-family:sans-serif}.txw{fill:#fff;font-family:sans-serif}.banner{stroke:none}.hl{stroke:#b26a00;stroke-width:0.6;fill:none}.param{stroke:#b3261e;stroke-width:0.7;fill:none}</style>
+<defs><marker id="ar" markerWidth="6" markerHeight="6" refX="3" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6 Z" fill="#333"/></marker></defs>
+<rect x="4" y="4" width="324" height="12" class="banner"/>
+<rect x="4" y="4" width="324" height="12" fill="#1a7f37"/>
+<text x="8" y="12.5" font-size="5.5" text-anchor="start" class="txw" font-weight="bold">A01 — CẮT ĐƯỢC — SỐ CHỐT</text>
+<text x="324" y="12.5" font-size="3.8" text-anchor="end" class="txw">BOT 1 — Mẫu A — ThingBot 01 — repo ltliem89/fanroc-botclb</text>
+<line x1="22" y1="22" x2="302" y2="22" class="dim"/>
+<line x1="22" y1="20.5" x2="22" y2="23.5" class="dim"/>
+<line x1="302" y1="20.5" x2="302" y2="23.5" class="dim"/>
+<text x="162.0" y="20" font-size="4.2" text-anchor="middle" class="tx" font-weight="bold">280 mm</text>
+<line x1="14" y1="30" x2="14" y2="310" class="dim"/>
+<line x1="12.5" y1="30" x2="15.5" y2="30" class="dim"/>
+<line x1="12.5" y1="310" x2="15.5" y2="310" class="dim"/>
+<text x="12" y="170.0" font-size="4.2" text-anchor="middle" class="tx" font-weight="bold">280 mm</text>
+<rect x="22" y="30" width="280" height="280" class="plate"/>
+<text x="20" y="28" font-size="3.8" text-anchor="start" class="tx">Gốc (0,0): góc trước-trái  •  X→phải, Y→về sau</text>
+<circle cx="22" cy="30" r="1.2" class="hole"/>
+<rect x="112" y="140" width="100" height="60" class="hl" stroke-dasharray="4,3"/>
+<text x="162" y="165" font-size="4.2" text-anchor="middle" class="tx" font-weight="bold">VÙNG GÁ TT (H01)</text>
+<text x="162" y="172" font-size="3.8" text-anchor="middle" class="tx">chờ đo V-3 — chưa khoan lỗ</text>
+<text x="162" y="180" font-size="3.8" text-anchor="middle" class="tx">(kích thước TT thật chưa đo)</text>
+<circle cx="37" cy="45" r="1.5" class="hole"/>
+<line x1="34" y1="45" x2="40" y2="45" class="ctr"/>
+<line x1="37" y1="42" x2="37" y2="48" class="ctr"/>
+<text x="40.5" y="42.5" font-size="3.8" text-anchor="start" class="tx">M3×16 — góc, dùng chung đáy–hông–giằng</text>
+<circle cx="287" cy="45" r="1.5" class="hole"/>
+<line x1="284" y1="45" x2="290" y2="45" class="ctr"/>
+<line x1="287" y1="42" x2="287" y2="48" class="ctr"/>
+<text x="290.5" y="42.5" font-size="3.8" text-anchor="start" class="tx">M3×16 — góc</text>
+<circle cx="37" cy="295" r="1.5" class="hole"/>
+<line x1="34" y1="295" x2="40" y2="295" class="ctr"/>
+<line x1="37" y1="292" x2="37" y2="298" class="ctr"/>
+<text x="40.5" y="292.5" font-size="3.8" text-anchor="start" class="tx">M3×16 — góc</text>
+<circle cx="287" cy="295" r="1.5" class="hole"/>
+<line x1="284" y1="295" x2="290" y2="295" class="ctr"/>
+<line x1="287" y1="292" x2="287" y2="298" class="ctr"/>
+<text x="290.5" y="292.5" font-size="3.8" text-anchor="start" class="tx">M3×16 — góc</text>
+<line x1="4" y1="322" x2="328" y2="322" class="ln"/>
+<text x="6" y="328" font-size="5.5" text-anchor="start" class="tx" font-weight="bold">A01 — Tấm đáy khung</text>
+<text x="6" y="334" font-size="4.2" text-anchor="start" class="tx">Vật liệu: Formex 10 mm, cắt laser   •   280 × 280 × 10 mm</text>
+<text x="6" y="340" font-size="4.2" text-anchor="start" class="tx">Dung sai cắt laser ±0,5 mm  •  Bo cạnh, không cạnh sắc (RC01)  •  1 đơn vị SVG = 1 mm — in 1:1</text>
+<text x="6" y="346" font-size="3.8" text-anchor="start" class="tx">Nguồn: Lệnh 02 §1 + §3.1 (CG-3) — ngày 02/12/2026  •  Kiểm tra khớp lỗ với mảnh đối tác trước khi cắt.</text>
+<text x="6" y="352" font-size="4.2" text-anchor="start" class="tx" font-weight="bold">Ghi chú lắp ráp:</text>
+<text x="8" y="357.5" font-size="4.0" text-anchor="start" class="tx">• Lắp dưới cùng: đáy → giằng góc A04 (4 góc) → tấm hông A03 đứng lên 4 lỗ góc.</text>
+<text x="8" y="363.0" font-size="4.0" text-anchor="start" class="tx">• Mặt ngoài (mặt có chữ) hướng xuống sàn. 4 lỗ góc cách mép 15 mm — giá trị thiết kế,</text>
+<text x="8" y="368.5" font-size="4.0" text-anchor="start" class="tx">• khớp đúng 4 lỗ góc của A02/A03 (cùng inset 15 mm); kiểm tra lại trước khi cắt.</text>
+<text x="8" y="374.0" font-size="4.0" text-anchor="start" class="tx">• Vị trí gá TT (H01) CHƯA khoan — chờ đo V-3 (kích thước TT thật).</text>
+<text x="6" y="382.0" font-size="4.2" text-anchor="start" class="tx" font-weight="bold">Bảng lỗ M3 (gốc tại góc trước-trái tấm):</text>
+<text x="8" y="387.0" font-size="3.9" text-anchor="start" class="tx">— (15, 15)  M3×16 — góc, dùng chung đáy–hông–giằng</text>
+<text x="8" y="392.0" font-size="3.9" text-anchor="start" class="tx">— (265, 15)  M3×16 — góc</text>
+<text x="8" y="397.0" font-size="3.9" text-anchor="start" class="tx">— (15, 265)  M3×16 — góc</text>
+<text x="8" y="402.0" font-size="3.9" text-anchor="start" class="tx">— (265, 265)  M3×16 — góc</text>
+</svg>

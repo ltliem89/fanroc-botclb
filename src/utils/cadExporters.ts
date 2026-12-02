@@ -1,13 +1,18 @@
+// Xuất bản vẽ laser (SVG/DXF), BOM CSV và blueprint JSON cho Bot 1 — Mẫu A.
 import {
-  BOT2_CONSTANTS,
-  BOT2_MODULES,
+  BELT_FIT_CONFLICT,
+  BOT1_CONSTANTS,
+  BOT1_PARTS,
   LASER_PLATES,
+  MATCH_SCORE,
+  MEASUREMENTS,
   PORT_BUDGET,
   PRICED_BOM,
-  R01_POSE_CHECKS,
-  computeBomTotalVnd,
+  R01_ROWS,
+  bomHasUnpriced,
+  computeBomPricedTotalVnd,
   type LaserPlateSpec,
-} from "../data/bot2ModelBSpecs";
+} from "../data/bot1ModelASpecs";
 
 /**
  * Generate a clean, accurate SVG technical laser-cut drawing for a flat Formex/Mica plate.
@@ -47,6 +52,10 @@ export function generatePlateSvg(plate: LaserPlateSpec): string {
     })
     .join("");
 
+  const paramNote = plate.parametricNote
+    ? `<text x="${ox + plate.widthMm / 2}" y="${oy + 26}" text-anchor="middle" font-family="monospace" font-size="4" font-weight="bold" fill="#dc2626">${plate.parametricNote}</text>`
+    : "";
+
   return `<?xml version="1.0" encoding="UTF-8"?>
 <svg xmlns="http://www.w3.org/2000/svg" width="${viewW}mm" height="${viewH}mm" viewBox="0 0 ${viewW} ${viewH}">
   <rect x="0" y="0" width="${viewW}" height="${viewH}" fill="#ffffff" />
@@ -59,6 +68,7 @@ export function generatePlateSvg(plate: LaserPlateSpec): string {
   <text x="${ox + plate.widthMm / 2}" y="${pad - 6}" text-anchor="middle" font-family="monospace" font-size="5" font-weight="bold" fill="#0f172a">${plate.plateCode} · ${plate.name} · ${plate.widthMm}×${plate.heightMm}×${plate.thicknessMm} mm (${plate.material}) · SL: ${plate.quantity}</text>
   <text x="${ox + plate.widthMm / 2}" y="${oy + 12}" text-anchor="middle" font-family="monospace" font-size="3.8" fill="#334155">Dung sai cat laser: ${plate.toleranceMm} | ${plate.originNote}</text>
   <text x="${ox + plate.widthMm / 2}" y="${oy + 19}" text-anchor="middle" font-family="monospace" font-size="3.5" fill="#475569">Lap rap: ${plate.assemblyNote}</text>
+  ${paramNote}
   ${cutoutsSvg}
   ${holesSvg}
 </svg>`;
@@ -70,60 +80,20 @@ export function generatePlateSvg(plate: LaserPlateSpec): string {
  */
 export function generatePlateDxf(plate: LaserPlateSpec): string {
   const lines: string[] = [
-    "0",
-    "SECTION",
-    "2",
-    "HEADER",
-    "9",
-    "$ACADVER",
-    "1",
-    "AC1009",
-    "9",
-    "$INSUNITS",
-    "70",
-    "4", // Millimeters
-    "0",
-    "ENDSEC",
-    "0",
-    "SECTION",
-    "2",
-    "ENTITIES",
+    "0", "SECTION", "2", "HEADER",
+    "9", "$ACADVER", "1", "AC1009",
+    "9", "$INSUNITS", "70", "4", // Millimeters
+    "0", "ENDSEC",
+    "0", "SECTION", "2", "ENTITIES",
   ];
 
-  const addLine = (
-    layer: string,
-    x1: number,
-    y1: number,
-    x2: number,
-    y2: number
-  ) => {
-    lines.push(
-      "0",
-      "LINE",
-      "8",
-      layer,
-      "10",
-      x1.toFixed(3),
-      "20",
-      y1.toFixed(3),
-      "30",
-      "0.0",
-      "11",
-      x2.toFixed(3),
-      "21",
-      y2.toFixed(3),
-      "31",
-      "0.0"
-    );
+  const addLine = (layer: string, x1: number, y1: number, x2: number, y2: number) => {
+    lines.push("0", "LINE", "8", layer,
+      "10", x1.toFixed(3), "20", y1.toFixed(3), "30", "0.0",
+      "11", x2.toFixed(3), "21", y2.toFixed(3), "31", "0.0");
   };
 
-  const addRect = (
-    layer: string,
-    x: number,
-    y: number,
-    w: number,
-    h: number
-  ) => {
+  const addRect = (layer: string, x: number, y: number, w: number, h: number) => {
     addLine(layer, x, y, x + w, y);
     addLine(layer, x + w, y, x + w, y + h);
     addLine(layer, x + w, y + h, x, y + h);
@@ -131,153 +101,91 @@ export function generatePlateDxf(plate: LaserPlateSpec): string {
   };
 
   const addCircle = (layer: string, cx: number, cy: number, r: number) => {
-    lines.push(
-      "0",
-      "CIRCLE",
-      "8",
-      layer,
-      "10",
-      cx.toFixed(3),
-      "20",
-      cy.toFixed(3),
-      "30",
-      "0.0",
-      "40",
-      r.toFixed(3)
-    );
+    lines.push("0", "CIRCLE", "8", layer,
+      "10", cx.toFixed(3), "20", cy.toFixed(3), "30", "0.0", "40", r.toFixed(3));
   };
 
-  const addText = (
-    layer: string,
-    x: number,
-    y: number,
-    height: number,
-    text: string
-  ) => {
-    lines.push(
-      "0",
-      "TEXT",
-      "8",
-      layer,
-      "10",
-      x.toFixed(3),
-      "20",
-      y.toFixed(3),
-      "30",
-      "0.0",
-      "40",
-      height.toFixed(2),
-      "1",
-      text
-    );
+  const addText = (layer: string, x: number, y: number, height: number, text: string) => {
+    lines.push("0", "TEXT", "8", layer,
+      "10", x.toFixed(3), "20", y.toFixed(3), "30", "0.0",
+      "40", height.toFixed(2), "1", text);
   };
 
-  // Outer perimeter contour
   addRect("CUT_OUTER", 0, 0, plate.widthMm, plate.heightMm);
-
-  // Inner cutouts
   for (const c of plate.cutouts ?? []) {
     addRect("CUT_INNER", c.xMm, c.yMm, c.wMm, c.hMm);
     addText("NOTES", c.xMm + 2, c.yMm + 2, 3.0, c.label);
   }
-
-  // M3/M4 screw holes
   for (const h of plate.holes) {
     addCircle("HOLES_M3", h.xMm, h.yMm, h.diameterMm / 2);
-    addText(
-      "NOTES",
-      h.xMm + h.diameterMm,
-      h.yMm,
-      2.5,
-      `${h.label} D${h.diameterMm}`
-    );
+    addText("NOTES", h.xMm + h.diameterMm, h.yMm, 2.5, `${h.label} D${h.diameterMm}`);
   }
-
-  // Title block text
-  addText(
-    "NOTES",
-    0,
-    -10,
-    4.5,
-    `${plate.plateCode} | ${plate.material} | ${plate.widthMm}x${plate.heightMm}x${plate.thicknessMm}mm | TOL ${plate.toleranceMm}`
-  );
+  addText("NOTES", 0, -10, 4.5,
+    `${plate.plateCode} | ${plate.material} | ${plate.widthMm}x${plate.heightMm}x${plate.thicknessMm}mm | TOL ${plate.toleranceMm}`);
   addText("NOTES", 0, -18, 3.5, plate.originNote);
+  if (plate.parametricNote) addText("NOTES", 0, -26, 4.0, plate.parametricNote);
 
   lines.push("0", "ENDSEC", "0", "EOF");
   return lines.join("\n");
 }
 
 /**
- * Generate Real Priced BOM CSV (P0-05) with verified Vietnamese prices & sums
+ * BOM CSV — chỉ món có giá thật mới có đơn giá; món chưa có giá ghi rõ.
+ * Không chốt tổng tuyệt đối khi còn món chưa có giá (CG-5).
  */
 export function generatePricedBomCsv(): string {
   const header = [
-    "Ma_Vat_Tu",
-    "Ten_Hang_Muc",
-    "Nhom",
-    "Quy_Cach",
-    "Don_Vi",
-    "So_Luong",
-    "Don_Gia_VND",
-    "Thanh_Tien_VND",
-    "Trang_Thai_Gia",
-    "Nguon_Gia",
+    "Ma_Vat_Tu", "Ten_Hang_Muc", "Quy_Cach", "Don_Vi", "So_Luong",
+    "Don_Gia_VND", "Thanh_Tien_VND", "Trang_Thai_Gia", "Nguon_Gia",
   ];
-
   const rows = PRICED_BOM.map((item) => [
     item.code,
     `"${item.name}"`,
-    `"${item.category}"`,
     `"${item.spec}"`,
     item.unit,
     String(item.qty),
-    String(item.unitPriceVnd),
-    String(item.qty * item.unitPriceVnd),
-    `"${item.priceStatus}"`,
+    item.unitPriceVnd === null ? "" : String(item.unitPriceVnd),
+    item.unitPriceVnd === null ? "" : String(item.qty * item.unitPriceVnd),
+    `"${item.unitPriceVnd === null ? "chưa có giá" : "giá thật"}"`,
     `"${item.source}"`,
   ]);
-
-  const total = computeBomTotalVnd();
+  const pricedTotal = computeBomPricedTotalVnd();
   rows.push([
-    "TONG",
-    `"TONG CONG CHI PHI BOT 2 - MAU B (FANROC V4)"`,
-    "",
-    `"13 cum manh ghep · 4 TT + 5 Servo (S5 du phong)"`,
-    "VND",
-    "1",
-    String(total),
-    String(total),
-    `"Da cong khop"`,
-    `"ThingEdges + HShop/NShop/Xuong CNC VN"`,
+    "TONG_DA_CO_GIA",
+    `"TONG CAC MON DA CO GIA - BOT 1 MAU A (FANROC V4)"`,
+    `"${bomHasUnpriced() ? "CHUA CHOT TONG TUYET DOI - con mon chua co gia" : "Da cong khop"}"`,
+    "VND", "1", String(pricedTotal), String(pricedTotal),
+    `"${bomHasUnpriced() ? "chưa chốt" : "Đã cộng khớp"}"`,
+    `"thingedges.com + gia cong khai"`,
   ]);
-
   return [header.join(","), ...rows.map((r) => r.join(","))].join("\n");
 }
 
-/**
- * Generate complete Machine-Readable Blueprint JSON (BOM + R01 + Ports + 13 Modules + Laser Plates)
- */
+/** Blueprint JSON đầy đủ: hằng số + 23 mảnh + R01 + cổng + BOM + phép đo. */
 export function generateFullBlueprintJson(): string {
   const payload = {
     generatedAt: new Date().toISOString(),
-    constants: BOT2_CONSTANTS,
-    r01Checks: R01_POSE_CHECKS,
-    portBudget: PORT_BUDGET,
-    modules: BOT2_MODULES,
+    bot: "Bot 1 — ThingBot 01 — Mẫu A (băng nghiêng + tay 2 bậc, không leo)",
+    repo: "ltliem89/fanroc-botclb",
+    constants: BOT1_CONSTANTS,
+    beltFitConflict: BELT_FIT_CONFLICT,
+    parts: BOT1_PARTS,
     laserPlates: LASER_PLATES,
+    r01Checks: R01_ROWS,
+    portBudget: PORT_BUDGET,
+    matchScore: MATCH_SCORE,
+    measurements: MEASUREMENTS,
     pricedBom: {
       items: PRICED_BOM,
-      totalVnd: computeBomTotalVnd(),
+      pricedSubtotalVnd: computeBomPricedTotalVnd(),
+      hasUnpricedItems: bomHasUnpriced(),
+      note: "Chỉ cộng các món đã có giá thật. Không chốt tổng tuyệt đối khi còn món chưa có giá (CG-5).",
     },
   };
   return JSON.stringify(payload, null, 2);
 }
 
-export function triggerTextDownload(
-  filename: string,
-  content: string,
-  mimeType: string
-) {
+export function triggerTextDownload(filename: string, content: string, mimeType: string) {
   const blob = new Blob([content], { type: mimeType });
   const url = URL.createObjectURL(blob);
   const a = document.createElement("a");

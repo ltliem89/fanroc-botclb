@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="131mm" height="148mm" viewBox="0 0 131 148">
+  <rect x="0" y="0" width="131" height="148" fill="#ffffff" />
+  <!-- Outer cut line (Laser Red) -->
+  <rect x="28" y="28" width="75" height="64" fill="#f8fafc" stroke="#dc2626" stroke-width="0.7" />
+  <!-- Origin datum (0,0) -->
+  <circle cx="28" cy="92" r="2.2" fill="#1d4ed8" />
+  <text x="26" y="98" font-family="monospace" font-size="4.2" font-weight="bold" fill="#1d4ed8">O(0,0)</text>
+  <!-- Overall dimensions -->
+  <text x="65.5" y="22" text-anchor="middle" font-family="monospace" font-size="5" font-weight="bold" fill="#0f172a">D01 · Khay chờ — đáy phần vươn sau · 75×64×10 mm (Formex 10 mm) · SL: 1</text>
+  <text x="65.5" y="104" text-anchor="middle" font-family="monospace" font-size="3.8" fill="#334155">Dung sai cat laser: ±0,5 mm | Gốc tọa độ tại góc sau-trái đáy khay (X=−215).</text>
+  <text x="65.5" y="111" text-anchor="middle" font-family="monospace" font-size="3.5" fill="#475569">Lap rap: Lắp tại đỉnh băng (X −215…−140), bắt vào thành dẫn C04; 2 thành khay (131×45) bắt 2 bên bằng ốc M3; phần trước khay (X −140…−84) dùng mặt nắp A02 làm đáy. Đầu sau khay vươn 75 mm sau khung — đỡ bằng thành dẫn C04.</text>
+  
+  
+  
+    <g>
+      <circle cx="38.00" cy="82.00" r="1.50" fill="none" stroke="#dc2626" stroke-width="0.45" />
+      <line x1="34.50" y1="82.00" x2="41.50" y2="82.00" stroke="#64748b" stroke-width="0.2" />
+      <line x1="38.00" y1="78.50" x2="38.00" y2="85.50" stroke="#64748b" stroke-width="0.2" />
+      <text x="41.00" y="80.50" font-family="monospace" font-size="3.2" fill="#334155">H1 (10,10) Ø3</text>
+    </g>
+    <g>
+      <circle cx="93.00" cy="82.00" r="1.50" fill="none" stroke="#dc2626" stroke-width="0.45" />
+      <line x1="89.50" y1="82.00" x2="96.50" y2="82.00" stroke="#64748b" stroke-width="0.2" />
+      <line x1="93.00" y1="78.50" x2="93.00" y2="85.50" stroke="#64748b" stroke-width="0.2" />
+      <text x="96.00" y="80.50" font-family="monospace" font-size="3.2" fill="#334155">H2 (65,10) Ø3</text>
+    </g>
+    <g>
+      <circle cx="38.00" cy="38.00" r="1.50" fill="none" stroke="#dc2626" stroke-width="0.45" />
+      <line x1="34.50" y1="38.00" x2="41.50" y2="38.00" stroke="#64748b" stroke-width="0.2" />
+      <line x1="38.00" y1="34.50" x2="38.00" y2="41.50" stroke="#64748b" stroke-width="0.2" />
+      <text x="41.00" y="36.50" font-family="monospace" font-size="3.2" fill="#334155">H3 (10,54) Ø3</text>
+    </g>
+    <g>
+      <circle cx="93.00" cy="38.00" r="1.50" fill="none" stroke="#dc2626" stroke-width="0.45" />
+      <line x1="89.50" y1="38.00" x2="96.50" y2="38.00" stroke="#64748b" stroke-width="0.2" />
+      <line x1="93.00" y1="34.50" x2="93.00" y2="41.50" stroke="#64748b" stroke-width="0.2" />
+      <text x="96.00" y="36.50" font-family="monospace" font-size="3.2" fill="#334155">H4 (65,54) Ø3</text>
+    </g>
+</svg>

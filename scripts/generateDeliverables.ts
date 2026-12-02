@@ -2,14 +2,16 @@ import fs from "fs";
 import path from "path";
 import * as THREE from "three";
 import {
-  BOT2_CONSTANTS,
-  BOT2_MODULES,
+  BELT_FIT_CONFLICT,
+  BOT1_PARTS,
   LASER_PLATES,
+  MEASUREMENTS,
+  PETG_STL_PARTS,
   PORT_BUDGET,
-  R01_POSE_CHECKS,
-  computeBomTotalVnd,
-} from "../src/data/bot2ModelBSpecs";
-import { buildBot2ModelBAssembly } from "../src/three/bot2ModelBBuilder";
+  R01_ROWS,
+  computeBomPricedTotalVnd,
+} from "../src/data/bot1ModelASpecs";
+import { buildBot1ModelA, simulateMatch } from "../src/three/bot1ModelABuilder";
 import type { CadMaterialLibrary } from "../src/three/materials";
 import {
   generateFullBlueprintJson,
@@ -70,128 +72,103 @@ function main() {
   fs.mkdirSync(laserDir, { recursive: true });
   fs.mkdirSync(stlDir, { recursive: true });
 
-  // 1. Export all 5 flat laser-cut plates to DXF (AC1009) & SVG (1:1 mm)
+  // 1. Bản vẽ laser DXF + SVG cho mọi mảnh phẳng.
   for (const plate of LASER_PLATES) {
-    fs.writeFileSync(
-      path.join(laserDir, `${plate.plateCode}.dxf`),
-      generatePlateDxf(plate),
-      "utf-8"
-    );
-    fs.writeFileSync(
-      path.join(laserDir, `${plate.plateCode}.svg`),
-      generatePlateSvg(plate),
-      "utf-8"
-    );
+    fs.writeFileSync(path.join(laserDir, `${plate.plateCode}.dxf`), generatePlateDxf(plate), "utf-8");
+    fs.writeFileSync(path.join(laserDir, `${plate.plateCode}.svg`), generatePlateSvg(plate), "utf-8");
   }
 
-  // 2. Build headless 1:1 mm Three.js assembly
+  // 2. Build headless 1:1 mm Three.js assembly.
   const materials = createHeadlessMaterials();
-  const assembly = buildBot2ModelBAssembly(materials);
+  const assembly = buildBot1ModelA(materials);
 
-  // 3. Export real ASCII STL files for all PETG 3D-printed modules
-  const stlModules = BOT2_MODULES.filter((m) => m.hasStl);
+  // 3. STL cho mọi chi tiết PETG.
   const stlSummary: string[] = [];
-  for (const mod of stlModules) {
-    const stlText = assembly.exportModuleStl(mod.id);
-    const filename = `${mod.code}_${mod.id}.stl`;
+  for (const part of PETG_STL_PARTS) {
+    const stlText = assembly.exportModuleStl(part.id);
+    const filename = `B1_${part.id}.stl`;
     fs.writeFileSync(path.join(stlDir, filename), stlText, "utf-8");
     const facets = (stlText.match(/facet normal/g) || []).length;
-    stlSummary.push(
-      `- \`stl/${filename}\` — ${mod.name} (${mod.dimensionsMm.length}×${mod.dimensionsMm.width}×${mod.dimensionsMm.height} mm, ${facets} tam giác)`
-    );
+    stlSummary.push(`- \`stl/${filename}\` — ${part.name} (SL ${part.qty}, ${facets} tam giác)`);
   }
 
-  // 4. Priced BOM CSV & Blueprint JSON
-  fs.writeFileSync(
-    path.join(outRoot, "BOM_BOT2_MAU_B.csv"),
-    generatePricedBomCsv(),
-    "utf-8"
-  );
-  fs.writeFileSync(
-    path.join(outRoot, "BOT2_MAU_B_BLUEPRINT.json"),
-    generateFullBlueprintJson(),
-    "utf-8"
-  );
+  // 4. BOM CSV + Blueprint JSON.
+  fs.writeFileSync(path.join(outRoot, "BOM_BOT1_MAU_A.csv"), generatePricedBomCsv(), "utf-8");
+  fs.writeFileSync(path.join(outRoot, "BOT1_MAU_A_BLUEPRINT.json"), generateFullBlueprintJson(), "utf-8");
 
-  // 5. Real Scale 1:1 mm Verification + Live AABB Collision Scans at 0/25/50/75%
-  const scaleChecks = assembly.verifyScaleChecks();
-  const collisionScans = [0, 25, 50, 75].map((pct) =>
-    assembly.scanCollisions(pct)
+  // 5. Kiểm chứng tỉ lệ + quét va chạm + đo R01 mọi tư thế + mô phỏng 180 s.
+  const scaleChecks = assembly.runScaleChecks();
+  const collisionScans = assembly.runCollisionSuite();
+  const r01Measured = (["stow", "flag", "placeR1", "placeR2", "placeR3"] as const).map((p) =>
+    assembly.measureR01(p)
   );
+  const simEnd = simulateMatch(180);
 
   const reportLines: string[] = [
-    `# Báo Cáo Kiểm Định Bot 2 — Mẫu B (FANROC 2026–2027 · CYAN FLAMES · Luật V4)`,
+    `# Báo Cáo Kiểm Định Bot 1 — Mẫu A (FANROC 2026–2027 · CYAN FLAMES · Luật V4)`,
     ``,
     `- **Tỷ lệ 3D chuẩn**: 1 Three.js unit = 1.0 mm`,
-    `- **Tổng số mảnh ghép phân rã**: ${BOT2_MODULES.length} cụm (\`B2-01\` .. \`B2-13\`)`,
-    `- **Tổng dự toán BOM (đã cộng khớp)**: ${computeBomTotalVnd().toLocaleString("vi-VN")} ₫`,
-    `- **P12 Compliance**: Robot chỉ móc vào thanh thang 650 mm trong Khu Đất, tuyệt đối không trèo lên núi.`,
+    `- **Tổng số mảnh ghép**: ${BOT1_PARTS.length} mảnh (12 CHỐT + 11 CHƯA ĐO)`,
+    `- **Tổng các món BOM đã có giá thật**: ${computeBomPricedTotalVnd().toLocaleString("vi-VN")} ₫ (CHƯA CHỐT tổng tuyệt đối — còn món chưa có giá)`,
+    `- **Mô phỏng 180 s**: điểm robot ${simEnd.score}/110đ, ${simEnd.ballsPlaced}/12 bóng đã đặt, cờ ${simEnd.flagPlanted ? "đã cắm" : "CHƯA cắm"} (R1 KHÔNG TỚI — tay 300 mm, điểm đích cách vai 316,8 mm — nên 4 bóng R1 không được cộng điểm; tổng thật 90đ)`,
+    ``,
+    `## 0. MÂU THUẪN CẦN QUYẾT — ${BELT_FIT_CONFLICT.title}`,
+    `- Bao nhỏ nhất khi đặt băng chéo 45° vẫn ≈${BELT_FIT_CONFLICT.diagonalMinBboxMm} mm > hộp cất 300 mm.`,
+    ...BELT_FIT_CONFLICT.options.map((o) => `- ${o}`),
     ``,
     `## 1. Kiểm định tỷ lệ 1:1 mm (3 phép đo trực tiếp trên Box3 Three.js)`,
     ...scaleChecks.map(
-      (s) =>
-        `- **${s.name}**: kỳ vọng \`${s.expectedMm}\` · đo thực tế \`${s.measuredMm}\` → **${s.pass ? "ĐẠT" : "LỖI"}**`
+      (s) => `- **${s.label}**: kỳ vọng \`${s.expectedMm}\` · đo thực tế \`${s.measuredMm}\` → **${s.pass ? "ĐẠT" : "LỖI"}**`
     ),
     ``,
-    `## 2. Kết quả quét va chạm AABB (0% / 25% / 50% / 75% phân rã)`,
+    `## 2. Kết quả quét va chạm OBB–SAT theo từng mesh (lắp ráp + phân rã 25/50/75%)`,
     ...collisionScans.map((c) => {
       const details =
-        c.collisions.length === 0
+        c.intersections.length === 0
           ? "0 va chạm ngoài ý muốn"
-          : c.collisions
-              .map(
-                (p) =>
-                  `${p.moduleA} ↔ ${p.moduleB} (${p.overlapMm.join("×")} mm)`
-              )
-              .join("; ");
-      return `- **Phân rã ${c.explodePercent}%**: kiểm ${c.pairsChecked} cặp mảnh → **${c.pass ? "ĐẠT" : "CẦN SỬA"}** (${details})`;
+          : c.intersections.map((p) => `${p.a} ↔ ${p.b} (${p.overlapMm} mm)`).join("; ");
+      return `- **Phân rã ${c.level}%**: kiểm ${c.pairsChecked} cặp mảnh → **${c.unexpectedCount === 0 ? "ĐẠT" : "CẦN SỬA"}** (${details})`;
     }),
     ``,
-    `## 3. Bảng kiểm R01 mọi tư thế (Worst-Case + Dung sai)`,
-    ...R01_POSE_CHECKS.map(
-      (r) =>
-        `- **${r.poseName}**: Danh nghĩa \`${r.lengthMm}×${r.widthMm}×${r.heightMm} mm\`, Worst-case \`${r.worstCaseLengthMm}×${r.worstCaseWidthMm}×${r.worstCaseHeightMm} mm\` (Luật: ${r.limitText}, biên ${r.minMarginMm} mm) → **${r.status}**`
+    `## 3. Đo bao hình R01 trên mô hình 3D (mọi tư thế)`,
+    ...r01Measured.map(
+      (r) => `- **${r.pose}**: X ${r.xMm} × Y ${r.yMm} × Z ${r.zMm} mm (X ${r.minX}…${r.maxX})`
     ),
     ``,
-    `## 4. Ngân sách cổng ThingBot (4/4 TT · 4/5 Servo · S5 Dự Phòng Trống)`,
-    ...PORT_BUDGET.map(
-      (p) => `- **${p.port}**: ${p.device} — ${p.functionDesc} (**${p.status}**)`
-    ),
+    `## 4. Bảng kiểm R01 (số brief + số đo trên mô hình + verdict)`,
+    ...R01_ROWS.map((r) => `- **${r.pose} — ${r.measure}**: brief \`${r.briefMm} mm\`, mô hình đo \`${r.modelMm !== null ? `${r.modelMm} mm` : "—"}\`, giới hạn ${r.limitMm} mm → **${r.verdict}** (${r.datum})`),
     ``,
-    `## 5. Danh sách file STL PETG đã xuất (${stlModules.length} file)`,
+    `## 5. Ngân sách cổng ThingBot (4/4 TT · 5/5 servo — dùng hết)`,
+    ...PORT_BUDGET.map((p) => `- **${p.port}**: ${p.device} — ${p.task} (${p.detail})`),
+    ``,
+    `## 6. Danh sách file STL PETG đã xuất (${PETG_STL_PARTS.length} file)`,
     ...stlSummary,
     ``,
-    `## 6. Ghi chú kiểm thử thực tế bắt buộc`,
-    `- **K-B2 (Vít tải đứng)**: Yêu cầu tốc độ có tải ≥ ${BOT2_CONSTANTS.augerMinRpmRequired} RPM để nâng 1 bóng cao 300 mm trong ≤ 3 s (bước vít 45 mm).`,
-    `- **K-B4 / P0-09 (Tời leo M4)**: Bộ truyền trục vít – bánh vít 20:1 tự khóa 100% (không pawl), lực kéo ${BOT2_CONSTANTS.winchPullForceKgf} kgf (2.17× tải ${BOT2_CONSTANTS.estimatedRobotMassKg} kg). Dùng tang cáp Ø${BOT2_CONSTANTS.winchDrumDiaMm} mm cho tổng thời gian leo ${BOT2_CONSTANTS.climbTotalEstimatedSec} s ≤ 20 s (cảnh báo: tang Ø18 mm mất ~25 s; nếu quãng tiếp cận > 1 m phải báo nhóm thiết kế chỉnh chiến thuật).`,
-    `- **V-1 & V-29**: Mạch ThingBot lắp trên 4 rãnh trượt ±15 mm chờ đo lỗ thực tế; biên R01 cắm cờ đạt 28 mm với điều kiện lỗ cờ cách chân núi ≤ 200 mm.`,
+    `## 7. Phép đo / phép thử phải làm trước khi cắt (CG-2)`,
+    ...MEASUREMENTS.map((m) => `- **${m.code} — ${m.name}**: ${m.status} (chặn: ${m.blocks})`),
   ];
 
-  fs.writeFileSync(
-    path.join(outRoot, "R01_PORT_COLLISION_REPORT.md"),
-    reportLines.join("\n"),
-    "utf-8"
-  );
+  fs.writeFileSync(path.join(outRoot, "R01_PORT_COLLISION_REPORT.md"), reportLines.join("\n"), "utf-8");
 
-  // Print concise verification stdout
-  console.log("=== DELIVERABLES GENERATED ===");
+  console.log("=== DELIVERABLES GENERATED (BOT 1 — MAU A) ===");
   console.log(`Laser plates: ${LASER_PLATES.length * 2} files (DXF + SVG)`);
-  console.log(`PETG STL files: ${stlModules.length} files`);
+  console.log(`PETG STL files: ${PETG_STL_PARTS.length} files`);
   console.log("Scale checks:");
   for (const s of scaleChecks) {
-    console.log(`  [${s.pass ? "PASS" : "FAIL"}] ${s.name}: ${s.measuredMm}`);
+    console.log(`  [${s.pass ? "PASS" : "FAIL"}] ${s.label}: ${s.measuredMm}`);
   }
   console.log("AABB Collision scans:");
   for (const c of collisionScans) {
-    console.log(
-      `  [${c.pass ? "PASS" : "FAIL"}] ${c.explodePercent}% (${c.pairsChecked} pairs): ${c.collisions.length} collisions`
-    );
-    for (const col of c.collisions) {
-      console.log(
-        `     CLASH: ${col.moduleA} <-> ${col.moduleB} overlap=${col.overlapMm.join("x")}mm`
-      );
+    console.log(`  [${c.unexpectedCount === 0 ? "PASS" : "FAIL"}] ${c.level}% (${c.pairsChecked} pairs): ${c.intersections.length} collisions`);
+    for (const col of c.intersections) {
+      console.log(`     CLASH: ${col.a} <-> ${col.b} overlap=${col.overlapMm}mm`);
     }
   }
+  console.log("R01 measured:");
+  for (const r of r01Measured) {
+    console.log(`  ${r.pose}: X ${r.xMm} Y ${r.yMm} Z ${r.zMm}`);
+  }
+  console.log(`Sim 180s: score ${simEnd.score}/110, balls ${simEnd.ballsPlaced}/12, flag ${simEnd.flagPlanted}`);
 
   assembly.dispose();
 }

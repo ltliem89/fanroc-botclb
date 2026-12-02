@@ -1,200 +1,99 @@
-import { useState } from "react";
-import { Loader2, Send, Sparkles, X } from "lucide-react";
-import {
-  BOT2_CONSTANTS,
-  BOT2_MODULES,
-  type ModuleId,
-} from "../data/bot2ModelBSpecs";
+// Cố vấn kỹ thuật (tĩnh) — Bot 1 Mẫu A: brief, điểm chặn, hướng dẫn đo.
+// Không gọi mạng: mọi số đều từ docs/lenh-cai-tien-01.md + 02 + concepts §A.
+import { Sparkles, X } from "lucide-react";
+import { BELT_FIT_CONFLICT, BOT1_PARTS, CHAIN_7_STEPS } from "../data/bot1ModelASpecs";
 
 interface AiEngineerDrawerProps {
   open: boolean;
   onClose: () => void;
-  selectedModuleId: ModuleId | null;
+  selectedModuleId: string | null;
 }
 
-interface ChatMessage {
-  role: "user" | "assistant";
-  content: string;
-  model?: string;
-}
-
-const QUICK_PROMPTS = [
-  "Kiểm tra biên R01 khi cắm cờ (tháp lùi 155 mm, tay 335 mm) và điều kiện V-29.",
-  "Phân tích tốc độ vít tải đứng Ø50/56 (bước 45, ≥133 RPM K-B2) và chống kẹt 2 bóng.",
-  "Tính lại thời gian leo 120 mm với tời vít vô tận M4 20:1 tang Ø24 mm so với Ø18 mm.",
-  "Hướng dẫn đấu dây 4 TT (M1–M4) + 4 Servo (S1–S4) chừa S5 trống & TCS3200 trên ThingBot.",
-];
-
-export function AiEngineerDrawer({
-  open,
-  onClose,
-  selectedModuleId,
-}: AiEngineerDrawerProps) {
-  const [messages, setMessages] = useState<ChatMessage[]>([]);
-  const [input, setInput] = useState("");
-  const [mode, setMode] = useState<"quick" | "deep">("quick");
-  const [loading, setLoading] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-
-  if (!open) return null;
-
-  const selectedModule = selectedModuleId
-    ? BOT2_MODULES.find((m) => m.id === selectedModuleId) ?? null
+export function AiEngineerDrawer(props: AiEngineerDrawerProps) {
+  if (!props.open) return null;
+  const selected = props.selectedModuleId
+    ? BOT1_PARTS.find((p) => p.id === props.selectedModuleId) ?? null
     : null;
 
-  const sendPrompt = async (promptText: string) => {
-    const trimmed = promptText.trim();
-    if (!trimmed || loading) return;
-    setError(null);
-    setMessages((prev) => [...prev, { role: "user", content: trimmed }]);
-    setInput("");
-    setLoading(true);
-
-    try {
-      const res = await fetch("/api/engineering/analyze", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          prompt: trimmed,
-          mode,
-          selectedModule,
-          assemblySummary: BOT2_CONSTANTS,
-        }),
-      });
-      const data = await res.json();
-      if (!res.ok) {
-        throw new Error(data.error || "Không thể kết nối máy chủ phân tích.");
-      }
-      setMessages((prev) => [
-        ...prev,
-        { role: "assistant", content: data.answer, model: data.model },
-      ]);
-    } catch (err) {
-      setError(
-        err instanceof Error ? err.message : "Đã xảy ra lỗi phân tích kỹ thuật."
-      );
-    } finally {
-      setLoading(false);
-    }
-  };
-
   return (
-    <aside className="pointer-events-auto fixed top-14 right-3 bottom-4 z-30 flex w-[min(94vw,460px)] flex-col overflow-hidden rounded-xl border border-slate-300 bg-white shadow-xl">
-      <div className="flex items-center justify-between border-b border-slate-200 px-4 py-3">
-        <div className="flex items-center gap-2">
+    <div className="absolute bottom-0 right-0 top-0 z-30 flex w-full max-w-md flex-col border-l border-slate-300 bg-white shadow-xl">
+      <div className="flex items-center justify-between border-b border-slate-200 px-4 py-2.5">
+        <h2 className="flex items-center gap-1.5 text-sm font-bold text-slate-900">
           <Sparkles className="h-4 w-4 text-cyan-700" />
-          <div>
-            <h2 className="text-sm font-bold text-slate-900">
-              Cố vấn Kỹ thuật CAD (Tùy chọn)
-            </h2>
-            <p className="text-[11px] text-slate-500">
-              Đồng bộ luật FANROC V4 · Mẫu B (§B + §7)
-            </p>
-          </div>
-        </div>
-        <button
-          onClick={onClose}
-          className="rounded-md p-1.5 text-slate-500 hover:bg-slate-100"
-        >
+          Cố vấn — Bot 1 · Mẫu A
+        </h2>
+        <button onClick={props.onClose} className="rounded-md p-1.5 text-slate-500 hover:bg-slate-100" aria-label="Đóng">
           <X className="h-4 w-4" />
         </button>
       </div>
 
-      {/* Mode switch */}
-      <div className="flex items-center justify-between border-b border-slate-100 bg-slate-50 px-4 py-2 text-xs">
-        <span className="text-slate-600">Chế độ phân tích:</span>
-        <div className="flex gap-1">
-          <button
-            onClick={() => setMode("quick")}
-            className={`rounded px-2 py-0.5 font-semibold ${
-              mode === "quick"
-                ? "bg-slate-900 text-white"
-                : "text-slate-600 hover:bg-slate-200"
-            }`}
-          >
-            Nhanh
-          </button>
-          <button
-            onClick={() => setMode("deep")}
-            className={`rounded px-2 py-0.5 font-semibold ${
-              mode === "deep"
-                ? "bg-cyan-700 text-white"
-                : "text-slate-600 hover:bg-slate-200"
-            }`}
-          >
-            Chuyên sâu
-          </button>
-        </div>
-      </div>
+      <div className="flex-1 space-y-4 overflow-y-auto px-4 py-3 text-sm">
+        {selected && (
+          <div className="rounded-lg border border-cyan-700 bg-cyan-50 p-3 text-xs">
+            <p className="font-mono font-bold text-cyan-900">{selected.code} · {selected.name}</p>
+            <p className="mt-1 text-slate-700">{selected.shape}</p>
+            <p className="mt-1"><b>Vật liệu:</b> {selected.material}</p>
+            <p><b>Kích thước:</b> {selected.dims}</p>
+            {selected.measureNote && (
+              <p className="mt-1 rounded bg-amber-100 px-2 py-1 font-semibold text-amber-900">{selected.measureNote}</p>
+            )}
+          </div>
+        )}
 
-      {/* Messages */}
-      <div className="flex-1 space-y-3 overflow-y-auto p-4 text-xs">
-        {messages.length === 0 && (
-          <div className="space-y-2">
-            <p className="text-slate-600">
-              Chọn câu hỏi nhanh về Bot 2 Mẫu B hoặc nhập yêu cầu tính toán cơ khí:
-            </p>
-            {QUICK_PROMPTS.map((qp) => (
-              <button
-                key={qp}
-                onClick={() => sendPrompt(qp)}
-                className="block w-full rounded-lg border border-slate-200 bg-slate-50 p-2.5 text-left text-slate-700 hover:border-cyan-600 hover:bg-cyan-50"
-              >
-                {qp}
-              </button>
+        <section>
+          <h3 className="text-xs font-bold uppercase tracking-wide text-slate-500">Chuỗi 7 khâu (§A.2)</h3>
+          <ol className="mt-1 space-y-1.5">
+            {CHAIN_7_STEPS.map((s) => (
+              <li key={s.n} className="text-xs text-slate-700">
+                <b>{s.n}. {s.name}</b> <span className="text-slate-500">({s.by})</span>
+                <span className="block text-slate-600">{s.desc}</span>
+              </li>
             ))}
-          </div>
-        )}
+          </ol>
+        </section>
 
-        {messages.map((m, idx) => (
-          <div
-            key={idx}
-            className={`rounded-lg p-3 leading-relaxed ${
-              m.role === "user"
-                ? "ml-6 bg-slate-900 text-white"
-                : "mr-4 border border-slate-200 bg-slate-50 text-slate-800"
-            }`}
-          >
-            <div className="whitespace-pre-wrap">{m.content}</div>
-          </div>
-        ))}
+        <section className="rounded-lg border border-red-300 bg-red-50 p-3">
+          <h3 className="text-xs font-bold uppercase tracking-wide text-red-800">Điểm chặn lớn nhất</h3>
+          <p className="mt-1 text-xs text-red-900">{BELT_FIT_CONFLICT.title}.</p>
+          <ul className="mt-1 list-disc pl-4 text-xs text-red-900">
+            {BELT_FIT_CONFLICT.options.map((o) => (
+              <li key={o}>{o}</li>
+            ))}
+          </ul>
+          <p className="mt-2 text-xs text-red-900">
+            <b>V-29 (lỗ cờ núi thật) là phép đo chặn:</b> mọi kích thước cắm cờ đều có điều kiện theo V-29.
+            Nếu lỗ &gt; 237 mm thì tính lại toàn bộ tay cờ. Biên cắm cờ chỉ 15,5 mm — dung sai sân R07 ±25 mm ăn hết biên.
+          </p>
+          <p className="mt-1 text-xs text-red-900">
+            <b>Tay ≤ ~0,25 kg:</b> chưa cân thật (M-m). Nếu tay thật nặng hơn thì vai MG996R trực tiếp không đủ mô-men — phải thêm giảm tốc, báo đội ý tưởng.
+          </p>
+        </section>
 
-        {loading && (
-          <div className="flex items-center gap-2 text-slate-500">
-            <Loader2 className="h-4 w-4 animate-spin" />
-            Đang tính toán thông số kỹ thuật Mẫu B...
-          </div>
-        )}
+        <section>
+          <h3 className="text-xs font-bold uppercase tracking-wide text-slate-500">Quy tắc lái (đưa vào hướng dẫn vận hành)</h3>
+          <ul className="mt-1 list-disc space-y-1 pl-4 text-xs text-slate-700">
+            <li>Căn mặt trước robot vuông góc với mép chân núi trước khi cắm cờ — tiếp cận lệch thì lỗ có thể cách mặt trước tới ~230–262 mm, vượt tầm với của tay.</li>
+            <li>Không dừng băng khi có bóng trên băng (bóng lăn ngược hết 420 mm chỉ trong 0,39 s ở 35° nếu băng dừng).</li>
+            <li>Băng DỪNG khi khay chờ đầy (2–3 bóng) — bằng kỷ luật lái + cữ cơ khí (đã hết cổng, không thêm cảm biến).</li>
+            <li>Thả bóng kiểu “đặt”: hạ kẹp sát đáy rãnh rồi mới mở kẹp (cao thả ≤13,8 mm R1 / ≤20,8 mm R2/R3).</li>
+            <li>Đọc màu không chắc chắn → mặc định thả cam vào Khu Chữa Cháy (tránh −3đ/bóng sai vị trí).</li>
+            <li>Kẹp mở ≥40 mm (phương án đã chọn) — không dùng phương án lót cao su μ ≥0,55.</li>
+          </ul>
+        </section>
 
-        {error && (
-          <div className="rounded-lg border border-red-200 bg-red-50 p-2.5 text-red-700">
-            {error}
-          </div>
-        )}
+        <section>
+          <h3 className="text-xs font-bold uppercase tracking-wide text-slate-500">Số đã sửa (Lệnh 02 thắng brief cũ)</h3>
+          <ul className="mt-1 list-disc space-y-1 pl-4 text-xs text-slate-700">
+            <li>Vị trí vai s = 55–60,8 mm từ mặt trước (Lệnh 01 ghi 55–95 mm là sai).</li>
+            <li>Tư thế cắm cờ thực 484,5 mm, biên R01 15,5 mm (brief ghi ~430 mm / biên 70 mm là sai).</li>
+            <li>Cất ≤295 mm, biên ≥5 mm (brief ghi 300 mm biên 0 là không giữ được).</li>
+            <li>Góc băng chốt 35° duy nhất (xóa mọi chỗ “35–40°”).</li>
+            <li>Khoảng cách gờ ≤30 mm, cao gờ ≥15 mm; kẹp mở ≥40 mm.</li>
+            <li>Tâm bóng R1/R2/R3 = 25/100/130 mm (đáy rãnh 5/80/110 — brief cũ dùng 35/115/150 là sai).</li>
+            <li>Cờ: cột Ø10, cao 120–150, lá 70–100 tỉ lệ 2:3, lỗ sâu 30 mm theo CAD (luật ghi 45 mm).</li>
+          </ul>
+        </section>
       </div>
-
-      <form
-        onSubmit={(e) => {
-          e.preventDefault();
-          sendPrompt(input);
-        }}
-        className="flex items-center gap-2 border-t border-slate-200 p-3"
-      >
-        <input
-          type="text"
-          value={input}
-          onChange={(e) => setInput(e.target.value)}
-          placeholder="Hỏi về dung sai laser, vít tải, tời M4, R01..."
-          className="flex-1 rounded-md border border-slate-300 px-3 py-1.5 text-xs focus:border-cyan-700 focus:outline-none"
-        />
-        <button
-          type="submit"
-          disabled={loading || !input.trim()}
-          className="rounded-md bg-cyan-700 p-2 text-white hover:bg-cyan-800 disabled:opacity-40"
-        >
-          <Send className="h-3.5 w-3.5" />
-        </button>
-      </form>
-    </aside>
+    </div>
   );
 }
