@@ -31,7 +31,7 @@ export function EngineerAssistant({
   const [messages, setMessages] = useState<ChatMessage[]>([
     {
       role: 'assistant',
-      text: 'Xin chào! Tôi là Kỹ sư cơ khí cho Bot 2 "ThingBot 02" — Mẫu B (Lệnh 03 Vòng 2 · 24 mảnh: 12 CHỐT + 12 CHƯA ĐO tham số · vít tải Ø50/ống Ø56 ≥133 rpm · tháp ±180° trục Z=318 mm · cắm cờ 498,5 mm). Bạn muốn kiểm tra chi tiết nào?',
+      text: 'Xin chào! Tôi là Kỹ sư cơ khí cho Bot 2 "ThingBot 02" — Mẫu B (Lệnh 03 Vòng 2 · 24 mảnh: 12 CHỐT + 12 CHƯA ĐO tham số · vít tải Ø50/ống Ø56 ≥133 rpm · tháp ±180° trục Z=315 mm · cắm cờ 498,5 mm). Bạn muốn kiểm tra chi tiết nào?',
     },
   ]);
   const [input, setInput] = useState('');

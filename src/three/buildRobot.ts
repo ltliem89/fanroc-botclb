@@ -72,7 +72,7 @@ export interface TurretSweepResult {
   pass: boolean;
 }
 
-/** Một cặp xuyên nhau ở tư thế MỞ (máng mở, tay ở elev chờ −19,8°). */
+/** Một cặp xuyên nhau ở tư thế MỞ (máng mở, tay ở elev chờ −19,26° — Lệnh 08 §5, trục Z=315). */
 export interface OpenPosePair {
   a: string;
   b: string;
@@ -84,7 +84,7 @@ export interface OpenPosePair {
 /**
  * Quét xuyên nhau ở tư thế MỞ (Lệnh 04 — P0-2; Lệnh 05 — N-P0-07..10 + P1-1;
  * LỆNH 06 — P8f* thay toàn bộ đường triển khai): máng A −12,5° + B −8° mở, tay
- * ở elev chờ −19,8°, cột cờ B15 mở (α=0). Kiểm tra OBB chính xác (SAT 15 trục)
+ * ở elev chờ −19,26° (Lệnh 08 §5, trục Z=315), cột cờ B15 mở (α=0). Kiểm tra OBB chính xác (SAT 15 trục)
  * từng mesh hộp của máng A/B, giá cờ B15, tay B13, vách trước B02 (khung frame85,
  * Lệnh 06 — không còn khe) và cột cờ B16 + ống lót S-D (chỉ khi cờ chưa cắm);
  * cốc Ø60 kiểm tra OBB bao (70×70×70). Loại trừ khớp có chủ đích: bản lề máng
@@ -453,8 +453,14 @@ export function buildRobotAssembly(mats: RobotMaterialLibrary): RobotAssemblyHan
   // sai elev ±2° (đúng số Lệnh 06 §1.2 cảnh báo "mong manh") — Lệnh 06 §1.2 dòng 59
   // yêu cầu R1/R2/FIRE 0 cặp danh nghĩa + dung sai, nên quyết định dải Z 85 hay Z 70
   // là Z 70. SAT: frame115 còn Tay×Vách 10,25 mm ở R1; frame85 = 0 ở R1/R2/FIRE
-  // (cạnh dưới tay tại mặt phẳng vách ở R1 là Z 111,4). Trụ B15 vẫn bắt xuyên dải
-  // (Y 6–10, Z 15–70) — xem trinh-tu-lap.md (khía 12×4 mm mặt sau dải).
+  // (cạnh dưới tay tại mặt phẳng vách ở R1 là Z 111,4 — tính ở góc cũ −55°).
+  // ⚠️ LỆNH 08 §2 (N-P0-22): quyết định "dải đều Z 70" VOID ở góc đặt bộ (C)/(C')
+  // — ray tay B13 xuyên dải Z 70 ở R1 danh nghĩa 12,3 mm / FIRE 4,3 mm (audit TS
+  // Lệnh 07 + SAT 15 trục, khớp ≤0,2 mm). Dải dưới nay là BẬC THANG (a3): đoạn
+  // GIỮA X 116–164 hạ tới đỉnh Z 17 (boss đầu tay là cặp chặn cuối — cần đỉnh
+  // ≤ 17 mm; ray một mình chỉ cần ≤ ~25 mm), 2 đoạn BÊN X 76–116 / 164–204 giữ
+  // Z 70 (giữ trụ B15: trụ Y 6–14 bắt xuyên dải bên, X 84–96 / 184–196).
+  // Trụ B15 vẫn bắt xuyên dải (Y 6–10, Z 15–70) — xem trinh-tu-lap.md (khía 12×4 mm mặt sau dải).
   // (Tọa độ local: gốc group ở spec (140,140,235); x = X−140, y = Z−235,
   // z = Y−140 = −135.) Vách SAU giữ nguyên tấm đặc (không có khe). Các mảnh vách
   // trước gắn cờ userData.frontWall để audit tư thế MỞ quét được.
@@ -465,12 +471,15 @@ export function buildRobotAssembly(mats: RobotMaterialLibrary): RobotAssemblyHan
     geometriesToDispose.push(wallFBGeo, wallLRGeo);
     const mk = (mat: THREE.Material | THREE.Material[]) => new THREE.Mesh(wallFBGeo, mat);
     const frontMats: THREE.Material[] = [mats.formex, mats.formex, mats.formexEdge, mats.formexEdge, mats.formex, mats.formex];
-    // Lệnh 06 frame85: 2 vách hông suốt cao + dải dưới Z 15–70 (h=55, tâm Z=42,5 → local y=−192,5).
-    // CHỐT Z 70 (audit TS 02/12/2026: dải Z 85 còn Tay×Vách 2,82 mm ở R1 dung sai elev ±2°).
+    // Lệnh 08 §2 (a3) — dải dưới BẬC THANG: 2 đoạn bên Z 15–70 (h=55, tâm Z=42,5 → local y=−192,5)
+    // + đoạn giữa X 116–164 hạ tới đỉnh Z 17 (h=2, tâm Z=16 → local y=−219).
+    // Dải đều Z 70 VOID ở góc (C)/(C') — R1 xuyên 12,3 mm / FIRE xuyên 4,3 mm.
     const frontPieces: Array<{ w: number; h: number; x: number; y: number }> = [
       { w: 76, h: 440, x: -102, y: 0 }, // trái: X 0–76, suốt cao
       { w: 76, h: 440, x: 102, y: 0 }, // phải: X 204–280, suốt cao
-      { w: 128, h: 55, x: 0, y: -192.5 }, // dải dưới: X 76–204, Z 15–70
+      { w: 40, h: 55, x: -44, y: -192.5 }, // dải dưới trái: X 76–116, Z 15–70
+      { w: 48, h: 2, x: 0, y: -219 }, // dải dưới giữa: X 116–164, Z 15–17 (Lệnh 08 §2)
+      { w: 40, h: 55, x: 44, y: -192.5 }, // dải dưới phải: X 164–204, Z 15–70
     ];
     for (const p of frontPieces) {
       const geo = new THREE.BoxGeometry(p.w, p.h, 10);
@@ -494,7 +503,7 @@ export function buildRobotAssembly(mats: RobotMaterialLibrary): RobotAssemblyHan
   {
     const g = new THREE.Group();
     const shape = roundedRectShape(280, 280, 6);
-    addCircularHole(shape, 0, 0, 4); // Lỗ trục tháp (O-1 chốt 318 mm; V-29 vẫn chưa đo)
+    addCircularHole(shape, 0, 0, 4); // Lỗ trục tháp (O-1 tính lại Lệnh 08 §5: chốt 315 mm; V-29 vẫn chưa đo)
     for (const [hx, hy] of [[-126, -126], [126, -126], [-126, 126], [126, 126]]) {
       addCircularHole(shape, hx, hy, 1.8);
     }
@@ -770,9 +779,11 @@ export function buildRobotAssembly(mats: RobotMaterialLibrary): RobotAssemblyHan
     chutePivot.position.set(50, -15, -60);
     // Lệnh 06 §3.1 — tấm máng xẻ 2 rãnh dọc cho ray tay B13 đi qua (kế thừa
     // (b)+(d-mix) Lệnh 05, đuôi B xẻ rãnh TOÀN chiều dài):
-    // rãnh X 118–130 + X 150–162 (rộng 12 mm, đúng vị trí 2 ray tay, hở mỗi bên
-    // 2 mm); tấm thành 3 dải X 80–118 / 130–150 / 162–200 (dải giữa 20 mm là mặt
-    // lăn của bóng). Máng A: rãnh SUỐT 81,9 mm. Máng B (LỆNH 06 §3.1 — sửa N-P0-12):
+    // LỆNH 08 §3 (N-P1-18): rãnh X 117–131 + X 149–163 (rộng 14 mm, đúng vị trí
+    // 2 ray tay, hở mỗi bên 3 mm); tấm thành 3 dải X 80–117 / 131–149 / 163–200
+    // (dải giữa 18 mm là mặt lăn của bóng). Lệnh 06: rãnh X 118–130 + 150–162,
+    // dải X 80–118 / 130–150 / 162–200 (dải giữa 20 mm) — VOID (khe 2 hẹp hơn).
+    // Máng A: rãnh SUỐT 81,9 mm. Máng B (LỆNH 06 §3.1 — sửa N-P0-12):
     // rãnh XẺ TOÀN CHIỀU DÀI tới s=123,2 mm (đuôi đặc cũ s=70–123,2 đâm ray tay
     // 13,13 mm ở elev −13,8°; xẻ rãnh toàn chiều dài → Mang B×Tay 13,13 → 0).
     // (Tọa độ local: x = X−140; z dọc máng, 0 = đầu pivot/bản lề, âm = ra trước.)
@@ -874,19 +885,19 @@ export function buildRobotAssembly(mats: RobotMaterialLibrary): RobotAssemblyHan
   // =========================================================================
   // 1.4 NHÓM B12–B16 — THÁP XOAY + TAY 1 BẬC + CỐC GIMBAL + GIÁ CỜ + CỜ
   // =========================================================================
-  // B12: Tháp xoay (đế xoay + cột tháp lên trục Z=318, S1 chưa chốt — O-4)
+  // B12: Tháp xoay (đế xoay + cột tháp 177 mm lên trục Z=315, Lệnh 08 §5 — cũ 180 mm tới Z=318; S1 chưa chốt — O-4)
   const slewDisc = new THREE.Group();
   {
     const g = new THREE.Group();
     const baseGeo = new THREE.CylinderGeometry(45, 45, 20, 28);
-    const columnGeo = new THREE.CylinderGeometry(26, 30, 180, 20);
+    const columnGeo = new THREE.CylinderGeometry(26, 30, 177, 20); // Lệnh 08 §5: cột 177 mm (Z 150–327), đáy Z 150 giữ nguyên
     const ringGeo = new THREE.TorusGeometry(45, 4, 10, 32);
     ringGeo.rotateX(Math.PI / 2);
     geometriesToDispose.push(baseGeo, columnGeo, ringGeo);
     const base = new THREE.Mesh(baseGeo, mats.petg);
     base.position.set(0, -90, 0);
     const column = new THREE.Mesh(columnGeo, mats.petg);
-    column.position.set(0, 0, 0);
+    column.position.set(0, -1.5, 0); // tâm cột Z 238,5 (Z 150–327), local y = 238,5−240
     g.add(base, column);
     // Đĩa quay (xoay theo yaw, không thuộc mảnh nào — hiển thị cơ cấu)
     const discGeo = new THREE.CylinderGeometry(42, 42, 8, 28);
@@ -898,7 +909,7 @@ export function buildRobotAssembly(mats: RobotMaterialLibrary): RobotAssemblyHan
     ring.position.y = -76;
     g.add(ring);
     registerPart('B12', g);
-    // Đĩa quay đặt ở đỉnh cột (Z = 318) — gắn vào root, viewport điều khiển rotation.y
+    // Đĩa quay đặt ở đỉnh cột (Z = 315 — Lệnh 08 §5; cũ 318) — gắn vào root, viewport điều khiển rotation.y
     slewDisc.position.copy(TURRET_AXIS_THREE);
     root.add(slewDisc);
   }
@@ -950,27 +961,29 @@ export function buildRobotAssembly(mats: RobotMaterialLibrary): RobotAssemblyHan
   })();
 
   // B14: Cốc nhả Ø60 + khớp gimbal tự cân bằng (giữ bóng không rơi khi tay nghiêng)
-  // LỆNH 07 §1 (N-P0-19): đĩa đáy Ø52×3 khoét RÃNH 17×30 mm (X ±8,5; Y −4..+26
-  // tương đối tâm cốc, MỞ Ở MÉP SAU) — đĩa thành hình chữ C; rãnh in sẵn trong STL.
-  // ⛔ DỪNG — rãnh này KHÔNG chứa được cột/ống ở điểm chờ MỚI (xem CUP_SLOT trong
-  // thingbotSpecs.ts + sat_lenh07_verify_l07.py): đĩa va cột từ elev ≈ −8,5° tới WAIT.
-  // Hình học rãnh (local: u = X, v = Y_spec tương đối tâm cốc; v+ = về phía robot):
-  // (8,5,−4) → (−8,5,−4) → (−8,5,24,57) → cung 109,08°→289,08° → cung 289,08°→430,92°
-  // → (8,5,24,57) → (8,5,−4); 24,57 = √(26²−8,5²); mép sau (v=+26) HỞ giữa 2 thành rãnh.
+  // LỆNH 08 §1 (N-P0-19 — đóng ở mức mô hình): đĩa đáy Ø52×3 khoét RÃNH (B)
+  // 17×35,6 mm (X ±8,5; Y −26..+9,60 tương đối tâm cốc, MỞ Ở MÉP TRƯỚC) — đĩa
+  // thành hình chữ C mở trước; rãnh in sẵn trong STL (xem CUP_SLOT trong
+  // thingbotSpecs.ts + scripts/sat_lenh08_z315.py: D5/cắm/lùi đều SẠCH).
+  // Rãnh cũ Lệnh 07 17×30 mm (Y −4..+26, mở mép SAU) VOID — đĩa va cột từ
+  // elev ≈ −8,5° tới WAIT (cột ở ΔY −14,8, rãnh chỉ tới −4).
+  // Hình học rãnh (B) (local: u = X, v = Y_spec tương đối tâm cốc; v+ = về phía robot):
+  // (8,5,−24,57) → (8,5,9,6) → (−8,5,9,6) → (−8,5,−24,57) → cung 250,92°→289,08°
+  // qua điểm trước (0,−26) → đóng; 24,57 = √(26²−8,5²); mép TRƯỚC (v=−26) HỞ
+  // giữa 2 thành rãnh — cột thoát qua mép trước khi lùi 22 mm ở WAIT.
   const cupNode = (() => {
     const g = new THREE.Group();
     const cupGeo = new THREE.CylinderGeometry(30, 26, 34, 28, 1, true);
     const slotHalfW = 8.5;
-    const slotFrontY = -4;
+    const slotBackY = 9.6; // mép sau rãnh (B) — Lệnh 08 §1
     const slotMeetY = Math.sqrt(26 * 26 - slotHalfW * slotHalfW); // 24,5713
     const aEdge = Math.PI / 2 - Math.asin(slotHalfW / 26); // 70,92°: góc điểm (8,5; 24,57)
     const discShape = new THREE.Shape();
-    discShape.moveTo(slotHalfW, slotFrontY);
-    discShape.lineTo(-slotHalfW, slotFrontY);
-    discShape.lineTo(-slotHalfW, slotMeetY);
-    discShape.absarc(0, 0, 26, Math.PI - aEdge, 2 * Math.PI - aEdge, false);
-    discShape.absarc(0, 0, 26, 2 * Math.PI - aEdge, 2 * Math.PI + aEdge, false);
-    discShape.lineTo(slotHalfW, slotFrontY);
+    discShape.moveTo(slotHalfW, -slotMeetY);
+    discShape.lineTo(slotHalfW, slotBackY);
+    discShape.lineTo(-slotHalfW, slotBackY);
+    discShape.lineTo(-slotHalfW, -slotMeetY);
+    discShape.absarc(0, 0, 26, Math.PI + aEdge, 2 * Math.PI - aEdge, false); // cung trước 250,92°→289,08° qua (0,−26)
     discShape.closePath();
     const bottomGeo = new THREE.ExtrudeGeometry(discShape, { depth: 3, bevelEnabled: false });
     bottomGeo.rotateX(Math.PI / 2); // mặt phẳng shape (u,v) → ba (x,z); dày 3 theo −y
@@ -1012,7 +1025,8 @@ export function buildRobotAssembly(mats: RobotMaterialLibrary): RobotAssemblyHan
   // tiết CỐ ĐỊNH gắn từ đáy (không gắn vách — vách trước đã thành khung frame85,
   // không còn vách để khoét lỗ); trụ bắt vít xuyên dải dưới khung (xem
   // trinh-tu-lap.md: cắt khía 12×4 mm ở mặt sau dải dưới).
-  // (Tọa độ local: gốc group ở spec (140,10,230); x = X−140, y = Z−230, z = Y−140.)
+  // (Tọa độ local: gốc group ở spec (140,10,230); x = X−140, y = Z−230, z = Y−10.
+  // LỆNH 08 §4 (N-P1-22): local z = Y−10 — code cũ dùng z = Y−140 (lệch −130 mm).)
   const flagArmPivot = new THREE.Group();
   const flagSocketPivot = new THREE.Group();
   {
@@ -1023,24 +1037,24 @@ export function buildRobotAssembly(mats: RobotMaterialLibrary): RobotAssemblyHan
     const armGeo = new THREE.BoxGeometry(12, 6, FLAG_HOLDER.armLengthMm);
     geometriesToDispose.push(pillarGeo, blockGeo, pinGeo, armGeo);
     // 2 trụ đứng (Formex 10 mm, X 84–96/184–196, Y 6–14, Z 0–140): tâm spec
-    // (90/190, 10, 70) → local (±50, −160, −130).
+    // (90/190, 10, 70) → local (±50, −160, 0) — Lệnh 08 §4: z = Y−10 = 0.
     const pillarL = new THREE.Mesh(pillarGeo, mats.formex);
-    pillarL.position.set(-50, -160, -130);
+    pillarL.position.set(-50, -160, 0);
     const pillarR = new THREE.Mesh(pillarGeo, mats.formex);
-    pillarR.position.set(50, -160, -130);
+    pillarR.position.set(50, -160, 0);
     // 2 khối bản lề (PETG, X 84–96/184–196, Y −14–14, Z 140–153 — đỉnh PHẢI
-    // Z 153, không phải 155): tâm spec (90/190, 0, 146,5) → local (±50, −83,5, −140).
+    // Z 153, không phải 155): tâm spec (90/190, 0, 146,5) → local (±50, −83,5, −10).
     const blockL = new THREE.Mesh(blockGeo, mats.petg);
-    blockL.position.set(-50, -83.5, -140);
+    blockL.position.set(-50, -83.5, -10);
     const blockR = new THREE.Mesh(blockGeo, mats.petg);
-    blockR.position.set(50, -83.5, -140);
-    // Chốt bản lề Ø3 (trục X) tại (X 90/190, Y −10, Z 150) → local (±50, −80, −150).
+    blockR.position.set(50, -83.5, -10);
+    // Chốt bản lề Ø3 (trục X) tại (X 90/190, Y −10, Z 150) → local (±50, −80, −20).
     const pinL = new THREE.Mesh(pinGeo, mats.petg);
     pinL.rotation.z = Math.PI / 2;
-    pinL.position.set(-50, -80, -150);
+    pinL.position.set(-50, -80, -20);
     const pinR = new THREE.Mesh(pinGeo, mats.petg);
     pinR.rotation.z = Math.PI / 2;
-    pinR.position.set(50, -80, -150);
+    pinR.position.set(50, -80, -20);
     g.add(pillarL, pillarR, blockL, blockR, pinL, pinR);
     // 2 tay cờ độc lập 12×6×178,5 ở X=90/190, bản lề ở local (0,-80,-20)
     // = spec (140,-10,150). Rãnh V dẫn lỏng (khe 0,5–1 mm) là chi tiết vật lý
@@ -1195,22 +1209,28 @@ export function buildRobotAssembly(mats: RobotMaterialLibrary): RobotAssemblyHan
   const rightWheelSpin = new THREE.Group();
   {
     const g = new THREE.Group();
+    // LỆNH 08 §4 (N-P1-23): local = spec − assembledCenter (140,208,32) — code cũ
+    // dùng Y+68 và sai mục tiêu X/Z (bánh ±134/−9/+68, thụ động ±100). Gốc group
+    // (140,208,32) vốn đã đúng; chỉ local sai. Tâm bánh: spec (20/260, 208, 32,5)
+    // → local (∓120, +0,5, 0); M1/M2: spec (56/224, 208, 32) → local (∓84, 0, 0);
+    // thụ động trước spec (140, 40, 9) → local (0, −23, −168); sau spec (140, 240, 9)
+    // → local (0, −23, +32). (Local z của bánh thụ động = Y−208: 40−208 = −168.)
     const left = createDriveWheelGroup(mats, geometriesToDispose);
     leftWheelSpin.add(left.children[0]); // spin group (trục bánh dọc X)
-    leftWheelSpin.position.set(-134, -9, 68); // MỞ-3, Lệnh 07 §6.2: ±136 → ±134 (theo hốc B01 ±120)
+    leftWheelSpin.position.set(-120, 0.5, 0);
     const right = createDriveWheelGroup(mats, geometriesToDispose);
     rightWheelSpin.add(right.children[0]);
-    rightWheelSpin.position.set(134, -9, 68); // MỞ-3, Lệnh 07 §6.2: ±136 → ±134
+    rightWheelSpin.position.set(120, 0.5, 0);
     const m1 = createTTMotorGroup(mats, geometriesToDispose, 1);
-    m1.position.set(-84, 0, 68);
+    m1.position.set(-84, 0, 0);
     const m2 = createTTMotorGroup(mats, geometriesToDispose, -1);
-    m2.position.set(84, 0, 68);
+    m2.position.set(84, 0, 0);
     const casterGeo = new THREE.SphereGeometry(9, 16, 10);
     geometriesToDispose.push(casterGeo);
     const casterF = new THREE.Mesh(casterGeo, mats.chromeSteel);
-    casterF.position.set(0, -10, -100);
+    casterF.position.set(0, -23, -168);
     const casterB = new THREE.Mesh(casterGeo, mats.chromeSteel);
-    casterB.position.set(0, -10, 100);
+    casterB.position.set(0, -23, 32);
     g.add(leftWheelSpin, rightWheelSpin, m1, m2, casterF, casterB);
     registerPart('B22', g);
   }
@@ -1469,14 +1489,15 @@ export function buildRobotAssembly(mats: RobotMaterialLibrary): RobotAssemblyHan
     // Quét tháp xoay R01 (S-P0-05): 181 mẫu yaw 0–180° ở 3 tư thế tay.
     // Tiêu chí vi phạm: CẢ 2 chiều bao hình >300 mm (luật cho mở rộng MỘT chiều tới 500),
     // hoặc một chiều >500 mm. Tay duỗi ngang elev 0° không phải tư thế làm việc —
-    // quét thấp lấy ở elev −19,8° (tư thế chờ/cắm cờ, tầm ngang lớn nhất): hai dải
+    // quét thấp lấy ở elev −19,26° (tư thế chờ/cắm cờ ở trục Z=315, tầm ngang lớn nhất): hai dải
     // vi phạm 25°–65° + 115°–155° (LỆNH 07, tay 328,5 mm — quét bước 1°; giữa
     // 65°–115° là AN TOÀN; dải min–max [24,156] cũ gộp cả vùng an toàn nên sai;
     // dải cũ 23,3°–66,7° + 113,3°–156,7° tay 350 mm VOID).
     // LỆNH 06 §3.3 (STOW_UP): tư thế cất cũ (45°, −59,0°) VOID — cốc thò ra ngoài
     // thân, xuyên 2 vách 27,47 mm (N-P0-16); bao 297,5×297,5 mm đo được là bao
     // AABB không tính cốc thò ra theo Y. Tư thế cất mới STOW_UP (45°, +66,4°):
-    // tay LÊN, cốc ở trong thân; bao 280×297×657,2 mm, vừa R01. Quét "gập" nay
+    // tay LÊN, cốc ở trong thân; bao 280×297×654,2 mm ở trục Z=315 (LỆNH 08 §5;
+    // 657,2 mm ở Z=318), vừa R01. Quét "gập" nay
     // quét STOW_UP (+66,4°) — trùng với quét liên động (cất = tư thế liên động).
     // HIỆU CHỈNH Lệnh 04 (LỆNH 07, tay 328,5 mm): ngưỡng elev thật 56,0° (quét
     // bước 1°: +56,0° 0 vi phạm/181 mẫu; ngưỡng cũ 58,3° tay 350 mm, quét bước
@@ -1509,7 +1530,7 @@ export function buildRobotAssembly(mats: RobotMaterialLibrary): RobotAssemblyHan
     }
     for (let i = 0; i < samples; i++) {
       const yaw = (i * 180) / (samples - 1);
-      const low = bboxAt(yaw, -19.8);
+      const low = bboxAt(yaw, -19.26); // elev chờ ở trục Z=315 (Lệnh 08 §5)
       if (violates(low)) {
         lowElevViolations++;
         lowViolatingYaws.push(yaw);
@@ -1535,15 +1556,15 @@ export function buildRobotAssembly(mats: RobotMaterialLibrary): RobotAssemblyHan
       }
     }
     // Đường chuyển tư thế TUẦN TỰ (Lệnh 06 §3.3 — DR-3): STOW_UP (45°, +66,4°)
-    // → xoay yaw xong Ở +66,4° → hạ tay ở yaw 0° xuống chờ (0°, −19,8°), và ngược
+    // → xoay yaw xong Ở +66,4° → hạ tay ở yaw 0° xuống chờ (0°, −19,26° ở trục Z=315), và ngược
     // lại. KHÔNG yaw ở −59° (yaw ở −59° → Tay×Vách 57,58 mm — kiểm chứng Lệnh 05);
     // nội suy đồng thời 2 góc vi phạm R01 0,2 mm trong p∈[0,088; 0,153] (Lệnh 04);
     // đường tuần tự 0 vi phạm.
     let transitionPathViolations = 0;
     const seqPath: [number, number][] = [];
     for (let i = 0; i <= 100; i++) seqPath.push([45 - (45 * i) / 100, 66.4]);
-    for (let i = 1; i <= 100; i++) seqPath.push([0, 66.4 - ((86.2 * i) / 100)]);
-    for (let i = 0; i <= 100; i++) seqPath.push([0, -19.8 + ((86.2 * i) / 100)]);
+    for (let i = 1; i <= 100; i++) seqPath.push([0, 66.4 - ((85.66 * i) / 100)]); // +66,4° → −19,26°
+    for (let i = 0; i <= 100; i++) seqPath.push([0, -19.26 + ((85.66 * i) / 100)]); // −19,26° → +66,4°
     for (let i = 1; i <= 100; i++) seqPath.push([(45 * i) / 100, 66.4]);
     for (const [y, e] of seqPath) {
       if (violates(bboxAt(y, e))) transitionPathViolations++;
@@ -1565,7 +1586,7 @@ export function buildRobotAssembly(mats: RobotMaterialLibrary): RobotAssemblyHan
     };
 
     // --- Quét tư thế MỞ (Lệnh 04 — P0-2) -------------------------------------
-    // Đặt đúng tư thế làm việc (máng A −12,5° + B −8° mở, tay yaw 0°/elev −19,8°,
+    // Đặt đúng tư thế làm việc (máng A −12,5° + B −8° mở, tay yaw 0°/elev −19,26° (Z=315),
     // cột cờ B15 mở), quét OBB chính xác từng mesh hộp của máng A/B, giá cờ B15
     // và tay B13; cốc Ø60 kiểm tra giải tích (trụ). Lưu/khôi phục lại khớp sau khi
     // quét để không làm lệch cảnh đang chạy.
@@ -1591,9 +1612,11 @@ export function buildRobotAssembly(mats: RobotMaterialLibrary): RobotAssemblyHan
     slewDisc.rotation.y = 0;
     armNode.group.position.copy(TURRET_AXIS_THREE);
     armNode.group.rotation.order = 'YXZ';
-    armNode.group.rotation.set(THREE.MathUtils.degToRad(-19.8), 0, 0);
-    // Cốc ở điểm chờ MỚI (Lệnh 07 §2): cupTipAt(0,−19,8) = three (0, 206,7, −309,1)
-    cupNode.group.position.set(0, 206.7, -309.1);
+    armNode.group.rotation.set(THREE.MathUtils.degToRad(-19.26), 0, 0);
+    // Cốc ở điểm chờ (Lệnh 08 §5, trục Z=315): cupTipAt(0,−19,26) = three (0, 206,7, −310,1)
+    // — cốc ở 328,5 mm dọc góc, vượt điểm chờ CỐ ĐỊNH (0, 207, −309,1) 1,09 mm dọc tay
+    // (biên tầm với; quy ước như góc đặt (C')). Vị trí nghỉ thật của BÓNG là Z=212,5.
+    cupNode.group.position.set(0, 206.7, -310.1);
     cupNode.group.rotation.set(0, 0, 0);
     root.updateMatrixWorld(true);
     // OBB của 1 mesh hộp: tâm (world) + 3 trục đơn vị (world) + nửa kích thước.
@@ -1771,15 +1794,15 @@ export function buildRobotAssembly(mats: RobotMaterialLibrary): RobotAssemblyHan
     // ống lót nay là nhóm OBB 'Cột cờ B16' trong vòng quét SAT ở trên (chỉ khi
     // withColumn=true, tức cờ chưa cắm). Cốc × tay KHÔNG quét — cốc treo ở đầu
     // tay qua khớp gimbal, là khớp nối.
-    // Cốc × cột/ống QUA RÃNH ĐĨA (Lệnh 07 §1, N-P0-19 — kiểm tra GIẢI TÍCH, không
-    // phải OBB: đĩa cốc là hình chữ C có rãnh 17×30, OBB bao 70×70×70 sẽ báo
+    // Cốc × cột/ống QUA RÃNH ĐĨA (Lệnh 08 §1, N-P0-19 — kiểm tra GIẢI TÍCH, không
+    // phải OBB: đĩa cốc là hình chữ C có rãnh (B) 17×35,6, OBB bao 70×70×70 sẽ báo
     // dương tính giả; "cốc kẹp cột là khớp nối có chủ đích" là SAI — Lệnh 07 §1.4).
     // Cột Ø10 + ống lót Ø14 đứng thẳng tại socket B15 (flagSocketPivot, đối xoay);
-    // đĩa cốc ở local y=−16 so với tâm cốc, dày 3, rãnh local X ±8,5 / Z −4..+26
-    // (mở mép sau, +Z local = về phía robot). Chỉ quét khi cờ còn trên robot
-    // (withColumn=true, D1–D5). Kỳ vọng: D5b/WAIT BÁO CẶP VI PHẠM (rãnh theo lệnh
-    // KHÔNG chứa được cột/ống ở điểm chờ mới — DỪNG N-P0-19, xem CUP_SLOT trong
-    // thingbotSpecs.ts) cho tới khi rãnh được quyết lại.
+    // đĩa cốc ở local y=−16 so với tâm cốc, dày 3, rãnh (B) local X ±8,5 / Z −26..+9,6
+    // (mở mép TRƯỚC, +Z local = về phía robot). Chỉ quét khi cờ còn trên robot
+    // (withColumn=true, D1–D5). Kỳ vọng: 0 cặp ở D5b/WAIT (rãnh (B) Lệnh 08 §1 —
+    // D5/cắm/lùi đều SẠCH; rãnh cũ 17×30 mở mép sau VOID, xem CUP_SLOT trong
+    // thingbotSpecs.ts).
     if (withColumn) {
       const sockPos = new THREE.Vector3();
       flagSocketPivot.getWorldPosition(sockPos);
@@ -1802,11 +1825,11 @@ export function buildRobotAssembly(mats: RobotMaterialLibrary): RobotAssemblyHan
         }
         for (const [sx, sz] of samples) {
           const inDisc = sx * sx + sz * sz <= 26 * 26;
-          const inSlot = Math.abs(sx) <= 8.5 && sz >= -4 && sz <= 26;
+          const inSlot = Math.abs(sx) <= 8.5 && sz >= -26 && sz <= 9.6; // rãnh (B) Lệnh 08 §1
           if (inDisc && !inSlot) {
             hit = true;
             const dxSlot = Math.max(0, Math.abs(sx) - 8.5);
-            const dzSlot = sz < -4 ? -4 - sz : sz > 26 ? sz - 26 : 0;
+            const dzSlot = sz < -26 ? -26 - sz : sz > 9.6 ? sz - 9.6 : 0;
             const d = Math.hypot(dxSlot, dzSlot);
             if (d > deepest) deepest = d;
           }
@@ -1817,29 +1840,30 @@ export function buildRobotAssembly(mats: RobotMaterialLibrary): RobotAssemblyHan
       if (colPen !== null) {
         found.push({
           a: 'Cột cờ B16 (Ø10)',
-          b: 'Đĩa đáy cốc B14 (rãnh 17×30)',
+          b: 'Đĩa đáy cốc B14 (rãnh (B) 17×35,6)',
           penetrationMm: colPen,
-          note: `[${tag}] N-P0-19 DỪNG — đĩa cốc VA CỘT QUA RÃNH: trục cột ở local (ΔX ${lx.toFixed(1)}, ΔY ${lz.toFixed(1)}) so với tâm cốc; rãnh theo lệnh chỉ tới Y −4, cột Ø10 cần tới Y ${(lz - 5).toFixed(1)} (rãnh cần Y [−21,7..+11,6], mở mép TRƯỚC — xem CUP_SLOT).`,
+          note: `[${tag}] N-P0-19 TÁI PHÁT — đĩa cốc VA CỘT QUA RÃNH (B): trục cột ở local (ΔX ${lx.toFixed(1)}, ΔY ${lz.toFixed(1)}) so với tâm cốc; rãnh (B) Y [−26..+9,6] mở mép TRƯỚC — cột Ø10 cần tới Y ${(lz - 5).toFixed(1)} (xem CUP_SLOT).`,
         });
       }
       const sleevePen = slotCheck(7, sockPos.y - 30, sockPos.y);
       if (sleevePen !== null) {
         found.push({
           a: 'Ống lót S-D (Ø14)',
-          b: 'Đĩa đáy cốc B14 (rãnh 17×30)',
+          b: 'Đĩa đáy cốc B14 (rãnh (B) 17×35,6)',
           penetrationMm: sleevePen,
-          note: `[${tag}] N-P0-19 DỪNG — đĩa cốc VA ỐNG LÓT QUA RÃNH: trục ống ở local (ΔX ${lx.toFixed(1)}, ΔY ${lz.toFixed(1)}) so với tâm cốc; đỉnh ống Z tới ${sockPos.y.toFixed(1)} giao lát đĩa Z ${(discY - 1.5).toFixed(1)}–${(discY + 1.5).toFixed(1)} (xem CUP_SLOT).`,
+          note: `[${tag}] N-P0-19 TÁI PHÁT — đĩa cốc VA ỐNG LÓT QUA RÃNH (B): trục ống ở local (ΔX ${lx.toFixed(1)}, ΔY ${lz.toFixed(1)}) so với tâm cốc; đỉnh ống Z tới ${sockPos.y.toFixed(1)} giao lát đĩa Z ${(discY - 1.5).toFixed(1)}–${(discY + 1.5).toFixed(1)} (xem CUP_SLOT).`,
         });
       }
     }
       return found;
     };
-    // Tư thế MỞ danh nghĩa (Lệnh 06 P8f*, Lệnh 07 §2): máng A −12,5° + B −8° mở, tay
-    // yaw 0°/elev −19,8°, cột cờ B15 mở (α=0 — cờ đã cắm, cột không còn trên
-    // robot nên withColumn=false); cốc ở điểm chờ MỚI, tâm cốc (0, 206,7, −309,1)
-    // — vị trí nghỉ thật của BÓNG trong cốc là Z=212,5 (tâm cốc + 5,5, Lệnh 06
-    // §6.2; WAIT_POINT trong viewport, không phải tâm cốc ở đây).
-    openPairs.push(...scanPose('MỞ danh nghĩa', new THREE.Vector3(0, 206.7, -309.1), false));
+    // Tư thế MỞ danh nghĩa (Lệnh 06 P8f*, Lệnh 07 §2, hạ trục Lệnh 08 §5): máng A −12,5° + B −8° mở, tay
+    // yaw 0°/elev −19,26°, cột cờ B15 mở (α=0 — cờ đã cắm, cột không còn trên
+    // robot nên withColumn=false); cốc ở 328,5 mm dọc góc, tâm cốc (0, 206,7, −310,1)
+    // — vượt điểm chờ CỐ ĐỊNH (0, 207, −309,1) 1,09 mm dọc tay (biên tầm với).
+    // Vị trí nghỉ thật của BÓNG trong cốc là Z=212,5 (tâm cốc điểm chờ 207,0 + 5,5,
+    // Lệnh 06 §6.2; WAIT_POINT trong viewport, không phải tâm cốc ở đây).
+    openPairs.push(...scanPose('MỞ danh nghĩa', new THREE.Vector3(0, 206.7, -310.1), false));
 
     // --- Quét ĐƯỜNG TRIỂN KHAI P8f* (Lệnh 06 — thay TG1–TG6 của Lệnh 05)
     // Thứ tự mở bắt buộc (§5.2): cờ → máng A → máng B → chốt tiếp cận; tay ở
@@ -1849,7 +1873,9 @@ export function buildRobotAssembly(mats: RobotMaterialLibrary): RobotAssemblyHan
     // (withColumn=true: cột 10×10×140 + ống lót S-D Ø14×30). Kỳ vọng 0 cặp —
     // nếu còn cặp nào >0 thì DỪNG, báo điều phối viên (KHÔNG tự đổi phương án).
     // Sau D5b: quét dung sai ở WAIT/R1/R2/FIRE (elev ±2°, yaw ±0,5° — Lệnh 07 §6.1;
-    // cờ đã cắm, withColumn=false) — bộ (C): R1 elev −60,61° / R2 −41,85° / FIRE −59,01°.
+    // cờ đã cắm, withColumn=false) — bộ (C') Lệnh 08 §5: R1 elev −60,35° / R2 −41,46° / FIRE −58,74°
+    // (bộ (C) ở Z=318 chỉ để đối chiếu). Danh nghĩa R1/R2/FIRE quét Ở ĐÂY (N-P2-10:
+    // vòng trước bỏ qua danh nghĩa — chỉ WAIT danh nghĩa đã quét ở tư thế mở danh nghĩa).
     const intermediatePairs: OpenPosePair[] = [];
     const lerp = (a: number, b: number, f: number) => a + (b - a) * f;
     const cupTipForPose = (yawDeg: number, elevDeg: number): THREE.Vector3 => {
@@ -1857,7 +1883,7 @@ export function buildRobotAssembly(mats: RobotMaterialLibrary): RobotAssemblyHan
       const e = THREE.MathUtils.degToRad(elevDeg);
       return new THREE.Vector3(
         -ARM_LEN_MM * Math.sin(yaw) * Math.cos(e),
-        318 + ARM_LEN_MM * Math.sin(e),
+        TURRET_AXIS_Z_MM + ARM_LEN_MM * Math.sin(e), // Lệnh 08 §5: trục Z=315 (cũ hardcode 318)
         -ARM_LEN_MM * Math.cos(yaw) * Math.cos(e)
       );
     };
@@ -1877,7 +1903,7 @@ export function buildRobotAssembly(mats: RobotMaterialLibrary): RobotAssemblyHan
       { tag: 'D4a: cờ α=13°, máng mở, yaw 22,5° ở +66,4°', chute1: -0.218, chute2: 0.0785, flagF: FLAG_ALPHA13, yawDeg: 22.5, elevDeg: 66.4, withColumn: true },
       { tag: 'D4b: cờ α=13°, máng mở, yaw 0° ở +66,4°', chute1: -0.218, chute2: 0.0785, flagF: FLAG_ALPHA13, yawDeg: 0, elevDeg: 66.4, withColumn: true },
       { tag: 'D5a: cờ α=13°, máng mở, yaw 0°, hạ giữa đường elev +23,3°', chute1: -0.218, chute2: 0.0785, flagF: FLAG_ALPHA13, yawDeg: 0, elevDeg: 23.3, withColumn: true },
-      { tag: 'D5b: cờ α=13°, máng mở, yaw 0°, WAIT elev −19,8° (cột vẫn trên robot)', chute1: -0.218, chute2: 0.0785, flagF: FLAG_ALPHA13, yawDeg: 0, elevDeg: -19.8, withColumn: true },
+      { tag: 'D5b: cờ α=13°, máng mở, yaw 0°, WAIT elev −19,26° (cột vẫn trên robot)', chute1: -0.218, chute2: 0.0785, flagF: FLAG_ALPHA13, yawDeg: 0, elevDeg: -19.26, withColumn: true },
     ];
     for (const p of intermediatePoses) {
       chutePivot.rotation.x = p.chute1;
@@ -1900,15 +1926,18 @@ export function buildRobotAssembly(mats: RobotMaterialLibrary): RobotAssemblyHan
     // Quét dung sai ở tư thế đặt bóng (cờ đã cắm, withColumn=false): máng mở,
     // tay ở WAIT/R1/R2/FIRE với elev ±2° / yaw ±0,5° (Lệnh 07 §6.1 MỞ-2: chặn cứng
     // yaw ±0,5° + nới khe máng 1 mm/bên — dung sai yaw ±1° cũ VOID; khung frame85
-    // phải chịu được dung sai này; dải dưới CHỐT Z 15–70: dải Z 85 cũ còn Tay×Vách
-    // 2,82 mm ở R1 với elev ±2° — audit TS 02/12/2026 đã quyết Z 70; quét này
-    // kiểm chứng lại). Góc đặt dùng bộ KẾT HỢP (C) — Lệnh 07 §0.1 (cũ: R1 −55,0° /
-    // R2 −39,0° / FIRE −53,7° VOID).
+    // phải chịu được dung sai này; dải dưới BẬC THANG (a3) Lệnh 08 §2: giữa
+    // X 116–164 đỉnh Z 17, 2 bên giữ Z 70 — dải đều Z 70 VOID ở góc (C)/(C')
+    // (R1 xuyên 12,3 mm / FIRE 4,3 mm); quét này kiểm chứng lại dải bậc thang.
+    // Góc đặt dùng bộ KẾT HỢP (C') — Lệnh 08 §0.1/§5 (bộ (C) ở Z=318 chỉ để đối
+    // chiếu; cũ: R1 −55,0° / R2 −39,0° / FIRE −53,7° VOID).
     const tolerancePoses: Array<{ tag: string; yawDeg: number; elevDeg: number }> = [];
-    for (const [zone, elev0] of [['WAIT', -19.8], ['R1', -60.61], ['R2', -41.85], ['FIRE', -59.01]] as const) {
+    for (const [zone, elev0] of [['WAIT', -19.26], ['R1', -60.35], ['R2', -41.46], ['FIRE', -58.74]] as const) {
       for (const dElev of [-2, 0, 2]) {
         for (const dYaw of [-0.5, 0, 0.5]) {
-          if (dElev === 0 && dYaw === 0) continue; // danh nghĩa đã quét ở trên
+          // N-P2-10 (Lệnh 08 §6): quét CẢ danh nghĩa R1/R2/FIRE ở đây; chỉ bỏ qua
+          // WAIT danh nghĩa (đã quét ở tư thế mở danh nghĩa — tránh đếm trùng).
+          if (dElev === 0 && dYaw === 0 && zone === 'WAIT') continue;
           tolerancePoses.push({ tag: `Dung sai ${zone} elev ${elev0 + dElev}° yaw ${dYaw}°`, yawDeg: dYaw, elevDeg: elev0 + dElev });
         }
       }
@@ -1974,14 +2003,15 @@ export function buildRobotAssembly(mats: RobotMaterialLibrary): RobotAssemblyHan
 
   // Vị trí ban đầu: cất STOW_UP (Lệnh 06 §3.3) — tay LÊN yaw +45°, elev +66,4°
   // (cất cũ (45°, −59,0°) VOID: cốc thò ra ngoài thân, xuyên 2 vách 27,47 mm).
-  // Cốc ở cupTipAt(45°, +66,4°) = three (−93,0, 619,0, −93,0) (Lệnh 07 §2: tay
-  // 328,5 mm — cũ (−99,2, 638,8, −99,2) VOID); cột cờ gập ở
+  // Cốc ở cupTipAt(45°, +66,4°) = three (−93,0, 616,0, −93,0) (Lệnh 08 §5: tay
+  // 328,5 mm, trục Z=315 — cũ (−93,0, 619,0, −93,0) ở Z=318 (Lệnh 07 §2);
+  // cũ hơn (−99,2, 638,8, −99,2) VOID); cột cờ gập ở
   // holster (0, 378,5, −150) — cột đứng giữa Z=378,5 (đỉnh 448,5).
   const turretBaseNode = parts.get('B12')!;
   armNode.group.position.copy(TURRET_AXIS_THREE);
   armNode.group.rotation.order = 'YXZ';
   armNode.group.rotation.set(66.4 * Math.PI / 180, 45 * Math.PI / 180, 0);
-  cupNode.group.position.set(-93.0, 619.0, -93.0); // STOW_UP, tay 328,5 mm (Lệnh 07 §2)
+  cupNode.group.position.set(-93.0, 616.0, -93.0); // STOW_UP, tay 328,5 mm, trục Z=315 (Lệnh 08 §5 — cũ 619,0 ở Z=318)
   cupNode.group.rotation.set(0, 45 * Math.PI / 180, 0);
   flagNode.group.position.set(0, 378.5, -150);
 

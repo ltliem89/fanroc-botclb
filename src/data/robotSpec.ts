@@ -194,7 +194,7 @@ export const MM_SCALE = 1.0;
 export const ROBOT_CENTER_X = 140;
 export const ROBOT_CENTER_Y = 140;
 
-/** Tháp xoay Mẫu B — xem thingbotSpecs.ts (O-1 đã giải, Lệnh 03): trục (140, 140, Z=318), cửa sổ [315,3; 320,8]. */
+/** Tháp xoay Mẫu B — xem thingbotSpecs.ts (O-1 TÍNH LẠI Lệnh 08 §5, K5): trục (140, 140, Z=315), cửa sổ mới Z ≤ 318,27 mm (cận dưới cũ 315,3 VOID); bộ góc (C') R1 −60,35° / R2 −41,46° / FIRE −58,74°. */
 export const TURRET_AXIS_X_MM = TURRET.axisX;
 export const TURRET_AXIS_Y_MM = TURRET.axisY;
 export const TURRET_AXIS_Z_MM = TURRET.axisZMm;
@@ -284,7 +284,7 @@ export const ROBOT_PARTS: RobotPartSpec[] = [
     status: 'CHỐT',
     material: 'Formex 10 mm, cắt laser',
     thicknessMm: 10,
-    dimensionsMm: 'Cao 450 mm (thu gọn); vách trước frame85: 2 vách hông X 0–76 / 204–280 suốt cao + dải dưới X 76–204 × Z 15–70 (128×55 — CHỐT Z 70: audit TS 02/12/2026 chứng minh dải Z 85 còn Tay×Vách 2,82 mm ở R1 dung sai elev ±2°); vách hông trái ôm ống vít sát hông trái, trong bao 280 mm',
+    dimensionsMm: 'Cao 450 mm (thu gọn); vách trước frame85: 2 vách hông X 0–76 / 204–280 suốt cao + dải dưới BẬC THANG (Lệnh 08 §2, N-P0-22): 2 đoạn bên X 76–116 / 164–204 × Z 15–70 (40×55) + đoạn giữa X 116–164 × Z 15–17 (48×2, đỉnh CHỐT Z 17 — SAT Z=315 0 cặp; dải đều 128×55 Z 70 cũ VOID ở (C)/(C\')); vách hông trái ôm ống vít sát hông trái, trong bao 280 mm',
     blockingTests: ['V-3'],
     assembledCenter: [140, 140, 235],
     explodeVector: [-210, 0, 0],
@@ -308,7 +308,7 @@ export const ROBOT_PARTS: RobotPartSpec[] = [
     thicknessMm: 10,
     dimensionsMm: '280 × 280 × 10 ở cao độ đỡ tháp (vị trí trục tháp THAM SỐ — xem dưới)',
     parametricNote:
-      'O-1 ĐÃ GIẢI (Lệnh 03): trục (140, 140, Z=318) — cửa sổ [315,3; 320,8] (cờ Z ≤ 320,8; R1 Z ≤ 320,9; R2 Z ≤ 334,3; cất Z ≥ 315,3; R01 cắm cờ 498,5 mm). Hai giới hạn Lệnh 02 §2.3 (≤221,8; ≤276,6) KHÔNG áp dụng (giả định cốc hạ tới miệng lỗ Z=160 — tiền đề sai; tư thế đó vi phạm R01, mép cốc 514,5 mm). Trục chốt theo tính toán; còn chờ đo V-29 (tâm lỗ danh nghĩa 204,5 mm — nếu lỗ thật lệch quá 17,5 mm thì tính lại d và Z). Bản vẽ để CHỜ ĐO V-29 — CHƯA CẮT.',
+      'O-1 TÍNH LẠI (Lệnh 08 §5, K5): trục (140, 140, Z=315) — cửa sổ mới Z ≤ 318,27 mm (chặn bởi cờ/chờ: dy 309,08 mm; R1 Z ≤ 320,79; R2 Z ≤ 346,77; cận dưới cũ 315,3 VOID — cận dưới nay là cơ khí: cột B12 177 mm, đế Z 150). Cửa sổ cũ [315,3; 320,8] + Z=318 tính cho tay 350 mm — VOID. Hai giới hạn Lệnh 02 §2.3 (≤221,8; ≤276,6) KHÔNG áp dụng (giả định cốc hạ tới miệng lỗ Z=160 — tiền đề sai; tư thế đó vi phạm R01, mép cốc 514,5 mm). Trục chốt theo tính toán; còn chờ đo V-29 (tâm lỗ danh nghĩa 204,5 mm — nếu lỗ thật lệch quá 17,5 mm thì tính lại d và Z). Bản vẽ để CHỜ ĐO V-29 — CHƯA CẮT.',
     blockingTests: ['V-29'],
     assembledCenter: [140, 140, 440],
     explodeVector: [0, 0, 155],
@@ -547,13 +547,13 @@ export const ROBOT_PARTS: RobotPartSpec[] = [
     code: 'B12',
     groupName: '1.4 Tháp xoay',
     name: 'Tháp xoay (đế slew S1, ±180°)',
-    shapeDesc: 'Đế xoay tròn + vòng bi xoay; trục tháp ở tâm thân, cột tháp lên tới trục tay Z=318',
+    shapeDesc: 'Đế xoay tròn + vòng bi xoay; trục tháp ở tâm thân, cột tháp 177 mm lên tới trục tay Z=315 (Lệnh 08 §5 — cũ 180 mm tới Z=318)',
     category: 'turret_arm',
     status: 'CHỐT',
     material: 'Đế nhôm/PETG + vòng bi thép',
-    dimensionsMm: 'Xoay ±180° (tổng 360°) · Trục tháp (140, 140, Z=318 — O-1 đã giải, Lệnh 03)',
+    dimensionsMm: 'Xoay ±180° (tổng 360°) · Trục tháp (140, 140, Z=315 — O-1 tính lại, Lệnh 08 §5) · Cột tháp 177 mm (đáy Z 150 → đỉnh Z 327)',
     parametricNote:
-      'O-1 ĐÃ GIẢI (Lệnh 03): cao độ trục tháp chốt 318 mm (cửa sổ [315,3; 320,8]: cờ Z ≤ 320,8; R1 Z ≤ 320,9; R2 Z ≤ 334,3; cất Z ≥ 315,3). Hai giới hạn Lệnh 02 §2.3 (≤221,8; ≤276,6) KHÔNG áp dụng (giả định cốc hạ tới miệng lỗ Z=160 — tiền đề sai). Loại servo S1 chưa chốt (180°/360°/bánh răng 2:1, O-4 — cần V-9 + M-m). Tháp quét vi phạm R01 ở hai dải 23,3°–66,7° + 113,3°–156,7° nếu xoay khi tay ở elev làm việc (quét bước 0,1° Lệnh 04; Lệnh 02 ghi 23,6°–66,4° — khớp trong sai số làm tròn; giữa 66,7°–113,3° an toàn) — liên động DR-3.',
+      'O-1 TÍNH LẠI (Lệnh 08 §5, K5): cao độ trục tháp chốt 315 mm (cửa sổ mới Z ≤ 318,27 mm: cờ/chờ Z ≤ 318,27; R1 Z ≤ 320,79; R2 Z ≤ 346,77; cận dưới cũ 315,3 VOID). Cột tháp 177 mm (đáy Z 150 → đỉnh Z 327 = 315+12). Hai giới hạn Lệnh 02 §2.3 (≤221,8; ≤276,6) KHÔNG áp dụng (giả định cốc hạ tới miệng lỗ Z=160 — tiền đề sai). Loại servo S1 chưa chốt (180°/360°/bánh răng 2:1, O-4 — cần V-9 + M-m). Tháp quét vi phạm R01 ở hai dải 23,3°–66,7° + 113,3°–156,7° nếu xoay khi tay ở elev làm việc (quét bước 0,1° Lệnh 04; Lệnh 02 ghi 23,6°–66,4° — khớp trong sai số làm tròn; giữa 66,7°–113,3° an toàn) — liên động DR-3.',
     blockingTests: ['V-29', 'V-9'],
     assembledCenter: [140, 140, 240],
     explodeVector: [0, 0, 275],
@@ -563,7 +563,7 @@ export const ROBOT_PARTS: RobotPartSpec[] = [
     assemblyStep: 8,
     fasteners: '8× vít M3×14 (đế slew) + 4× vít M3×12 (S1)',
     notes:
-      'O-1 ĐÃ GIẢI (Lệnh 03): giới hạn ≤221,8 mm (Lệnh 02 §2.3) giả định cốc hạ tới miệng lỗ ngay tâm lỗ — tiền đề sai (thiết kế kẹp GIỮA cột: cốc ở Z=200, chỉ đầu cột xuống Z=160/130) và tư thế đó vi phạm R01 (mép cốc 514,5 mm). Cửa sổ khả thi [315,3; 320,8], chốt trục 318 mm. Còn chờ đo V-29 xác nhận tâm lỗ danh nghĩa 204,5 mm.',
+      'O-1 TÍNH LẠI (Lệnh 08 §5, K5): giới hạn ≤221,8 mm (Lệnh 02 §2.3) giả định cốc hạ tới miệng lỗ ngay tâm lỗ — tiền đề sai (thiết kế kẹp GIỮA cột: cốc ở Z=200, chỉ đầu cột xuống Z=160/130) và tư thế đó vi phạm R01 (mép cốc 514,5 mm). Cửa sổ mới Z ≤ 318,27 mm, chốt trục 315 mm (cột tháp 177 mm). Cửa sổ cũ [315,3; 320,8] + Z=318 tính cho tay 350 mm — VOID. Còn chờ đo V-29 xác nhận tâm lỗ danh nghĩa 204,5 mm.',
     isPetg3d: true,
     stlPrintSpec: 'SL: 1 đế tháp PETG/nhôm (chờ chốt cao độ trục + loại S1)',
   },
@@ -589,7 +589,7 @@ export const ROBOT_PARTS: RobotPartSpec[] = [
     assemblyStep: 9,
     fasteners: '4× vít M3×12 vào đĩa nhôm 25T MG996R S2',
     notes:
-      'Tầm với ngang tối đa khỏi mép thân ≤200 mm (cắm cờ / đặt bóng rãnh ngoài). Tư thế cất STOW_UP (Lệnh 06 §3.3): tay LÊN yaw +45°, elev +66,4°, cốc ở trong thân — bao cất 280×297×657,2 mm, vừa R01 (Lệnh 07 §7: số cũ 655,7 thiếu boss đầu Ø28 1,5 mm; bao cất CÓ đế Ø42 là 280×311×657,2 mm — VI PHẠM R01, đế đã BỎ theo Lệnh 07 §3). Cất cũ (45°, −59,0°) VOID: cốc thò ra ngoài thân, xuyên 2 vách 27,47 mm (N-P0-16). LỆNH 06 §3.2: giằng tay CHẺ thành 2 mảnh 4×8×80, mỗi mảnh trên 1 ray (aZ −150) — giằng ngang 30 mm cũ đâm dải máng giữa 5,28/5,03 mm ở elev −9,8° (VOID).',
+      'Tầm với ngang tối đa khỏi mép thân ≤200 mm (cắm cờ / đặt bóng rãnh ngoài). Tư thế cất STOW_UP (Lệnh 06 §3.3): tay LÊN yaw +45°, elev +66,4°, cốc ở trong thân — bao cất 280×297×654,2 mm ở trục Z=315 (Lệnh 08 §5; 657,2 mm ở Z=318; Lệnh 07 §7: số cũ 655,7 thiếu boss đầu Ø28 1,5 mm; bao cất CÓ đế Ø42 là 280×311×654,2 mm ở Z=315 — VI PHẠM R01, đế đã BỎ theo Lệnh 07 §3). Cất cũ (45°, −59,0°) VOID: cốc thò ra ngoài thân, xuyên 2 vách 27,47 mm (N-P0-16). LỆNH 06 §3.2: giằng tay CHẺ thành 2 mảnh 4×8×80, mỗi mảnh trên 1 ray (aZ −150) — giằng ngang 30 mm cũ đâm dải máng giữa 5,28/5,03 mm ở elev −9,8° (VOID).',
     isLaserFlat: true,
     isPetg3d: true,
     stlPrintSpec: 'SL: 1 thanh tay hộp 328,5 mm (Lệnh 07 §2) · PETG wall 1,2 mm, infill 35% (~150 g ước tính)',
@@ -615,7 +615,7 @@ export const ROBOT_PARTS: RobotPartSpec[] = [
     assemblyStep: 9,
     fasteners: '1× trục gimbal M3 + 2× vít M2×10 (S3)',
     notes:
-      'Cốc gắp 1 bóng từ điểm chờ (mágn trượt B09), ôm chắc không rơi khi tay nâng/hạ; nhả bóng xanh đúng rãnh R1/R2 (tha sai số ±10 mm), bóng cam đúng Khu Chữa Cháy. Tâm cốc khi cắm cờ ở 187–190 mm ngoài mặt trước (cửa sổ rộng 3 mm — đo theo mép cốc thì tổng dài 497–500 mm, biên chỉ 0–3 mm).',
+      'Cốc gắp 1 bóng từ điểm chờ (mágn trượt B09), ôm chắc không rơi khi tay nâng/hạ; nhả bóng xanh đúng rãnh R1/R2 (tha sai số ±10 mm), bóng cam đúng Khu Chữa Cháy. Tâm cốc khi cắm cờ ở 187–190 mm ngoài mặt trước (cửa sổ rộng 3 mm — đo theo mép cốc thì tổng dài 497–500 mm, biên chỉ 0–3 mm). Đĩa đáy cốc có rãnh (B) 17×35,6 mm mở mép TRƯỚC (Y −26..+9,60 — Lệnh 08 §1, N-P0-19 đóng ở mức mô hình; rãnh cũ 17×30 mở mép sau VOID).',
     isPetg3d: true,
     stlPrintSpec: 'SL: 1 cốc Ø60 + khớp gimbal · PETG infill 35%',
   },
@@ -626,7 +626,7 @@ export const ROBOT_PARTS: RobotPartSpec[] = [
     code: 'B15',
     groupName: '1.5 Cờ thi đấu',
     name: 'Giá cờ gập — 2 ray hẹp + khối bản lề + trụ (Lệnh 06, P8f*)',
-    shapeDesc: 'Giá cờ ở mặt trước: 2 ray hẹp 12 mm + 2 khối bản lề Z 140–153 + 2 trụ Z 0–140 gắn từ đáy + 2 tay cờ độc lập 178,5 mm; mở ra đưa cột cờ tới (Y=-183,9, Z=240,1) — trục cột lệch +4,6 mm so với đầu tay do α=13° (Lệnh 07: điểm chờ cốc mới Y=-169,2, cách trục cột 14,7 mm — xem CUP_SLOT, N-P0-19 DỪNG); KHÔNG thanh ngang, KHÔNG ổ cắm cố định (S-D)',
+    shapeDesc: 'Giá cờ ở mặt trước: 2 ray hẹp 12 mm + 2 khối bản lề Z 140–153 + 2 trụ Z 0–140 gắn từ đáy + 2 tay cờ độc lập 178,5 mm; mở ra đưa cột cờ tới (Y=-183,9, Z=240,1) — trục cột lệch +4,6 mm so với đầu tay do α=13° (Lệnh 08 §1: điểm chờ cốc mới Y=-169,2, cách trục cột 14,7 mm — xem CUP_SLOT, rãnh (B) mở mép TRƯỚC, N-P0-19 đóng ở mức mô hình); KHÔNG thanh ngang, KHÔNG ổ cắm cố định (S-D)',
     category: 'laser_formex',
     status: 'CHỐT',
     material: 'Formex 10 mm / PETG in 3D',
@@ -642,7 +642,7 @@ export const ROBOT_PARTS: RobotPartSpec[] = [
     assemblyStep: 10,
     fasteners: '2× chốt bản lề Ø3 + 2× vít M3 + ke góc (trụ→đáy, trụ→khối bản lề) + kẹp C-clip mềm 0,29 N (S-D)',
     notes:
-      'Bước lấy cờ vào timeline lượt 4 (120–160 s): tay tháp lấy cờ từ giá như thế nào, mất bao nhiêu giây — trình diễn trong mô phỏng (từ lúc gắp cờ tới khi ấn cờ thẳng đứng vào lỗ Ø45, cờ đứng vững nghiêng ≤45° sau khi nhả). Thứ tự mở bắt buộc (Lệnh 06 §5.2): cờ → máng A → máng B → chốt tiếp cận α=13°.',
+      'Bước lấy cờ vào timeline lượt 4 (120–160 s): tay tháp lấy cờ từ giá như thế nào, mất bao nhiêu giây — trình diễn trong mô phỏng (từ lúc gắp cờ tới khi ấn cờ thẳng đứng vào lỗ Ø45, cờ đứng vững nghiêng ≤45° sau khi nhả). Thứ tự mở bắt buộc (Lệnh 06 §5.2): cờ → máng A → máng B → chốt tiếp cận α=13°. LỆNH 08 §4 (N-P1-22): sửa gốc local trong buildRobot.ts — local z = Y−10 (trụ +0 / khối −10 / chốt −20; assembledCenter [140,10,230] vốn đã đúng, lỗi chỉ ở local).',
     isLaserFlat: true,
     isPetg3d: true,
     stlPrintSpec: 'SL: 2 khối bản lề PETG Z 140–153 + ống lót S-D Ø14×30 (B16) + kẹp C-clip PETG (xem danh-muc-stl.md)',
@@ -816,7 +816,7 @@ export const ROBOT_PARTS: RobotPartSpec[] = [
     assemblyStep: 3,
     fasteners: '4× vít M3×30 + 2× vít M3×10 khóa trục TT',
     notes:
-      'Mép ngoài 2 bánh đặt âm trong hốc đáy B01 (tổng rộng ≤280 mm). Đúng 4 TT tối đa (M1/M2 chạy, M3 hút+vít, M4 tời). Không cắt gá TT theo số 70×22×18 cũ trước khi đo V-3.',
+      'Mép ngoài 2 bánh đặt âm trong hốc đáy B01 (tổng rộng ≤280 mm). Đúng 4 TT tối đa (M1/M2 chạy, M3 hút+vít, M4 tời). Không cắt gá TT theo số 70×22×18 cũ trước khi đo V-3. LỆNH 08 §4 (N-P1-23): sửa gốc local trong buildRobot.ts — bánh ∓120/+0,5/+0; M1/M2 ∓84/0/+0; thụ động trước (0,−23,−168), sau (0,−23,+32) (assembledCenter [140,208,32] vốn đã đúng, lỗi chỉ ở local).',
     isPetg3d: true,
     stlPrintSpec: 'SL: 2 gá giữ TT M1/M2 · PETG infill 45% (chờ đo TT thật V-3)',
   },
@@ -926,7 +926,7 @@ export const LASER_PLATE_DRAWINGS: LaserPlateDrawingSpec[] = [
     toleranceMm: '±0,5 mm',
     originNote: 'Gốc (0,0) góc trước-trái tấm; lỗ trục tháp để tham số',
     matingNote: 'Bắt vào 4 vách B02; đỡ đế tháp B12 + khay B09.',
-    parametricWarning: 'CHỜ ĐO THẬT — CHƯA CẮT: Vị trí lỗ trục tháp chờ đo V-29 (O-1 đã giải: trục 318 mm; còn chờ V-29 xác nhận tâm lỗ 204,5 mm).',
+    parametricWarning: 'CHỜ ĐO THẬT — CHƯA CẮT: Vị trí lỗ trục tháp chờ đo V-29 (O-1 tính lại Lệnh 08 §5: trục 315 mm; còn chờ V-29 xác nhận tâm lỗ 204,5 mm).',
     cutouts: [],
     holes: [
       { label: 'B02-FL', x: 14, y: 14, diameter: 3.2 },
@@ -1056,12 +1056,12 @@ export const R01_AUDIT_ROWS: R01AuditRow[] = [
     widthX: 280,
     lengthY: 297,
     worstCaseLenY: 298.5,
-    heightZ: 657.2, // LỆNH 07 §7: 655,7 thiếu boss đầu Ø28 1,5 mm.
+    heightZ: 654.2, // LỆNH 08 §5 (trục Z=315; 657,2 mm ở Z=318; Lệnh 07 §7: 655,7 thiếu boss đầu Ø28 1,5 mm).
     limitSummary: '≤300×300×850',
     marginMm: 3,
     worstMarginMm: 1.5,
     status: 'CÓ ĐIỀU KIỆN',
-    note: 'Tư thế cất STOW_UP (Lệnh 06 §3.3): tay LÊN yaw +45°, elev +66,4°, cốc ở trong thân — bao 280×297×657,2 mm, vừa R01 (biên Y 3 mm, X 20 mm, Z 192,8 mm; Lệnh 07 §7: số cũ 655,7 thiếu boss đầu Ø28 1,5 mm). Bao cất CÓ đế Ø42 là 280×311×657,2 mm — VI PHẠM R01, đế đã BỎ theo Lệnh 07 §3 (N-P0-21). Cất cũ (45°, −59,0°) VOID: cốc thò ra ngoài thân, xuyên 2 vách 27,47 mm (N-P0-16) — số bao 297,5×297,5 mm cũ đo AABB không tính cốc thò ra theo Y. Biên Y mỏng — giữ đúng STOW_UP khi cất; ống lót S-D gập cho min Y −17 mm.',
+    note: 'Tư thế cất STOW_UP (Lệnh 06 §3.3): tay LÊN yaw +45°, elev +66,4°, cốc ở trong thân — bao 280×297×654,2 mm ở trục Z=315 (Lệnh 08 §5; 657,2 mm ở Z=318), vừa R01 (biên Y 3 mm, X 20 mm, Z 192,8 mm; Lệnh 07 §7: số cũ 655,7 thiếu boss đầu Ø28 1,5 mm). Bao cất CÓ đế Ø42 là 280×311×654,2 mm ở Z=315 — VI PHẠM R01, đế đã BỎ theo Lệnh 07 §3 (N-P0-21). Cất cũ (45°, −59,0°) VOID: cốc thò ra ngoài thân, xuyên 2 vách 27,47 mm (N-P0-16) — số bao 297,5×297,5 mm cũ đo AABB không tính cốc thò ra theo Y. Biên Y mỏng — giữ đúng STOW_UP khi cất; ống lót S-D gập cho min Y −17 mm.',
   },
   {
     poseId: 'flag',
@@ -1089,7 +1089,7 @@ export const R01_AUDIT_ROWS: R01AuditRow[] = [
     marginMm: 86.3,
     worstMarginMm: 84.8,
     status: 'ĐẠT',
-    note: 'LỆNH 07 §2 — bộ (C): góc đặt R2 −41,85°, tâm cốc (Y=-103,7, Z=99,7), tầm với 327,2 mm ≤ 328,5. Tâm cốc lệch tâm rãnh R2 (Y=-120, Z=100) 16,3 mm theo Y (cũ 8,8 mm ở góc −39,0° tay 350) — ⚠️ CẦN KIỂM CHỨNG: rãnh R2 dài bao nhiêu mà lệch 16,3 mm vẫn vào rãnh? Thử K-B5 (≥9/10 đúng rãnh) PHẢI LÀM LẠI với bộ (C). Hạ cốc sát đáy rãnh rồi mới mở; tránh tầng trang trí đáy 40 mm (0đ).',
+    note: 'LỆNH 08 §5 — bộ (C′): góc đặt R2 −41,46°, tâm cốc (Y=-103,7, Z=99,7), tầm với tới đích 325,2 mm ≤ 328,5 (cốc trong sim ở 328,5 mm dọc góc). Tâm cốc lệch tâm rãnh R2 (Y=-120, Z=100) 16,3 mm theo Y (cũ 8,8 mm ở góc −39,0° tay 350) — ⚠️ CẦN KIỂM CHỨNG: rãnh R2 dài bao nhiêu mà lệch 16,3 mm vẫn vào rãnh? Thử K-B5 (≥9/10 đúng rãnh) PHẢI LÀM LẠI với bộ (C′). Hạ cốc sát đáy rãnh rồi mới mở; tránh tầng trang trí đáy 40 mm (0đ).',
   },
   {
     poseId: 'turret_sweep',
@@ -1463,7 +1463,7 @@ export const ASSEMBLY_STEPS: AssemblyStepSpec[] = [
     partIds: ['B12', 'B24'],
     fasteners: '8× vít M3×14 (đế slew) + 4× vít M3×12 (S1)',
     tool: 'Tua vít M3, thước cặp',
-    check: 'Trục tháp ở (140, 140), cao độ trục 318 mm (O-1 đã giải, Lệnh 03); tháp xoay ±180° trơn, phanh giữ vị trí.',
+    check: 'Trục tháp ở (140, 140), cao độ trục 315 mm (O-1 tính lại, Lệnh 08 §5); cột tháp 177 mm (đáy Z 150 → đỉnh Z 327); tháp xoay ±180° trơn, phanh giữ vị trí.',
     jamWarning: 'Chốt loại servo S1 (180°/360°/bánh răng 2:1) trước khi cắt gá (O-4). Kiểm tra tháp không quét chạm ống vít B04 khi xoay.',
   },
   {
@@ -1483,8 +1483,8 @@ export const ASSEMBLY_STEPS: AssemblyStepSpec[] = [
     partIds: ['B15', 'B16'],
     fasteners: '2× chốt bản lề Ø3 + 2× vít M3 + ke góc (trụ→đáy, trụ→khối) + ống lót S-D Ø14×30 (keo + vít M2 vào cột cờ)',
     tool: 'Thước dây đo R01 các tư thế',
-    check: 'Trình tự lắp: trụ (từ đáy, xuyên dải dưới khung) → khối bản lề (đỉnh Z 153) → tay cờ (X=90/190) → ống lót S-D gắn chặt vào cột cờ (thử kéo 5 N không tuột). Thu gọn STOW_UP 280×297×657,2 mm (Lệnh 07 §7); điểm chờ vươn 479,2 mm tới mép cốc (biên 20,8 mm), bao D5 max 498,5 mm ở elev 0° (biên 1,5 mm — CÓ ĐIỀU KIỆN); vươn R2 413,7 mm; cắm cờ SỚM 10–30 s (Lệnh 07 §5.2); tháp xoay chỉ khi tay dựng ≥66,4°.',
-    jamWarning: 'Đo trực tiếp từ mặt trước nhất thật (mép cốc) — phải xác nhận V-29 trước khi thi đấu. S5 (bộ nhân cam 4 nấc Ø45×3) ĐÃ DUYỆT (Lệnh 07 §4, 19:11 02/12/2026) — ĐƯA VÀO THIẾT KẾ (đĩa cam + gá S5 + 4 chốt + 3 lò xo + cáp); báo BTC theo RE05 lúc nộp. N-P0-19 DỪNG: rãnh đĩa B14 17×30 theo lệnh KHÔNG chứa được cột/ống ở điểm chờ mới — chờ nghiên cứu/hội đồng quyết lại.',
+    check: 'Trình tự lắp: trụ (từ đáy, xuyên dải dưới khung) → khối bản lề (đỉnh Z 153) → tay cờ (X=90/190) → ống lót S-D gắn chặt vào cột cờ (thử kéo 5 N không tuột). Thu gọn STOW_UP 280×297×654,2 mm ở trục Z=315 (Lệnh 08 §5; 657,2 mm ở Z=318); điểm chờ vươn 479,2 mm tới mép cốc (biên 20,8 mm), bao D5 max 498,5 mm ở elev 0° (biên 1,5 mm — CÓ ĐIỀU KIỆN); vươn R2 413,7 mm; cắm cờ SỚM 10–30 s (Lệnh 07 §5.2; Lệnh 08 §6: 14 bóng, timeline bóng 30–170 s ở ~10 s/bóng); sau cắm lùi 22 mm ở WAIT thoát qua mép TRƯỚC rãnh (B) (Lệnh 08 §1.3); tháp xoay chỉ khi tay dựng ≥66,4°.',
+    jamWarning: 'Đo trực tiếp từ mặt trước nhất thật (mép cốc) — phải xác nhận V-29 trước khi thi đấu. S5 (bộ nhân cam 4 nấc Ø45×3) ĐÃ DUYỆT (Lệnh 07 §4, 19:11 02/12/2026) — ĐƯA VÀO THIẾT KẾ (đĩa cam + gá S5 + 4 chốt + 3 lò xo + cáp); báo BTC theo RE05 lúc nộp. N-P0-19 ĐÃ ĐÓNG ở mức mô hình (Lệnh 08 §1): rãnh đĩa B14 (B) 17×35,6 mm mở mép TRƯỚC — D5/cắm/lùi đều SẠCH (SAT Z=315); bench C-11 20/20 + D-2 10/10 quyết.',
   },
   {
     step: 11,
@@ -1516,7 +1516,7 @@ export const BENCH_TEST_ROWS: BenchTestRow[] = [
     methodAndTool: 'Thước/kẹp + thước dây trên cả 4 núi thật: khoảng cách lỗ Ø45 tới chân núi (4 hướng), Ø lỗ, sâu lỗ, Z miệng lỗ',
     passCriterion: 'Lỗ 195–214 mm vuông góc (danh nghĩa 204,5 mm), sâu ≥30 mm, Ø45 (nếu >237 mm phải tính lại tay)',
     blockedParts: 'B12, B13, B15, B16, tư thế cờ 498,5 mm',
-    cadStatus: 'Đã khóa trục tháp 318 mm (O-1 đã giải, Lệnh 03) & tư thế cờ theo CAD 204,5 mm (chờ V-29)',
+    cadStatus: 'Đã khóa trục tháp 315 mm (O-1 tính lại, Lệnh 08 §5) & tư thế cờ theo CAD 204,5 mm (chờ V-29)',
     benchStatus: 'Chưa xác định được — phải đo trên núi thật trước khi cắt',
   },
   {
@@ -1676,8 +1676,8 @@ export const CHANGELOG_V2: ChangeLogEntry[] = [
   {
     item: 'Cao độ trục tháp',
     v1Value: 'Không ghi trong brief (Lệnh 02 §2.3: "≤221,8 mm mới tới được miệng lỗ")',
-    v2Value: 'Trục (140, 140, Z=318 mm) — O-1 ĐÃ GIẢI (Lệnh 03)',
-    reason: 'Cửa sổ khả thi [315,3; 320,8] (cờ Z ≤ 320,8; R1 Z ≤ 320,9; R2 Z ≤ 334,3; cất Z ≥ 315,3); chốt 318 mm (giữa cửa sổ): cờ 349,05 (biên 0,95); R1 357,6 (tới gần 7,6 < 10); R2 339,3 (biên 10,7); cất STOW_UP (45°, +66,4°) → bao 280×297×657,2 mm (Lệnh 06; Lệnh 07 §7 hiệu chỉnh 655,7 → 657,2 do boss đầu Ø28; cất cũ −59,0° → bao 297,5, đáy cốc cách sàn 0,49 mm, VOID — xuyên 2 vách 27,47 mm). Z=321 cũ nằm ngoài cửa sổ 0,2 mm. Hai giới hạn Lệnh 02 §2.3 (≤221,8; ≤276,6) KHÔNG áp dụng — giả định cốc hạ tới miệng lỗ Z=160, tiền đề sai. ⚠️ LỆNH 07: cửa sổ O-1 tính cho tay 350 mm CŨ — với tay 328,5 mm cửa sổ CHƯA tính lại; Z=318 giữ nguyên theo nghiên cứu.',
+    v2Value: 'Trục (140, 140, Z=315 mm) — O-1 TÍNH LẠI (Lệnh 08 §5, K5)',
+    reason: 'Cửa sổ khả thi [315,3; 320,8] (cờ Z ≤ 320,8; R1 Z ≤ 320,9; R2 Z ≤ 334,3; cất Z ≥ 315,3); chốt 318 mm (giữa cửa sổ): cờ 349,05 (biên 0,95); R1 357,6 (tới gần 7,6 < 10); R2 339,3 (biên 10,7); cất STOW_UP (45°, +66,4°) → bao 280×297×657,2 mm (Lệnh 06; Lệnh 07 §7 hiệu chỉnh 655,7 → 657,2 do boss đầu Ø28; cất cũ −59,0° → bao 297,5, đáy cốc cách sàn 0,49 mm, VOID — xuyên 2 vách 27,47 mm). Z=321 cũ nằm ngoài cửa sổ 0,2 mm. Hai giới hạn Lệnh 02 §2.3 (≤221,8; ≤276,6) KHÔNG áp dụng — giả định cốc hạ tới miệng lỗ Z=160, tiền đề sai. LỊCH SỬ: cửa sổ [315,3; 320,8] + Z=318 (Lệnh 03–07) tính cho tay 350 mm — VOID cho tay 328,5 mm. LỆNH 08 §5 (K5) TÍNH LẠI: cửa sổ mới Z ≤ 318,27 mm (chặn bởi cờ/chờ: dy 309,08 mm; R1 Z ≤ 320,79; R2 Z ≤ 346,77); cận dưới cũ 315,3 VOID (cận dưới nay là cơ khí: cột B12 177 mm, đế Z 150); chốt Z=315 (hạ 3 mm, biên WAIT 0,09 → 1,09 mm); góc đặt bộ (C′) R1 −60,35° / R2 −41,46° / FIRE −58,74° (tầm với tới đích 324,3 / 325,2 / 324,3 mm); bao cất STOW_UP 280×297×654,2 mm ở Z=315. Đội xây PHẢI chạy lại toàn bộ SAT ở Z=315 trước khi cắt (scripts/sat_lenh08_z315.py).',
   },
   {
     item: 'Tư thế cắm cờ & biên R01',
@@ -1708,6 +1708,12 @@ export const CHANGELOG_V2: ChangeLogEntry[] = [
     v1Value: 'Tay 350 mm + điểm chờ (Y=-188,5, Z=200) + máng B 123,2 mm + góc đặt lửa −53,7° / R1 −55,0° / R2 −39,0° + S5 CHỜ QUYẾT ĐỊNH + cắm cờ lượt 4 (120–160 s) + bao D5 520 mm (VI PHẠM R01) + bao cất 655,7 mm + đế cờ Ø42',
     v2Value: 'Tay 328,5 mm + điểm chờ (Y=-169,2, Z=207,0) + máng B 107,0 mm (chốt sau quét roll test; ~103,7 mm nghiên cứu TRƯỢT 9/10 + 43/50) + góc đặt bộ (C) lửa −59,01° / R1 −60,61° / R2 −41,85° + S5 cam Ø45×3 ĐÃ DUYỆT (19:11) + cắm cờ SỚM 10–30 s (bóng 30–162 s) + bao D5 max 498,5 mm (điểm chờ 479,2 mm) + bao cất 657,2 mm (số cũ thiếu boss đầu Ø28) + BỎ đế cờ Ø42 + khe máng X 117–131 + chặn cứng yaw ±0,5° + rãnh đĩa B14 17×30 mm',
     reason: 'Lệnh 07 §0–§7: tay 350 cho bao D5 520 mm > R01 500 mm → rút tay 21,5 mm + dời điểm chờ 20,55 mm về gốc tay + rút máng B 19,5 mm → bao D5 498,5 mm (biên 1,5 mm), trường hợp xấu tay ngang cũng ĐẠT (498,5 mm, trước VI PHẠM 520 mm). Góc đặt CHỈ dùng bộ (C) — bộ (A)/(B) chỉ để phân tích, KHÔNG TRỘN; bộ (C) ĐÃ được kiểm chứng độc lập tính lại (sat_lenh07_verify_l07.py exit 0 + SAT 15 trục Python — góc khớp lệnh). S5 ĐÃ DUYỆT làm bộ nhân cam 4 nấc (chỉ kéo chốt ~0,03–0,115 kg·cm; CẤM lái trực tiếp cờ 0,85 > 0,72); báo BTC theo RE05 lúc nộp. ⛔ N-P0-19 DỪNG: rãnh đĩa B14 17×30 theo lệnh KHÔNG chứa được cột/ống ở điểm chờ mới (tay 328,5 mm) — đĩa va cột từ elev ≈ −8,5° tới WAIT (cột ở ΔY −14,8, rãnh chỉ tới −4); rãnh cần Y [−21,7..+11,6] (dài 33,3 mm), mở mép TRƯỚC — chờ nghiên cứu/hội đồng quyết lại, KHÔNG tự sửa lén. ⛔ DỪNG MỚI (audit TS Lệnh 07, 02/12/2026): tư thế đặt bộ (C) R1 −60,61° / FIRE −59,01° làm ray tay B13 xuyên dải dưới vách trước B02 (Z 15–70): R1 danh nghĩa 12,3 mm (dung sai elev ±2°: 2,3–22,4 mm — cả 9 mẫu đều xuyên), FIRE danh nghĩa 4,3 mm (dung sai −2°: 14,3 mm; +2°: sạch); R2 −41,85° và WAIT −19,8° sạch. Kiểm chứng độc lập 2 phương pháp (audit TS OBB + SAT 15 trục Python) khớp ≤0,2 mm. KHÔNG tự sửa (không hạ dải, không đổi góc, không đổi đường đi) — chờ hội đồng/nghiên cứu quyết. Cửa sổ O-1 [315,3; 320,8] tính cho tay 350 cũ, CHƯA tính lại cho tay 328,5 — Z=318 giữ nguyên. Cáp cam ~306/158/183/306 mm là ƯỚC LƯỢNG (đo lại trên mô hình trước khi cắt); máng B 107,0 mm ĐÃ CHỐT sau quét roll test (cửa sổ ĐẠT [105,5; 109,0] mm — BIÊN MỎNG, MC hở mép nhỏ nhất 0,3 mm, bench M-1/M-2 quyết định cuối).',
+  },
+  {
+    item: 'Lệnh 08 (02/12/2026) — rãnh đĩa (B) + dải bậc thang + khe máng 2 + gốc local + hạ trục Z=315',
+    v1Value: 'Rãnh đĩa B14 17×30 mm mở mép SAU (Y −4..+26) + dải dưới vách trước B02 đều Z 70 + khe máng 2 X 150–162 + local B15 z=Y−140 / B22 Y+68 sai mục tiêu + trục tháp Z=318 + góc đặt bộ (C) lửa −59,01° / R1 −60,61° / R2 −41,85° + WAIT tâm cốc Z=207,0 / bóng nghỉ 212,5 + bao cất 657,2 mm + 12 bóng (Lệnh 07 §5.2 ghi sai) + N-P0-19 DỪNG + N-P0-22 DỪNG (tay×vách R1 12,3 mm / FIRE 4,3 mm)',
+    v2Value: 'Rãnh đĩa B14 (B) 17×35,6 mm mở mép TRƯỚC (Y −26..+9,60) + dải dưới B02 BẬC THANG (a3): giữa X 116–164 đỉnh Z 17, 2 bên giữ Z 70 + khe máng 2 X 149–163 (dải giữa 18 mm) + local B15 z=Y−10 / B22 theo bảng Lệnh 08 §4 + trục tháp Z=315 (cột B12 177 mm) + góc đặt bộ (C\') lửa −58,74° / R1 −60,35° / R2 −41,46° + WAIT tâm cốc Z=207,0 (điểm chờ CỐ ĐỊNH — không đổi khi hạ trục; elev WAIT −19,8° → −19,26°, tầm với 327,41 mm, biên 1,09 mm) / bóng nghỉ 212,5 + bao cất 654,2 mm + 14 bóng, timeline bóng 30–170 s ở ~10 s/bóng + sau cắm lùi 22 mm ở WAIT thoát qua mép TRƯỚC',
+    reason: 'Lệnh 08 §0–§6 + nghiên cứu Lệnh 08 (sat_lenh08_bot2.py exit 0, VERDICT ĐẠT) + SAT Z=315 của đội xây (scripts/sat_lenh08_z315.py, 0 cặp). N-P0-19: rãnh (B) D5/cắm/lùi đều SẠCH; rãnh kín (A) [−21,82..+9,60] KHÔNG cắm được cờ trực tiếp (xuyên 2,60 mm ở α=0° — kiểm chứng chỉ xét ống lót) — chỉ dùng kèm nâng-trước-khi-cắm tới elev −4,0°; Lệnh 07 §1.1 sai dấu (mở mép SAU → TRƯỚC). N-P0-22: dải bậc thang (a3) — boss đầu tay là cặp chặn cuối (cần đỉnh ≤ 17 mm); LOẠI (b) góc nông (rơi R1 19,4 mm > 13,8) + (c) đổi đường đi (xuyên ở tư thế đặt cuối). N-P1-18: khe 2 nới 1 mm/bên; dư 0,44–0,45 mm ở elev −17,8° + yaw ±1° là tiếp xúc góc, chỉ cữ yaw ±0,5° hoặc đo V9-5 mới đóng hẳn (ở Z=315: dư 0,35 mm ở elev −17,26° + yaw ±1° — SAT Z=315, cùng kết luận). N-P1-22/23: sửa gốc assembledCenter (B15 lệch −130 mm, B22 sai mục tiêu) + quét lại toàn bộ B01–B24 (chỉ B15/B22 sai — xem docs/che-tao/bang-goc-local.md). O-1 tính lại: Z ≤ 318,27 mm (cận dưới cũ 315,3 VOID); hạ trục 318 → 315 mm, biên WAIT 0,09 → 1,09 mm. Hạ Z KHÔNG sửa N-P0-22 (FIRE −58,74° vẫn dốc hơn ngưỡng sạch −58,1°). Trần sau Lệnh 08 (nếu sửa đúng + bench qua): 100đ/220đ. Rủi ro lớn nhất: biên bao D5 1,5 mm (worst-case 0,0) + biên WAIT 1,09 mm — đều mỏng, phụ thuộc dung sai chế tạo. Gate đo thật (khoảng trống trước núi ≥45 mm + V-29 MAX 4 núi + bench C-9/C-11/D-2/D-4/C-6/C-7/M-1/M-2/V-1/V9-5/K-B5) vẫn CHƯA ĐO — KHÔNG cắt thử trước khi CG-2 + CG-4 + CG-7 qua.',
   },
   {
     item: 'Cụm leo',

@@ -104,7 +104,7 @@ export function DeliverablesModal({
             </h2>
             <p className="text-xs text-slate-500">
               24 mảnh thống nhất ({PART_STATUS_SUMMARY.chot} CHỐT + {PART_STATUS_SUMMARY.chuaDo}{' '}
-              CHƯA ĐO tham số) · Trục tháp Z=318 mm · Cờ 498,5 mm (biên 1,5 mm) · Tỉ lệ 1:1 mm
+              CHƯA ĐO tham số) · Trục tháp Z=315 mm · Cờ 498,5 mm (biên 1,5 mm) · Tỉ lệ 1:1 mm
             </p>
           </div>
           <div className="flex items-center gap-2">
@@ -389,7 +389,7 @@ export function DeliverablesModal({
                     </h3>
                     <p className="mt-1 text-[11px] text-slate-600">
                       Quét {auditReport.turretSweep.samplesChecked} góc yaw 0–180° ở elev làm
-                      việc thấp nhất (−19,8°, tư thế chờ/cắm cờ): vi phạm khi CẢ 2 chiều bao hình
+                      việc thấp nhất (−19,26°, tư thế chờ/cắm cờ, trục Z=315 — Lệnh 08; −19,8° ở Z=318): vi phạm khi CẢ 2 chiều bao hình
                       &gt;300 mm (luật cho mở rộng MỘT chiều tới 500 mm).
                     </p>
                     <div className="mt-2 space-y-1 font-mono text-xs">
@@ -488,7 +488,8 @@ export function DeliverablesModal({
                       2d. Quét xuyên nhau ở tư thế MỞ (P0-2, Lệnh 04; P8f* Lệnh 06)
                     </h3>
                     <p className="mt-1 text-[11px] text-slate-600">
-                      Máng A −12,5° + B −8° mở, tay yaw 0°/elev −19,8°, cột cờ B15 mở
+                      Máng A −12,5° + B −8° mở, tay yaw 0°/elev −19,26° (trục Z=315,
+                      Lệnh 08; −19,8° ở Z=318), cột cờ B15 mở
                       (α=0 — cờ đã cắm, cột không còn trên robot). Kiểm tra OBB chính
                       xác (SAT 15 trục) từng mesh hộp của máng A/B, giá cờ B15, tay B13
                       và vách trước B02 (khung frame85, Lệnh 06); cốc Ø60 kiểm tra OBB

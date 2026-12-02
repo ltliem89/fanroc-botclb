@@ -17,9 +17,11 @@
  *   [105,5; 109,0] mm, B=107,0 ở giữa, MC hở mép nhỏ nhất +0,3 mm — BIÊN MỎNG,
  *   bench lăn thật M-1/M-2 là quyết định cuối (xem scripts/sweep-b.mjs).
  * Cốc chờ: tâm (140,−169,2,207), Ø60, mép Z=224, đáy trong Z=192,5 (tâm bóng nghỉ
- * Z=212,5), đáy ngoài Z=189,5. Đầu máng kết thúc trước thành gần cốc 36,5 mm và cao
- * hơn mép cốc 38,9 mm — bóng bay qua mép vào trong, thành xa cốc giữ bóng lại.
+ * Z=212,5), đáy ngoài Z=189,5. Đầu máng kết thúc trước thành gần cốc 33,2 mm và cao
+ * hơn mép cốc 38,4 mm — bóng bay qua mép vào trong, thành xa cốc giữ bóng lại.
  * Rơi từ đầu máng xuống tâm bóng nghỉ: 262,4 − 212,5 = 49,9 mm ≈ 50 mm.
+ * (Lệnh 08 §5: điểm chờ CỐ ĐỊNH (Y −169,2, Z 207,0) — không đổi khi hạ trục Z=315;
+ * chỉ elev WAIT đổi −19,8° → −19,26°, tầm với 327,41 mm, biên 1,09 mm.)
  */
 import { CHUTE } from '../data/thingbotSpecs';
 
@@ -27,7 +29,7 @@ export const BALL_RADIUS_MM = 20;
 const G_MM_S2 = 9810; // mm/s²
 const CUP_X = 140;
 const CUP_Y0 = -169.2; // Lệnh 07 §2 — điểm chờ mới (cũ −188,5)
-const CUP_Z0 = 207; // Lệnh 07 §2 — tâm cốc Z=207,0 (cũ 200)
+const CUP_Z0 = 207; // Điểm chờ CỐ ĐỊNH (Lệnh 08 §5): tâm cốc Z=207,0 — không đổi khi hạ trục Z=315 (cũ hơn 200 ở Lệnh 06); elev WAIT −19,8° → −19,26°
 const CUP_WALL_R = 30;
 
 export interface ChuteGeometry {
@@ -43,7 +45,7 @@ export interface ChuteRollOptions {
   /** Hình học máng — mặc định lấy từ CHUTE (thingbotSpecs.ts). Truyền hình học cũ
    *  (B 227,6 mm @28,5°) để chạy đối chứng: thiết kế cũ phải HỎNG. */
   geometry?: ChuteGeometry;
-  /** Vị trí cốc chờ (Y, Z tâm cốc) — mặc định (140,−169,2,207) (Lệnh 07 §2).
+  /** Vị trí cốc chờ (Y, Z tâm cốc) — mặc định (140,−169,2,207) (điểm chờ cố định, Lệnh 08 §5).
    *  Truyền lệch để thử độ nhạy với sai số lắp ráp / góc tay (cốc cao/thấp ±1 mm,
    *  lệch Y ±2 mm). */
   cupY?: number;
@@ -84,7 +86,7 @@ export interface ChuteRollResult {
   /** Khoảng cách nhỏ nhất (tâm bóng → vòng mép) − bán kính bóng trong lúc bay.
    *  ≥0: không chạm mép; <0: cấn mép. Thiết kế Lệnh 04: ≈ +7,0 mm. */
   rimClearanceMm: number;
-  /** |Y − Y_cốc| lúc tâm bóng qua mặt phẳng mép Z=217 (null nếu không qua). */
+  /** |Y − Y_cốc| lúc tâm bóng qua mặt phẳng mép Z=224 (CUP_RIM_Z = 207+17) (null nếu không qua). */
   rimCrossOffsetMm: number | null;
   /** |Y − Y_cốc| lúc chạm đáy trong cốc lần đầu (null nếu không chạm). */
   landingOffsetMm: number | null;
@@ -238,7 +240,7 @@ export function simulateChuteRoll(opts: ChuteRollOptions = {}): ChuteRollResult 
       py += vy * dt;
       pz += vz * dt;
 
-      // Khoảng cách tâm bóng -> vòng mép (tâm (140,−169,2,224), bán kính 30 — Lệnh 07 §2) — chỉ
+      // Khoảng cách tâm bóng -> vòng mép (tâm (140,−169,2,224), bán kính 30) — chỉ
       // tính trong lúc tiếp cận (trước khi qua mặt phẳng mép); sau đó bóng đã ở trong
       // cốc, thành trong là va chạm bình thường, không tính vào độ hở mép nữa.
       const dx = px - CUP_X;

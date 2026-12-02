@@ -3,6 +3,7 @@
 <!-- NGUON SO: docs/lenh-cai-tien-06.md SS2 + SS4 (P8f*); robotSpec.ts / thingbotSpecs.ts / buildRobot.ts (Lệnh 06, 02/12/2026). SAT G1/G2 0 cap. -->
 <!-- LENH 06 P8f*: 2 tru ray hep 12 mm (X 84-96 / 184-196, Y 6-14, Z 0-140, bat tu day - KHONG bat vao vach); 2 khoi ban le PETG 12x13x28, Z 140-153 (DINH PHAI Z 153, khong phai 155 - Z 155 con cham duoi mang 0,93 mm); chot ban le O3 o (X=90/190, Y=-10, Z=150); 2 tay co doc lap 12x6x178,5 o X=90/190; KHONG thanh ngang; ranh V dan long (khe 0,5-1 mm); o cam S-D: ong lot PETG O14x30 gan chat vao cot co (thuoc ve la co), Z 120-150 khi cam; chot tiep can alpha=13 do (day cot Z=170,2 mm). -->
 <!-- LENH 07 (02/12/2026, §2 + §3 + §5.2): diem cho moi (Y=-169,2, Z=207,0); cot co o spec Y=-183,9 (sau lai 16 mm -> -199,9, tam lo -204,5); co BO DE O42 (chi con cot O10 + ong lot O14); cam co SOM 10-30 s (mo 10-12 s -> ha D5 12-14 s -> lai + cam 14-30 s). ⚠️ PHAC NAY VE THEO DIEM CHO CU (Y=-188,5) — VE LAI PHAC TRUOC KHI DUNG DE CAT. -->
+<!-- LENH 08 (02/12/2026, §4, N-P1-22): ⚠️ KHONG CAT THEO - VE LAI SAU KHI SUA GOC B15. Goc local assembledCenter B15 trong code cu SAI (local z = Y-140 thay vi Y-10) -> tru/khoi/chot lech -130 mm trong mo hinh (tru o Y -120 thay vi Y 10). Goc DUNG: local z = Y-10 (tru +0 -> Y 10 / khoi -10 -> Y 0 / chot -20 -> Y -10; flagArmPivot -20 giu). Phac nay ve theo goc cu - tat ca vi tri Y cua tru/khoi/chot/tay co trong phac deu SAI -130 mm. Chi ve lai sau khi doi chieu bang-goc-local.md. -->
 <!-- TAM GIA 60x180 + o cam co dinh O14x40 (Lệnh 03) VOID. BAN PHAC DUONG BAO NGOAI - KHONG CAT THEO. So nao ghi "CHO DO" thi CHUA duoc cat theo so do - phai do that truoc (T1-T8). -->
 <svg xmlns="http://www.w3.org/2000/svg" width="620" height="540" viewBox="-260 -20 620 540">
 <style>
@@ -19,7 +20,7 @@
  .ts{fill:none;stroke:#c00000;stroke-width:1;stroke-dasharray:4 3}
  .ch{fill:none;stroke:#000000;stroke-width:1.5}
 </style>
-<text x="-250" y="-8" class="t">B15 - GIA GIU CO P8f*, mat ben (BAN PHAC - KHONG CAT THEO)</text>
+<text x="-250" y="-8" class="t">B15 - GIA GIU CO P8f*, mat ben (BAN PHAC - KHONG CAT THEO - VE LAI SAU KHI SUA GOC B15, Lệnh 08 §4)</text>
 <text x="-250" y="2" class="n">Bot 2 (ThingBot 02) - Mau B | Lệnh 06 P8f* | 1 unit = 1 mm | Goc toa do: mat truoc than Y=0, Z=0 la san | X am (trai) = ra truoc mat truoc</text>
 <!-- Than robot (mat ben) -->
 <rect x="0" y="30" width="280" height="450" class="bd"/>

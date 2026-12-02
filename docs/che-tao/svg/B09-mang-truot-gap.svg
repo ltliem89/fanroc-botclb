@@ -1,10 +1,10 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!-- B09 - MANG TRUOT GAP, mat ben (nhin tu hong phai) | Bot 2 / Mau B | 1 unit = 1 mm | Dung sai cat laser +-0,5 mm -->
-<!-- NGUON SO: robotSpec.ts / thingbotSpecs.ts (Lệnh 04, 02/12/2026): diem cho (Y=-188,5, Z=200); khay Z~300; bong O40; coc O60. -->
+<!-- NGUON SO: robotSpec.ts / thingbotSpecs.ts / buildRobot.ts (Lệnh 08, 02/12/2026); scripts/sat_lenh08_z315.py (K4', K6'). -->
 <!-- BAN PHAC DUONG BAO NGOAI - KHONG CAT THEO. So nao ghi "CHO DO" thi CHUA duoc cat theo so do - phai do that truoc (T1-T8). -->
-<!-- LENH 04 (02/12/2026): SUA HANDOFF P0-1/P0-2 trong huong O-2 da duyet - B doi thanh 123,2 mm @ 8 do (gap nhe 4,5 do so voi A): dau mang (Y=-122, Z=260,2), cao hon mep coc (Z=217) 43,2 mm; bong roi dau mang ~0,70 m/s, bay qua mep coc (ho mep 7,0 mm) roi vao coc; mo phong lan vat ly 10 lan: 10/10 vao coc, 0 ket, 0 roi. -->
-<!-- LENH 06 (02/12/2026, P8f*): DUOI MANG B XE RANH TOAN CHIEU DAI toi s=123,2 - 3 dai X 80-118 / 130-150 / 162-200, ranh X 118-130 / 150-162 (2 ray tay +-16 mm di qua ranh khi ha tay tu +66,4 do xuong cho; duoi dac cu s=70-123,2 VOID - ray tay dam duoi 13,13 mm o elev -13,8 do). Roll test +-10 mm: DAT 10/10 danh nghia + 50/50 Monte Carlo (02/12/2026). Gieng tay che 2 manh 4x8x80 (aZ -150). -->
-<!-- LENH 07 (02/12/2026, §2 + §12): SO MOI — diem cho (Y=-169,2, Z=207,0); mang B 107,0 mm @ 8 do (chot sau quet roll test; ~103,7 mm nghien cuu TRUOT 9/10 + 43/50), dau mang (Y=-106,0, Z=262,4), cao hon mep coc moi (Z=224) 38,4 mm; duoi B xe ranh toi s=107,0 (3 dai X 80-117 / 131-150 / 162-200; ranh X 117-131 / 150-162 — MO-2); roll test Lệnh 07 DAT 10/10 + 50/50 MC (ho mep nho nhat 0,3 mm — BIEN MONG). ⚠️ PHAC NAY VE THEO SO LENH 04/06 (diem cho cu -188,5/200, B 123,2) — VE LAI PHAC TRUOC KHI DUNG DE CAT. -->
+<!-- LENH 08 (02/12/2026) - VE LAI PHAC THEO SO MOI: diem cho CO DINH (Y=-169,2, Z=207,0) - do mang + co quyet, KHONG do truc (ha truc Z 318 -> 315 khong doi diem cho; elev cho -19,8 do -> -19,26 do); bong nghi tam Z=212,5; mep coc Z=224; mang B 107,0 mm @ 8 do, dau mang (Y=-106,0, Z=262,4), cao hon mep coc 38,4 mm; duoi B xe ranh toi s=107,0 (3 dai X 80-117 / 131-149 / 163-200; ranh X 117-131 / 149-163 - khe 2 noi Lệnh 08, N-P1-18); roll test Lệnh 07 DAT 10/10 + 50/50 MC (ho mep nho nhat 0,3 mm - BIEN MONG). K4' (Z=315): elev -21,26 do / -19,26 do SACH o yaw +-1 do; -17,26 do du 0,35 mm o yaw +-1 do (tiep xuc goc - cu yaw +-0,5 do thi SACH; V9-5 CHO DO). -->
+<!-- LENH 07 (02/12/2026, §2 + §12): SO MOI — diem cho (Y=-169,2, Z=207,0); mang B 107,0 mm @ 8 do (chot sau quet roll test; ~103,7 mm nghien cuu TRUOT 9/10 + 43/50), dau mang (Y=-106,0, Z=262,4), cao hon mep coc moi (Z=224) 38,4 mm; duoi B xe ranh toi s=107,0 (3 dai X 80-117 / 131-150 / 162-200; ranh X 117-131 / 150-162 — MO-2). -->
+<!-- LENH 06 (02/12/2026, P8f*): DUOI MANG B XE RANH TOAN CHIEU DAI toi s=123,2 - 3 dai X 80-118 / 130-150 / 162-200, ranh X 118-130 / 150-162 (2 ray tay +-16 mm di qua ranh khi ha tay tu +66,4 do xuong cho; duoi dac cu s=70-123,2 VOID - ray tay dam duoi 13,13 mm o elev -13,8 do). Gieng tay che 2 manh 4x8x80 (aZ -150). -->
 <!-- LOI CU (Lệnh 03): B 227,6 mm @ 28,5 do toi dau mang (Y=-200, Z=168,7) - nam DUOI day coc; bong dap mat ngoai thanh coc, khong vao duoc (P0-1); mang B xuyen thanh + day coc o tu the mo (P0-2). -->
 <svg xmlns="http://www.w3.org/2000/svg" width="620" height="540" viewBox="-260 -20 620 540">
 <style>
@@ -20,7 +20,7 @@
  .ch{fill:none;stroke:#000000;stroke-width:1.5}
  .cup{fill:none;stroke:#0044cc;stroke-width:0.8;stroke-dasharray:4 3}
 </style>
-<text x="-250" y="-8" class="t">B09 - MANG TRUOT GAP, mat ben (BAN PHAC - KHONG CAT THEO)</text>
+<text x="-250" y="-8" class="t">B09 - MANG TRUOT GAP, mat ben (BAN PHAC - KHONG CAT THEO) - VE LAI THEO SO LENH 08</text>
 <text x="-250" y="2" class="n">Bot 2 (ThingBot 02) - Mau B | 1 unit = 1 mm | Goc toa do: mat truoc than Y=0, Z=0 la san | X am (trai) = ra truoc mat truoc</text>
 <!-- Than robot (mat ben) -->
 <rect x="0" y="30" width="280" height="450" class="bd"/>
@@ -41,29 +41,29 @@
 <!-- Ban le gap -->
 <circle cx="0" cy="202.7" r="4" class="cut"/>
 <text x="12" y="200" class="warn">BAN LE GAP (Y=0, Z=277,3)</text>
-<!-- Mang: doan B ngoai than (123,2 mm @ 8 do, Lệnh 04) -->
-<line x1="0" y1="202.7" x2="-122" y2="219.8" class="ch"/>
-<text x="-60" y="200" class="n" text-anchor="middle">Doan B: 123,2 mm @ 8 do</text>
-<text x="-60" y="210" class="n" text-anchor="middle">-&gt; dau mang (Y=-122, Z=260,2)</text>
-<text x="-60" y="235" class="n" text-anchor="middle">Cao hon mep coc (Z=217) 43,2 mm</text>
+<!-- Mang: doan B ngoai than (107,0 mm @ 8 do, Lệnh 07/08) -->
+<line x1="0" y1="202.7" x2="-106" y2="217.6" class="ch"/>
+<text x="-60" y="200" class="n" text-anchor="middle">Doan B: 107,0 mm @ 8 do</text>
+<text x="-60" y="210" class="n" text-anchor="middle">-&gt; dau mang (Y=-106, Z=262,4)</text>
+<text x="-60" y="235" class="n" text-anchor="middle">Cao hon mep coc (Z=224) 38,4 mm</text>
 <!-- Vi tri gap khi cat (trong than, Y=80) -->
 <line x1="80" y1="103.1" x2="80" y2="226.3" class="ts"/>
 <text x="86" y="220" class="n">KHI CAT: A dung trong than (dinh Z=376,9),</text>
 <text x="86" y="230" class="n">B gap nguoc xuong (dau B Z~253,7, trong than)</text>
-<!-- Diem cho: bong nghi trong coc + coc -->
-<circle cx="-188.5" cy="274.5" r="20" class="pl"/>
-<circle cx="-188.5" cy="280" r="30" class="cup"/>
-<text x="-188.5" y="330" class="n" text-anchor="middle">BONG O40 NGHI TRONG COC (tam Z=205,5)</text>
-<text x="-188.5" y="340" class="warn" text-anchor="middle">DIEM CHO (Y=-188,5, Z=200) - CHOT (theo code)</text>
-<text x="-188.5" y="350" class="n" text-anchor="middle">Vong dut: coc O60 don bong (cua dung)</text>
+<!-- Diem cho: bong nghi trong coc + coc (Lệnh 08 - DIEM CHO CO DINH) -->
+<circle cx="-169.2" cy="267.5" r="20" class="pl"/>
+<circle cx="-169.2" cy="273" r="30" class="cup"/>
+<text x="-169.2" y="318" class="n" text-anchor="middle">BONG O40 NGHI TRONG COC (tam Z=212,5)</text>
+<text x="-169.2" y="328" class="warn" text-anchor="middle">DIEM CHO (Y=-169,2, Z=207,0) - CO DINH</text>
+<text x="-169.2" y="338" class="n" text-anchor="middle">Vong dut: coc O60 don bong (cua dung)</text>
+<text x="-169.2" y="348" class="n" text-anchor="middle">Mep coc Z=224; day trong coc Z=192,5</text>
 <!-- Kich thuoc doc -->
-<line x1="-230" y1="180" x2="-230" y2="280" class="dim"/><line x1="-236" y1="180" x2="-224" y2="180" class="dim"/><line x1="-236" y1="280" x2="-224" y2="280" class="dim"/>
-<text x="-236" y="232" class="dt" text-anchor="end">100 mm (Z 300 -&gt; 200)</text>
-<text x="-250" y="400" class="warn">LENH 04 - SUA HANDOFF P0-1/P0-2: B 123,2 mm @ 8 do (gap nhe 4,5 do so voi A); dau mang (Y=-122, Z=260,2), cao hon mep coc 43,2 mm.</text>
-<text x="-250" y="410" class="warn">Bong roi dau mang ~0,70 m/s, bay qua mep coc (ho mep 7,0 mm), roi vao coc; mo phong lan vat ly 10 lan: 10/10 vao coc, 0 ket, 0 roi.</text>
-<text x="-250" y="420" class="warn">LENH 06 P8f*: duoi mang B XE RANH TOAN CHIEU DAI toi s=123,2 (3 dai X 80-118 / 130-150 / 162-200; ranh X 118-130 / 150-162); duoi dac cu VOID. Roll test +-10 mm: DAT 10/10 + 50/50 MC.</text>
-<text x="-250" y="430" class="n">CHO DO: thu lan bong that 10/10; dung sai WAIT: Mang BxTay 1,45 / Mang AxTay 0,45 mm o yaw +-1 do (Lệnh 06 SS1.2 - chap nhan neu elev chinh xac +-1 do, neu khong noi ranh them 1-2 mm + kiem lai SAT).</text>
-<text x="-250" y="442" class="n">THU MO KHOA: lan bong O40 qua mang that 10 lan (10/10 toi diem cho, 0 ket, 0 roi); mo/gap 10 lan, khoa chac khi mo.</text>
-<text x="-250" y="458" class="warn">LO M3: xem bang lo trong ban-ve-laser.md - vi tri lo nao ghi CHO DO thi KHONG khoan/cat theo ban ve nay.</text>
-<text x="-250" y="468" class="n">Kiem tra ti le: in/khi mo file, do chieu dai tham chieu tren ban ve phai dung so mm ghi tren do (vd B01: 280 mm).</text>
+<line x1="-230" y1="180" x2="-230" y2="273" class="dim"/><line x1="-236" y1="180" x2="-224" y2="180" class="dim"/><line x1="-236" y1="273" x2="-224" y2="273" class="dim"/>
+<text x="-236" y="228" class="dt" text-anchor="end">93 mm (Z 300 -&gt; 207)</text>
+<text x="-250" y="400" class="warn">LENH 08 - VE LAI PHAC: diem cho CO DINH (Y=-169,2, Z=207,0) - ha truc Z 318 -&gt; 315 KHONG doi diem cho (chi elev cho doi -19,8 do -&gt; -19,26 do); duoi B xe ranh toi s=107,0 (3 dai X 80-117 / 131-149 / 163-200; ranh X 117-131 / 149-163 - khe 2 noi, N-P1-18).</text>
+<text x="-250" y="410" class="warn">Bong roi dau mang ~0,70 m/s, bay qua mep coc (ho mep 7,0 mm), roi vao coc; roll test Lệnh 07: DAT 10/10 + 50/50 MC (ho mep nho nhat 0,3 mm - BIEN MONG, bench M-1/M-2 quyet dinh cuoi).</text>
+<text x="-250" y="420" class="n">CHO DO: dung sai WAIT (K4', Z=315): elev -21,26 do / -19,26 do SACH o yaw +-1 do; -17,26 do du 0,35 mm o yaw +-1 do (tiep xuc goc - cu yaw +-0,5 do thi SACH; do V9-5 moi dong han).</text>
+<text x="-250" y="432" class="n">THU MO KHOA: lan bong O40 qua mang that 10 lan (10/10 toi diem cho, 0 ket, 0 roi); mo/gap 10 lan, khoa chac khi mo.</text>
+<text x="-250" y="448" class="warn">LO M3: xem bang lo trong ban-ve-laser.md - vi tri lo nao ghi CHO DO thi KHONG khoan/cat theo ban ve nay.</text>
+<text x="-250" y="458" class="n">Kiem tra ti le: in/khi mo file, do chieu dai tham chieu tren ban ve phai dung so mm ghi tren do (vd B01: 280 mm).</text>
 </svg>

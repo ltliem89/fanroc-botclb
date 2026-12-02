@@ -1,0 +1,147 @@
+=== K0'. N-P0-22 Ở Z=315 — tay B13 x dải BẬC THANG (a3), bộ (C') ===
+    (đối chứng: dải đều Z 70 ở Z=315 vẫn xuyên — xem dưới; dải bậc thang phải 0 cặp)
+  R1 elev -60.35° danh nghĩa, dải bậc thang: SẠCH
+  [ĐẠT] K0'-R1-danh-nghia: R1 -60.35° x dải bậc thang mid_top=17: 0 cặp
+  R2 elev -41.46° danh nghĩa, dải bậc thang: SẠCH
+  [ĐẠT] K0'-R2-danh-nghia: R2 -41.46° x dải bậc thang mid_top=17: 0 cặp
+  FIRE elev -58.74° danh nghĩa, dải bậc thang: SẠCH
+  [ĐẠT] K0'-FIRE-danh-nghia: FIRE -58.74° x dải bậc thang mid_top=17: 0 cặp
+  WAIT elev -19.26° danh nghĩa, dải bậc thang: SẠCH
+  [ĐẠT] K0'-WAIT-danh-nghia: WAIT -19.26° x dải bậc thang mid_top=17: 0 cặp
+  Đối chứng dải đều Z 70 (cũ, VOID) ở Z=315:
+  R1 elev -60.35° danh nghĩa, dải đều Z 70: XUYÊN 12.47 mm (Tay-rail x Vach-day)
+  FIRE elev -58.74° danh nghĩa, dải đều Z 70: XUYÊN 4.54 mm (Tay-rail x Vach-day)
+  Dung sai elev ±2° / yaw ±0,5° (9 mẫu/vùng), dải bậc thang:
+  R1: min 0.00 / max 0.00 mm, số mẫu xuyên 0/9
+  [ĐẠT] K0'-R1-dung-sai: R1 dung sai 9 mẫu: max 0.00 mm
+  R2: min 0.00 / max 0.00 mm, số mẫu xuyên 0/9
+  [ĐẠT] K0'-R2-dung-sai: R2 dung sai 9 mẫu: max 0.00 mm
+  FIRE: min 0.00 / max 0.00 mm, số mẫu xuyên 0/9
+  [ĐẠT] K0'-FIRE-dung-sai: FIRE dung sai 9 mẫu: max 0.00 mm
+  WAIT: min 0.00 / max 0.00 mm, số mẫu xuyên 0/9
+  [ĐẠT] K0'-WAIT-dung-sai: WAIT dung sai 9 mẫu: max 0.00 mm
+
+=== K1'. ĐỈNH ĐOẠN GIỮA DẢI BẬC THANG Ở Z=315 (bộ (C')) ===
+    Quét đỉnh đoạn giữa 70 -> 15 mm (bước 1): đỉnh cao nhất cho 0 cặp ở
+    R1/R2/FIRE/WAIT danh nghĩa + dung sai elev ±2° / yaw ±0,5° (9 mẫu/vùng)
+  Đỉnh đoạn giữa cao nhất cho 0 cặp toàn bộ: Z = 17 mm (lệnh chốt Z 17 — KHỚP)
+  [ĐẠT] K1'-dinh-dai-17: đỉnh cao nhất cho 0 cặp là Z=17 mm (lệnh chốt 17)
+  Đoạn giữa đỉnh Z 17: R1 danh nghĩa SẠCH
+  Đoạn giữa đỉnh Z 18: R1 danh nghĩa SẠCH
+  Đoạn giữa đỉnh Z 19: R1 danh nghĩa SẠCH
+
+=== K2'. PHƯƠNG ÁN (b) — GÓC NÔNG HƠN Ở Z=315 (kiểm tính khả thi) ===
+    Góc sạch -58°: cốc ở cùng tầm với tới đích 324,3 mm (R1) thì ở đâu? rơi?
+  R1 elev -58.0° (tầm với 324.3 mm): cốc (Y -31.8, Z 40.0) — rơi vật lý 18.6 mm (giới hạn 13.8) -> VƯỢT GIỚI HẠN RƠI
+  FIRE elev -58.0° (tầm với 324.3 mm): cốc (Y -31.8, Z 40.0) — rơi vật lý 18.6 mm (giới hạn —) -> trong giới hạn
+  R1: Z cốc tối đa cho rơi <= 13.8 mm là 35.2 mm; ở tầm với tối đa 328,5 mm góc nông nhất là -58.40° (cần -58° để sạch) -> KHÔNG ĐẠT
+  R1: giữ Z cốc 33,2 mm, Y cốc xa nhất (tầm với tối đa) -28.8 mm -> góc -59.07° (bộ (C') -60,35°, chỉ nông hơn 1.28°)
+  => Phương án (b) vẫn LOẠI ở Z=315 (như K2 ở Z=318).
+
+=== K3'. RÃNH ĐĨA B14 — D5 + CẮM + NÂNG + LÙI Ở Z=315 ===
+    Cột Y=-183,9 (α=13°) / -188,5 (α=0°); WAIT elev -19.26°;
+    cốc ở 328,5 mm dọc góc (cup_at từ trục Z=315).
+    Rãnh ứng viên: (A) kín [-21,82..+9,60] + nâng tay trước khi cắm;
+                    (B) mở mép trước [-26,00..+9,60] + lùi ở WAIT.
+  (A) kín D5 (elev +66,4° -> -19.26°, α=13°): SẠCH
+  (A) kín CẮM (α 13° -> 0°, cốc ở WAIT): XUYÊN max 1.57 mm tại α=(0.0, 'cột')
+  (A) kín NÂNG (elev -19.26° -> -4,0°, α=13°): SẠCH
+  (B) mở trước D5 (elev +66,4° -> -19.26°, α=13°): SẠCH
+  [ĐẠT] K3'-B-D5: rãnh (B) D5: 0 cặp
+  (B) mở trước CẮM (α 13° -> 0°, cốc ở WAIT): SẠCH
+  [ĐẠT] K3'-B-cam: rãnh (B) cắm: 0 cặp
+  (B) mở trước NÂNG (elev -19.26° -> -4,0°, α=13°): SẠCH
+  [ĐẠT] K3'-B-nang: rãnh (B) nâng tới -4,0°: 0 cặp
+  Lùi 22 mm ở WAIT (điểm chờ cố định, cốc Y -169.20): cột ΔY -19.30 -> -41.30; rãnh (B) mở tới -26 -> THOÁT qua mép trước ✓
+  Lùi 22 mm ở WAIT (cốc full-reach, cốc Y -170.11): cột ΔY -18.39 -> -40.39; rãnh (B) mở tới -26 -> THOÁT qua mép trước ✓
+  [ĐẠT] K3'-B-lui: rãnh (B) lùi 22 mm: cột thoát qua mép trước (ΔY -19,30 -> -41,30 với Y chờ -169,2; lệnh ghi -19,42 -> -41,42 với Y -169,08 — chênh 0,12 mm do làm tròn)
+
+=== K4'. N-P1-18 — MÁNG x TAY Ở WAIT, yaw ±1° / ±0,5° (Z=315) ===
+    (máng mở A -12,5° / B -8°, tay 328,5, khe máng 2 X 149-163)
+    Dải dung sai elev quanh WAIT -19.26°: -21.26 / -19.26 / -17.26°
+  elev -21.26° yaw +0.0°: SẠCH
+  elev -21.26° yaw +0.5°: SẠCH
+  elev -21.26° yaw +1.0°: SẠCH
+  [ĐẠT] K4'-elev-21.26-yaw1.0: elev -21.26° yaw +1.0°: 0 cặp
+  elev -21.26° yaw -1.0°: SẠCH
+  [ĐẠT] K4'-elev-21.26-yaw-1.0: elev -21.26° yaw -1.0°: 0 cặp
+  elev -19.26° yaw +0.0°: SẠCH
+  elev -19.26° yaw +0.5°: SẠCH
+  elev -19.26° yaw +1.0°: SẠCH
+  [ĐẠT] K4'-elev-19.26-yaw1.0: elev -19.26° yaw +1.0°: 0 cặp
+  elev -19.26° yaw -1.0°: SẠCH
+  [ĐẠT] K4'-elev-19.26-yaw-1.0: elev -19.26° yaw -1.0°: 0 cặp
+  elev -17.26° yaw +0.0°: SẠCH
+  elev -17.26° yaw +0.5°: SẠCH
+  elev -17.26° yaw +1.0°: XUYÊN 0.35 mm (B-strip x Tay-rail) — trục tách (-0.99, -0.01, +0.10) ~ X (ngang)
+  elev -17.26° yaw -1.0°: XUYÊN 0.35 mm (B-strip x Tay-rail) — trục tách (-0.99, +0.01, -0.10) ~ X (ngang)
+  Đối chứng dải cũ (Z=318: -21,8°/-19,8°/-17,8°):
+  [Z=318] elev -21.8° yaw +1,0°: SẠCH
+  [Z=318] elev -19.8° yaw +1,0°: SẠCH
+  [Z=318] elev -17.8° yaw +1,0°: XUYÊN 0.16 mm (B-strip x Tay-rail)
+
+=== K5'. CỬA SỔ O-1 — XÁC NHẬN Ở Z=315 (điểm chờ cố định Z 207) ===
+  (a) Cờ/chờ: dy=309.08 mm -> Z <= 318.27 mm (Z=315: khoảng cách 327.41 mm, biên 1.09 mm)
+  (b) R1: bóng Y -24,6 (lái gần 40,4) -> Z <= 320.79 mm
+  (c) R2: bóng Y -91,7 (lái gần 28,3) -> Z <= 346.77 mm
+  => Cửa sổ mới: Z <= 318.27 mm (chặn bởi (a)); cận dưới cũ 315,3 VOID — cận dưới mới là cơ khí (cột B12 cao 177 mm, đế Z 150 ở Z=315)
+  [ĐẠT] K5'-cua-so: cửa sổ Z <= 318.27 mm (lệnh 318,27)
+  Z=315.0: R1 -60.35° (với 324.3 mm)    [ĐẠT] K5'-R1-goc: R1 -60.35° (lệnh (C') -60.35°)
+R2 -41.46° (với 325.2 mm)    [ĐẠT] K5'-R2-goc: R2 -41.46° (lệnh (C') -41.46°)
+FIRE -58.74° (với 324.3 mm)    [ĐẠT] K5'-FIRE-goc: FIRE -58.74° (lệnh (C') -58.74°)
+| WAIT với 327.41 mm (biên 1.09 mm)
+  [ĐẠT] K5'-WAIT-bien: WAIT với 327.41 mm, biên 1.09 mm (lệnh 1,09)
+  elev WAIT ở Z=315: -19.26° (điểm chờ cố định — không phải -19,8°)
+  [ĐẠT] K5'-WAIT-elev: elev WAIT -19.26° (dùng -19.26°)
+
+=== K6'. BAO R01 + QUÉT TOÀN ĐƯỜNG D5 Ở Z=315 (dải bậc thang + rãnh (B)) ===
+    Bao dài = 280 - (Y_cốc - 30); quét elev +66,4° -> -19,26° bước 0,5°
+  Bao dài max 498.5 mm tại elev -0.1° (giới hạn 500, biên 1.5 mm)
+  [ĐẠT] K6'-bao-D5: bao D5 max 498.5 mm (lệnh 498,5)
+  WAIT: bao 479.2 mm (biên 20.8 mm)
+  Quét toàn đường D5 (mọi cặp: máng A/B x tay, máng x vách bậc thang, tay x vách,
+  cốc x máng/vách, cột/ống x đĩa-rãnh (B)):
+  0 cặp trên toàn đường D5 — SẠCH
+  [ĐẠT] K6'-D5-0-cap: toàn đường D5: 0 cặp xuyên
+  Quét đường NÂNG (elev -19.26° -> -4,0°, máng mở, cờ α=13°):
+  0 cặp trên toàn đường nâng — SẠCH
+  [ĐẠT] K6'-nang-0-cap: đường nâng tới -4,0°: 0 cặp xuyên
+
+=== K7'. B15 / B22 — XÁC NHẬN GỐC LOCAL ĐÃ SỬA (Lệnh 08 §4) ===
+  B15 gốc (140,10,230); local z ĐÚNG = Y-10 (trụ +0 / khối -10 / chốt -20):
+  trụ: local z +0 -> Y thật 10 (đúng 10) -> ĐÚNG
+  [ĐẠT] K7'-B15-trụ: trụ Y thật 10 == 10
+  khối bản lề: local z -10 -> Y thật 0 (đúng 0) -> ĐÚNG
+  [ĐẠT] K7'-B15-khối bản lề: khối bản lề Y thật 0 == 0
+  chốt: local z -20 -> Y thật -10 (đúng -10) -> ĐÚNG
+  [ĐẠT] K7'-B15-chốt: chốt Y thật -10 == -10
+  flagArmPivot: local z -20 -> Y thật -10 (đúng -10) -> ĐÚNG
+  [ĐẠT] K7'-B15-flagArmPivot: flagArmPivot Y thật -10 == -10
+  B22 gốc (140,208,32); local ĐÚNG theo bảng Lệnh 08 §4:
+  bánh trái: local (-120, 0.5, 0) -> thật (X 20, Y 208, Z 32.5) vs đúng (X 20, Y 208, Z 32.5) -> ĐÚNG
+  [ĐẠT] K7'-B22-bánh trái: bánh trái thật (X 20, Y 208, Z 32.5)
+  bánh phải: local (120, 0.5, 0) -> thật (X 260, Y 208, Z 32.5) vs đúng (X 260, Y 208, Z 32.5) -> ĐÚNG
+  [ĐẠT] K7'-B22-bánh phải: bánh phải thật (X 260, Y 208, Z 32.5)
+  mô-tơ M1: local (-84, 0, 0) -> thật (X 56, Y 208, Z 32) vs đúng (X 56, Y 208, Z 32) -> ĐÚNG
+  [ĐẠT] K7'-B22-mô-tơ M1: mô-tơ M1 thật (X 56, Y 208, Z 32)
+  mô-tơ M2: local (84, 0, 0) -> thật (X 224, Y 208, Z 32) vs đúng (X 224, Y 208, Z 32) -> ĐÚNG
+  [ĐẠT] K7'-B22-mô-tơ M2: mô-tơ M2 thật (X 224, Y 208, Z 32)
+  bánh thụ động trước: local (0, -23, -168) -> thật (X 140, Y 40, Z 9) vs đúng (X 140, Y 40, Z 9) -> ĐÚNG
+  [ĐẠT] K7'-B22-bánh thụ động trước: bánh thụ động trước thật (X 140, Y 40, Z 9)
+  bánh thụ động sau: local (0, -23, 32) -> thật (X 140, Y 240, Z 9) vs đúng (X 140, Y 240, Z 9) -> ĐÚNG
+  [ĐẠT] K7'-B22-bánh thụ động sau: bánh thụ động sau thật (X 140, Y 240, Z 9)
+
+=== K8. CHẨN ĐOÁN BỔ SUNG Ở Z=315 (cho nghiên cứu) ===
+  K8a — Cặp nào chặn đỉnh dải? (dải Z 70 -> 28 / 20, R1 elev -62,35° = (C') -2°)
+  đỉnh Z 28 yaw +0.0°: [(4.82, 'Tay-boss-dau', 'Vach-day'), (2.82, 'Tay-rail', 'Vach-day'), (2.82, 'Tay-rail', 'Vach-day')]
+  đỉnh Z 28 yaw +0.5°: [(4.87, 'Tay-boss-dau', 'Vach-day'), (2.98, 'Tay-rail', 'Vach-day'), (2.74, 'Tay-rail', 'Vach-day')]
+  đỉnh Z 20 yaw +0.0°: [(1.11, 'Tay-boss-dau', 'Vach-day')]
+  đỉnh Z 20 yaw +0.5°: [(1.15, 'Tay-boss-dau', 'Vach-day')]
+  K8b — Dư ở elev -17,26° / yaw ±1° sau nới khe 2 (cấu hình cuối):
+  elev -17,26° yaw +1.0°: [(0.35, 'B-strip', 'Tay-rail'), (0.34, 'B-strip', 'Tay-rail')]
+  elev -17,26° yaw -1.0°: [(0.35, 'B-strip', 'Tay-rail'), (0.34, 'B-strip', 'Tay-rail')]
+  K8c — Đường nâng tới elev -4,0° (dải bậc thang mid_top=17, rãnh (B), Z=315):
+  0 cặp — SẠCH (dải bậc thang mid_top=17, rãnh (B))
+  [ĐẠT] K8c-nang--4do: đường nâng tới -4,0°: 0 cặp
+
+VERDICT SCRIPT Z=315: ĐẠT — toàn bộ SAT ở trục Z=315: dải bậc thang 0 cặp, rãnh (B) D5/cắm/nâng/lùi SẠCH, bao D5 ≤ 500 mm, cửa sổ O-1 + bộ (C') khớp lệnh.

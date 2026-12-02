@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- B13 - TAY 1 BAC 328,5 mm, mat ben (nhin tu hong phai) | Bot 2 / Mau B | 1 unit = 1 mm | Dung sai cat laser +-0,5 mm -->
+<!-- NGUON SO: docs/lenh-cai-tien-08.md §2 + §5; robotSpec.ts / thingbotSpecs.ts / buildRobot.ts (Lệnh 08, 02/12/2026); scripts/sat_lenh08_z315.py (K0'/K1'/K8a). -->
+<!-- BAN PHAC - KHONG CAT THEO. Tay 1 bac 328,5 mm (Lệnh 07 §2 - cu ~350 mm VOID: bao D5 520 mm > R01 500 mm). 2 ray Formex/nhom hop 8x24 mm (X +-16); boss truc O44; boss dau O28; 4 thanh giang 4x8x80 (aZ -150, 2 ben ray); S2 MG996R o khop truc (thuoc B24). Goc lam viec bo (C') o truc Z=315: R1 -60,35 do / R2 -41,46 do / FIRE -58,74 do; cho -19,26 do; dung +66,4 do. Boss dau tay la cap chan cuoi voi dai vach bac thang (can dinh dai <= 17 mm - K8a). -->
+<!-- CHO DO: tiet dien hop (rong x cao thanh) + khoi luong tay (V-9/T3); S2 co can giam toc >=2:1 hay khong (V-9 + M-m). -->
+<svg xmlns="http://www.w3.org/2000/svg" width="460" height="220" viewBox="-50 -90 460 220">
+<style>
+ .pl{fill:#ffffff;stroke:#000000;stroke-width:1.2}
+ .cut{fill:none;stroke:#c00000;stroke-width:1;stroke-dasharray:5 3}
+ .dim{fill:none;stroke:#0044cc;stroke-width:0.8}
+ .dt{fill:#0044cc;font-family:sans-serif;font-size:7px}
+ .t{fill:#000000;font-family:sans-serif;font-size:8px;font-weight:bold}
+ .n{fill:#000000;font-family:sans-serif;font-size:7px}
+ .warn{fill:#c00000;font-family:sans-serif;font-size:7px;font-weight:bold}
+ .cup{fill:none;stroke:#0044cc;stroke-width:0.8;stroke-dasharray:4 3}
+</style>
+<text x="-40" y="-78" class="t">B13 - TAY 1 BAC 328,5 mm, mat ben (BAN PHAC - KHONG CAT THEO)</text>
+<text x="-40" y="-68" class="n">Bot 2 (ThingBot 02) - Mau B | Lệnh 08 | 1 unit = 1 mm | Truc thap Z=315 | Goc lam viec bo (C'): R1 -60,35° / R2 -41,46° / FIRE -58,74°; cho -19,26°</text>
+<!-- Ray tay: 328,5 x 24 (mat ben: dai theo X, cao theo Y) -->
+<rect x="0" y="-12" width="328.5" height="24" class="pl"/>
+<text x="164" y="2" class="n" text-anchor="middle">RAY TAY 328,5 x 24 (2 ray 8 mm, X +-16)</text>
+<!-- Boss truc O44 tai goc (0,0) -->
+<circle cx="0" cy="0" r="22" class="pl"/>
+<circle cx="0" cy="0" r="5" class="cut"/>
+<text x="0" y="34" class="n" text-anchor="middle">BOSS TRUC O44</text>
+<text x="0" y="44" class="n" text-anchor="middle">S2 MG996R (B24)</text>
+<!-- Boss dau O28 tai (328,5, 0) -->
+<circle cx="328.5" cy="0" r="14" class="pl"/>
+<circle cx="328.5" cy="0" r="5" class="cut"/>
+<text x="328.5" y="34" class="n" text-anchor="middle">BOSS DAU O28</text>
+<text x="328.5" y="44" class="warn" text-anchor="middle">CAP CHAN CUOI (K8a)</text>
+<!-- Giang: 2 manh 4x8x80, aZ -150 (dai 80 doc tay, tu 110 den 190; cao 8, duoi ray) -->
+<rect x="110" y="-20" width="80" height="8" class="pl"/>
+<text x="150" y="-26" class="n" text-anchor="middle">2 GIANG 4x8x80 (aZ -150, 2 ben ray)</text>
+<!-- Coc O60 (gimbal) treo duoi boss dau - ve dut, vi tri so bo -->
+<circle cx="328.5" cy="-52" r="30" class="cup"/>
+<line x1="328.5" y1="-14" x2="328.5" y2="-22" class="cup"/>
+<text x="328.5" y="-86" class="n" text-anchor="middle">COC O60 (gimbal, treo duoi boss dau)</text>
+<!-- Kich thuoc -->
+<line x1="0" y1="58" x2="328.5" y2="58" class="dim"/><line x1="0" y1="55" x2="0" y2="61" class="dim"/><line x1="328.5" y1="55" x2="328.5" y2="61" class="dim"/><text x="164" y="54" class="dt" text-anchor="middle">328,5 mm (tam boss truc -&gt; tam boss dau)</text>
+<line x1="345" y1="-12" x2="345" y2="12" class="dim"/><line x1="342" y1="-12" x2="348" y2="-12" class="dim"/><line x1="342" y1="12" x2="348" y2="12" class="dim"/><text x="349" y="2" class="dt">24</text>
+<text x="-40" y="76" class="warn">CANH BAO: boss dau tay la cap chan cuoi voi dai vach BAC THANG - dinh doan giua dai CHI DUOC Z 17 (Lệnh 08, N-P0-22); o dinh Z 20 con boss xuyen 1,11 mm. Ray mot minh chi can dinh dai &lt;= ~25 mm.</text>
+<text x="-40" y="86" class="n">CHO DO: tiet dien hop (rong x cao thanh) + khoi luong tay (V-9/T3); S2 co can giam toc &gt;=2:1 (V-9 + M-m). Bao D5 max 498,5 mm (SAT Z=315, bien 1,5 mm - worst-case 0,0 mm).</text>
+<text x="-40" y="96" class="warn">LO M3: xem bang lo trong ban-ve-laser.md - vi tri lo nao ghi CHO DO thi KHONG khoan/cat theo ban ve nay.</text>
+<text x="-40" y="106" class="n">Kiem tra ti le: in/khi mo file, do chieu dai tham chieu tren ban ve phai dung so mm ghi tren do (vd B01: 280 mm).</text>
+</svg>
