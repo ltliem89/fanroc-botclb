@@ -1,302 +1,359 @@
-import React from "react";
+import { useState } from "react";
 import {
+  Box,
   ChevronDown,
   ChevronUp,
-  Layers,
   Eye,
-  Focus,
-  FileSpreadsheet,
-  X,
+  Film,
+  Layers,
+  Map,
+  Pause,
+  Play,
   RotateCcw,
+  Square,
 } from "lucide-react";
-import type { ModuleSpec } from "../data/thingbotSpecs";
+import type { SimulationState } from "../data/bot2ModelBSpecs";
+import type { SimulationReadout } from "../three/bot2ModelBBuilder";
 import type { CameraPreset } from "./CadViewport";
 
 interface BottomControlDockProps {
-  collapsed: boolean;
-  onToggleCollapse: () => void;
-  explodeFactor: number;
-  onChangeExplode: (val: number) => void;
-  cameraPreset: CameraPreset;
-  onSelectCameraPreset: (preset: CameraPreset) => void;
-  showDimensions: boolean;
-  onToggleDimensions: () => void;
-  showGuideLines: boolean;
-  onToggleGuideLines: () => void;
-  showLimitBox: boolean;
-  onToggleLimitBox: () => void;
-  xRayMode: boolean;
-  onToggleXRay: () => void;
-  selectedModule: ModuleSpec | null;
-  isolatedModuleId: string | null;
-  onToggleIsolate: () => void;
-  onClearSelection: () => void;
-  onOpenSpecsForSelected: () => void;
-  activeAssemblyStage: number | null;
-  onExitAssemblyStage: () => void;
+  explodeProgress: number;
+  onExplodeChange: (v: number) => void;
+  xrayMode: boolean;
+  onToggleXray: () => void;
+  showEnvelope: boolean;
+  onToggleEnvelope: () => void;
+  onSelectCamera: (preset: CameraPreset) => void;
+  simulation: SimulationState;
+  simReadout: SimulationReadout | null;
+  onSimTogglePlay: () => void;
+  onSimSeek: (timeSec: number) => void;
+  onSimSpeedChange: (speed: number) => void;
+  onSimToggleArena: () => void;
+  onSimReset: () => void;
+  isRecording: boolean;
+  onToggleRecording: () => void;
 }
 
-const CAMERA_OPTIONS: Array<{ id: CameraPreset; label: string }> = [
+const EXPLODE_STOPS = [0, 25, 50, 75, 100];
+
+const CAMERA_BUTTONS: Array<{ id: CameraPreset; label: string }> = [
   { id: "iso", label: "Phối cảnh" },
-  { id: "top", label: "Trên" },
-  { id: "front", label: "Trước" },
-  { id: "side", label: "Cạnh" },
-  { id: "joint", label: "Khớp nối" },
+  { id: "auger", label: "Vít tải" },
+  { id: "hopper", label: "Khay TCS" },
+  { id: "turret", label: "Tháp & Cờ" },
+  { id: "climb", label: "Móc leo" },
+  { id: "arena", label: "Toàn sân" },
 ];
 
-export const BottomControlDock: React.FC<BottomControlDockProps> = ({
-  collapsed,
-  onToggleCollapse,
-  explodeFactor,
-  onChangeExplode,
-  cameraPreset,
-  onSelectCameraPreset,
-  showDimensions,
-  onToggleDimensions,
-  showGuideLines,
-  onToggleGuideLines,
-  showLimitBox,
-  onToggleLimitBox,
-  xRayMode,
-  onToggleXRay,
-  selectedModule,
-  isolatedModuleId,
-  onToggleIsolate,
-  onClearSelection,
-  onOpenSpecsForSelected,
-  activeAssemblyStage,
-  onExitAssemblyStage,
-}) => {
-  const explodePct = Math.round(explodeFactor * 100);
-  const isExploded = explodeFactor > 0.05;
+const SIM_PHASE_JUMPS = [
+  { label: "Xuất phát", sec: 0 },
+  { label: "L1 (4 Cam)", sec: 12 },
+  { label: "L2 (R1)", sec: 66 },
+  { label: "L4 (R2)", sec: 132 },
+  { label: "Rút & Cắm cờ", sec: 149 },
+  { label: "Leo 650 mm", sec: 164 },
+];
+
+export function BottomControlDock({
+  explodeProgress,
+  onExplodeChange,
+  xrayMode,
+  onToggleXray,
+  showEnvelope,
+  onToggleEnvelope,
+  onSelectCamera,
+  simulation,
+  simReadout,
+  onSimTogglePlay,
+  onSimSeek,
+  onSimSpeedChange,
+  onSimToggleArena,
+  onSimReset,
+  isRecording,
+  onToggleRecording,
+}: BottomControlDockProps) {
+  const [activeTab, setActiveTab] = useState<"cad" | "sim">("cad");
+  const [collapsed, setCollapsed] = useState(false);
+
+  const explodePct = Math.round(explodeProgress * 100);
 
   return (
-    <div
-      className="fixed bottom-4 left-1/2 z-20 w-[min(940px,94vw)] transition-transform duration-200 ease-out"
-      style={{
-        transform: collapsed
-          ? "translate(-50%, calc(100% + 16px))"
-          : "translate(-50%, 0)",
-      }}
-    >
-      {/* Attached collapse/expand handle */}
-      <div className="flex justify-center mb-1.5 pointer-events-auto">
-        <button
-          type="button"
-          onClick={onToggleCollapse}
-          style={{
-            transform: collapsed ? "translateY(-44px)" : "translateY(0)",
-          }}
-          className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/95 border border-slate-300 text-xs font-medium text-slate-700 hover:text-slate-950 hover:border-slate-400 shadow-sm transition-all whitespace-nowrap cursor-pointer"
-          title="Phím tắt H"
-        >
-          {collapsed ? (
-            <>
-              <ChevronUp className="w-3.5 h-3.5" />
-              <span>Hiện bảng điều khiển (H)</span>
-            </>
-          ) : (
-            <>
-              <ChevronDown className="w-3.5 h-3.5" />
-              <span>Ẩn điều khiển (H)</span>
-            </>
-          )}
-        </button>
+    <div className="pointer-events-auto fixed bottom-4 left-1/2 z-20 w-[min(94vw,860px)] -translate-x-1/2 rounded-xl border border-slate-300 bg-white shadow-lg">
+      {/* Top tab bar */}
+      <div className="flex items-center justify-between border-b border-slate-200 px-3 py-1.5">
+        <div className="flex items-center gap-1">
+          <button
+            onClick={() => {
+              setActiveTab("cad");
+              setCollapsed(false);
+            }}
+            className={`flex items-center gap-1.5 rounded-md px-2.5 py-1 text-xs font-semibold transition-colors ${
+              activeTab === "cad"
+                ? "bg-slate-900 text-white"
+                : "text-slate-600 hover:bg-slate-100"
+            }`}
+          >
+            <Layers className="h-3.5 w-3.5" />
+            Phân rã 13 mảnh & Góc nhìn
+          </button>
+          <button
+            onClick={() => {
+              setActiveTab("sim");
+              setCollapsed(false);
+            }}
+            className={`flex items-center gap-1.5 rounded-md px-2.5 py-1 text-xs font-semibold transition-colors ${
+              activeTab === "sim"
+                ? "bg-cyan-700 text-white"
+                : "text-slate-600 hover:bg-slate-100"
+            }`}
+          >
+            <Play className="h-3.5 w-3.5" />
+            Mô phỏng trận 180 s
+          </button>
+        </div>
+
+        <div className="flex items-center gap-2">
+          <span className="hidden font-mono text-[11px] text-slate-500 sm:inline">
+            {activeTab === "cad"
+              ? `Phân rã: ${explodePct}% · Tỷ lệ 1:1 mm`
+              : `${simulation.timeSec.toFixed(1)}s / 180s · ${simReadout?.robotPoints ?? 0}đ robot (${simReadout?.matchScoreProjected ?? 120}đ trận)`}
+          </span>
+          <button
+            onClick={() => setCollapsed((c) => !c)}
+            className="rounded p-1 text-slate-500 hover:bg-slate-100 hover:text-slate-900"
+            title={collapsed ? "Mở thanh điều khiển" : "Thu gọn thanh điều khiển"}
+          >
+            {collapsed ? (
+              <ChevronUp className="h-4 w-4" />
+            ) : (
+              <ChevronDown className="h-4 w-4" />
+            )}
+          </button>
+        </div>
       </div>
 
-      {/* Main unified dock container (solid/rgba, zero backdrop-filter over WebGL) */}
-      <div className="pointer-events-auto rounded-xl bg-white/96 border border-slate-300/90 shadow-lg overflow-hidden">
-        {/* Contextual single-row readout when a 3D part is selected or assembly stage is active */}
-        {(selectedModule || activeAssemblyStage !== null) && (
-          <div className="flex flex-wrap items-center justify-between gap-3 px-4 py-2 bg-slate-50 border-b border-slate-200 text-xs">
-            {selectedModule ? (
-              <>
-                <div className="flex items-center gap-2 min-w-0">
-                  <span className="font-mono-tabular font-semibold text-blue-700 shrink-0">
-                    {selectedModule.code}
-                  </span>
-                  <span className="font-semibold text-slate-900 truncate">
-                    {selectedModule.name}
-                  </span>
-                  <span className="text-slate-400" aria-hidden="true">
-                    ·
-                  </span>
-                  <span className="font-mono-tabular text-slate-700 whitespace-nowrap shrink-0">
-                    {selectedModule.dimensionsMm.length} ×{" "}
-                    {selectedModule.dimensionsMm.width} ×{" "}
-                    {selectedModule.dimensionsMm.height} mm
-                  </span>
-                  <span className="hidden md:inline text-slate-400" aria-hidden="true">
-                    ·
-                  </span>
-                  <span className="hidden md:inline text-slate-600 truncate">
-                    {selectedModule.joint.name}
-                  </span>
-                </div>
-                <div className="flex items-center gap-1.5 shrink-0">
-                  <button
-                    type="button"
-                    onClick={onToggleIsolate}
-                    className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-xs font-medium transition-colors whitespace-nowrap cursor-pointer ${
-                      isolatedModuleId === selectedModule.id
-                        ? "bg-blue-700 text-white"
-                        : "bg-white border border-slate-300 text-slate-700 hover:bg-slate-100"
-                    }`}
-                  >
-                    <Focus className="w-3.5 h-3.5" />
-                    <span>
-                      {isolatedModuleId === selectedModule.id
-                        ? "Hiện lại toàn bộ"
-                        : "Cô lập chi tiết"}
-                    </span>
-                  </button>
-                  <button
-                    type="button"
-                    onClick={onOpenSpecsForSelected}
-                    className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md bg-white border border-slate-300 text-slate-700 hover:bg-slate-100 text-xs font-medium whitespace-nowrap cursor-pointer"
-                  >
-                    <FileSpreadsheet className="w-3.5 h-3.5" />
-                    <span>Thông số chế tạo</span>
-                  </button>
-                  <button
-                    type="button"
-                    onClick={onClearSelection}
-                    className="p-1 rounded-md text-slate-500 hover:text-slate-900 hover:bg-slate-200/70 cursor-pointer"
-                    aria-label="Bỏ chọn chi tiết"
-                  >
-                    <X className="w-3.5 h-3.5" />
-                  </button>
-                </div>
-              </>
-            ) : (
-              <div className="flex items-center justify-between w-full">
-                <span className="text-slate-700 font-medium">
-                  Đang xem chế độ lắp ráp từng bước — Bước {activeAssemblyStage}/7
-                </span>
+      {!collapsed && activeTab === "cad" && (
+        <div className="space-y-2.5 p-3">
+          {/* Row 1: Explode slider & exact % stops */}
+          <div className="flex flex-wrap items-center gap-3">
+            <span className="w-20 font-mono text-xs font-semibold text-slate-700">
+              Phân rã {explodePct}%
+            </span>
+            <input
+              type="range"
+              min={0}
+              max={100}
+              step={1}
+              value={explodePct}
+              onChange={(e) => onExplodeChange(Number(e.target.value) / 100)}
+              className="h-1.5 flex-1 cursor-pointer accent-cyan-700"
+            />
+            <div className="flex items-center gap-1">
+              {EXPLODE_STOPS.map((stop) => (
                 <button
-                  type="button"
-                  onClick={onExitAssemblyStage}
-                  className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md bg-white border border-slate-300 text-slate-700 hover:bg-slate-100 text-xs font-medium cursor-pointer"
+                  key={stop}
+                  onClick={() => onExplodeChange(stop / 100)}
+                  className={`rounded px-2 py-0.5 font-mono text-[11px] font-medium transition-colors ${
+                    explodePct === stop
+                      ? "bg-cyan-700 text-white"
+                      : "bg-slate-100 text-slate-700 hover:bg-slate-200"
+                  }`}
                 >
-                  <RotateCcw className="w-3.5 h-3.5" />
-                  <span>Hiện đủ 10 mô-đun</span>
+                  {stop}%
                 </button>
-              </div>
-            )}
-          </div>
-        )}
-
-        {/* Primary CAD control row */}
-        <div className="flex flex-wrap items-center justify-between gap-x-5 gap-y-2.5 px-4 py-3">
-          {/* Explode / Assemble Slider */}
-          <div className="flex items-center gap-3 flex-1 min-w-[240px]">
-            <button
-              type="button"
-              onClick={() => onChangeExplode(isExploded ? 0 : 1)}
-              className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
-                isExploded
-                  ? "bg-blue-700 text-white hover:bg-blue-800"
-                  : "bg-slate-900 text-white hover:bg-slate-800"
-              }`}
-              title="Phím tắt Space"
-            >
-              <Layers className="w-3.5 h-3.5" />
-              <span>{isExploded ? "Kết hợp lại" : "Phân rã 3D"}</span>
-            </button>
-
-            <div className="flex items-center gap-2.5 flex-1">
-              <input
-                type="range"
-                min={0}
-                max={100}
-                step={1}
-                value={explodePct}
-                onChange={(e) => onChangeExplode(Number(e.target.value) / 100)}
-                aria-label="Mức độ phân rã cụm lắp ráp"
-                className="cad-slider w-full"
-              />
-              <span className="font-mono-tabular text-xs font-semibold text-slate-700 w-9 text-right shrink-0">
-                {explodePct}%
-              </span>
+              ))}
             </div>
           </div>
 
-          {/* Divider */}
-          <div className="hidden lg:block w-px h-6 bg-slate-200" />
-
-          {/* Camera Viewpoint Segmented Control */}
-          <div
-            className="flex items-center gap-0.5 p-0.5 rounded-lg bg-slate-100 border border-slate-200 shrink-0"
-            role="group"
-            aria-label="Góc nhìn CAD"
-          >
-            {CAMERA_OPTIONS.map((opt) => (
+          {/* Row 2: Camera presets & Display toggles */}
+          <div className="flex flex-wrap items-center justify-between gap-2 border-t border-slate-100 pt-2">
+            <div className="flex flex-wrap items-center gap-1">
+              {CAMERA_BUTTONS.map((cam) => (
+                <button
+                  key={cam.id}
+                  onClick={() => onSelectCamera(cam.id)}
+                  className="rounded border border-slate-200 bg-slate-50 px-2 py-1 text-[11px] font-medium text-slate-700 hover:border-slate-300 hover:bg-slate-100"
+                >
+                  {cam.label}
+                </button>
+              ))}
+            </div>
+            <div className="flex items-center gap-1.5">
               <button
-                key={opt.id}
-                type="button"
-                onClick={() => onSelectCameraPreset(opt.id)}
-                className={`px-2.5 py-1 rounded-md text-xs font-medium transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
-                  cameraPreset === opt.id
-                    ? "bg-white text-slate-950 shadow-xs"
-                    : "text-slate-600 hover:text-slate-900"
+                onClick={onToggleXray}
+                className={`flex items-center gap-1 rounded border px-2 py-1 text-[11px] font-medium ${
+                  xrayMode
+                    ? "border-cyan-700 bg-cyan-50 text-cyan-900"
+                    : "border-slate-200 bg-white text-slate-700 hover:bg-slate-50"
                 }`}
               >
-                {opt.label}
+                <Eye className="h-3 w-3" />
+                X-Ray
               </button>
-            ))}
+              <button
+                onClick={onToggleEnvelope}
+                className={`flex items-center gap-1 rounded border px-2 py-1 text-[11px] font-medium ${
+                  showEnvelope
+                    ? "border-amber-600 bg-amber-50 text-amber-900"
+                    : "border-slate-200 bg-white text-slate-700 hover:bg-slate-50"
+                }`}
+              >
+                <Box className="h-3 w-3" />
+                Bao R01
+              </button>
+              <button
+                onClick={onSimToggleArena}
+                className={`flex items-center gap-1 rounded border px-2 py-1 text-[11px] font-medium ${
+                  simulation.showArena
+                    ? "border-emerald-700 bg-emerald-50 text-emerald-900"
+                    : "border-slate-200 bg-white text-slate-700 hover:bg-slate-50"
+                }`}
+              >
+                <Map className="h-3 w-3" />
+                Sân FANROC
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {!collapsed && activeTab === "sim" && (
+        <div className="space-y-2.5 p-3">
+          {/* Live simulation stage description & metrics */}
+          <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg bg-slate-50 px-3 py-2 text-xs">
+            <div className="min-w-0 flex-1">
+              <div className="font-semibold text-slate-900">
+                {simReadout?.stageLabel ?? "Sẵn sàng xuất phát tại ô 300×300 mm"}
+              </div>
+              <div className="mt-0.5 truncate text-[11px] text-slate-600">
+                {simReadout?.actionDesc ??
+                  "Nhấn Phát để xem chuỗi hút bóng → vít tải đứng Ø50 → TCS3200/S4 → tháp ±180° → rút/cắm cờ → tời leo M4."}
+              </div>
+            </div>
+            <div className="flex items-center gap-3 font-mono text-[11px]">
+              <div>
+                <span className="text-slate-500">TCS: </span>
+                <span className="font-bold text-slate-900">
+                  {simReadout?.tcsColor ?? "IDLE"}
+                </span>
+              </div>
+              <div>
+                <span className="text-slate-500">Cờ: </span>
+                <span className="font-bold text-cyan-800">
+                  {simReadout?.flagState ?? "TRÊN GIÁ B2-09"}
+                </span>
+              </div>
+              <div>
+                <span className="text-slate-500">R01: </span>
+                <span className="font-bold text-emerald-700">
+                  {simReadout?.activeLengthMm ?? 280}×{simReadout?.activeHeightMm ?? 446}
+                </span>
+              </div>
+            </div>
           </div>
 
-          {/* Technical Overlay Toggles */}
-          <div className="flex items-center gap-1.5 shrink-0">
+          {/* Playback controls + 180s timeline scrubber */}
+          <div className="flex flex-wrap items-center gap-2">
             <button
-              type="button"
-              onClick={onToggleDimensions}
-              className={`px-2.5 py-1.5 rounded-lg text-xs font-medium border transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
-                showDimensions
-                  ? "bg-blue-50 border-blue-300 text-blue-800"
-                  : "bg-white border-slate-200 text-slate-600 hover:text-slate-900"
-              }`}
+              onClick={onSimTogglePlay}
+              className="flex items-center gap-1.5 rounded-md bg-cyan-700 px-3 py-1.5 text-xs font-semibold text-white hover:bg-cyan-800"
             >
-              Kích thước
+              {simulation.playing ? (
+                <>
+                  <Pause className="h-3.5 w-3.5" /> Tạm dừng
+                </>
+              ) : (
+                <>
+                  <Play className="h-3.5 w-3.5" /> Phát 180 s
+                </>
+              )}
             </button>
+
             <button
-              type="button"
-              onClick={onToggleGuideLines}
-              className={`px-2.5 py-1.5 rounded-lg text-xs font-medium border transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
-                showGuideLines
-                  ? "bg-blue-50 border-blue-300 text-blue-800"
-                  : "bg-white border-slate-200 text-slate-600 hover:text-slate-900"
-              }`}
+              onClick={onSimReset}
+              className="rounded-md border border-slate-200 p-1.5 text-slate-600 hover:bg-slate-100"
+              title="Đưa về 0 s"
             >
-              Đường lắp
+              <RotateCcw className="h-3.5 w-3.5" />
             </button>
+
+            <input
+              type="range"
+              min={0}
+              max={180}
+              step={0.5}
+              value={simulation.timeSec}
+              onChange={(e) => onSimSeek(Number(e.target.value))}
+              className="h-1.5 flex-1 cursor-pointer accent-cyan-700"
+            />
+
+            <span className="w-16 text-right font-mono text-xs font-semibold text-slate-800">
+              {simulation.timeSec.toFixed(1)} s
+            </span>
+
+            <div className="flex items-center gap-0.5 rounded-md border border-slate-200 p-0.5">
+              {[0.5, 1, 2, 4].map((spd) => (
+                <button
+                  key={spd}
+                  onClick={() => onSimSpeedChange(spd)}
+                  className={`rounded px-1.5 py-0.5 font-mono text-[11px] font-semibold ${
+                    simulation.speed === spd
+                      ? "bg-slate-900 text-white"
+                      : "text-slate-600 hover:bg-slate-100"
+                  }`}
+                >
+                  {spd}×
+                </button>
+              ))}
+            </div>
+
             <button
-              type="button"
-              onClick={onToggleLimitBox}
-              className={`px-2.5 py-1.5 rounded-lg text-xs font-medium border transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
-                showLimitBox
-                  ? "bg-emerald-50 border-emerald-300 text-emerald-800"
-                  : "bg-white border-slate-200 text-slate-600 hover:text-slate-900"
+              onClick={onToggleRecording}
+              className={`flex items-center gap-1 rounded-md border px-2.5 py-1.5 text-xs font-semibold ${
+                isRecording
+                  ? "border-red-600 bg-red-600 text-white"
+                  : "border-slate-300 bg-white text-slate-700 hover:bg-slate-100"
               }`}
+              title="Quay video mô phỏng 3D thành file .webm tải về máy"
             >
-              Khung 300
+              {isRecording ? (
+                <>
+                  <Square className="h-3 w-3" /> Dừng & Lưu
+                </>
+              ) : (
+                <>
+                  <Film className="h-3.5 w-3.5" /> Quay WebM
+                </>
+              )}
             </button>
+          </div>
+
+          {/* Quick phase jump buttons */}
+          <div className="flex flex-wrap items-center justify-between gap-2 border-t border-slate-100 pt-2">
+            <div className="flex flex-wrap items-center gap-1">
+              {SIM_PHASE_JUMPS.map((p) => (
+                <button
+                  key={p.label}
+                  onClick={() => {
+                    onSimSeek(p.sec);
+                    onSelectCamera(p.sec >= 160 ? "arena" : "iso");
+                  }}
+                  className="rounded border border-slate-200 bg-slate-50 px-2 py-0.5 text-[11px] font-medium text-slate-700 hover:border-cyan-600 hover:bg-cyan-50"
+                >
+                  {p.label}
+                </button>
+              ))}
+            </div>
             <button
-              type="button"
-              onClick={onToggleXRay}
-              className={`inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-medium border transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
-                xRayMode
-                  ? "bg-slate-900 border-slate-900 text-white"
-                  : "bg-white border-slate-200 text-slate-600 hover:text-slate-900"
-              }`}
-              title="Làm trong suốt khung để soi khớp nối và dây dẫn bên trong"
+              onClick={() => onSelectCamera("arena")}
+              className="text-[11px] font-semibold text-cyan-700 hover:underline"
             >
-              <Eye className="w-3.5 h-3.5" />
-              <span>X-Ray</span>
+              Góc nhìn toàn sân →
             </button>
           </div>
         </div>
-      </div>
+      )}
     </div>
   );
-};
+}

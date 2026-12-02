@@ -28,65 +28,78 @@ function getGeminiClient() {
   });
 }
 
-function loadHardwareReport(): string {
-  const reportPath = path.resolve(
-    __dirname,
-    "public/assets/aistudio/BAO_CAO_THONG_SO_MACH_THINGBOT_WEB_dad8bb48.md"
-  );
-  try {
-    if (fs.existsSync(reportPath)) {
-      return fs.readFileSync(reportPath, "utf-8");
+function loadReferenceBriefs(): string {
+  const docFiles = [
+    "public/assets/aistudio/concepts_3_mau_24abd62f.md",
+    "public/assets/aistudio/HUONG_DAN_GG_STUDIO_02d4c189.md",
+    "public/assets/aistudio/BAO_CAO_THONG_SO_MACH_THINGBOT_WEB_dad8bb48.md",
+    "public/assets/aistudio/lenh-cai-tien-01-bot2_def97016.md",
+  ];
+  const sections: string[] = [];
+  for (const rel of docFiles) {
+    const full = path.resolve(__dirname, rel);
+    try {
+      if (fs.existsSync(full)) {
+        const text = fs.readFileSync(full, "utf-8");
+        sections.push(`=== ${path.basename(rel)} ===\n${text.slice(0, 7000)}`);
+      }
+    } catch {
+      // Ignore missing individual doc
     }
-  } catch {
-    // Fallback below if file cannot be read
   }
-  return "Báo cáo ThingBot Green STEM: 4 động cơ TT 1:48 (70x22.3x36.9mm, hộp số 70x22x18mm, trục Ø5.4mm vát 3.7mm, 200RPM@6V, stall 0.8kg.cm), bánh Ø65mm, 1 mạch ThingBot (Core ESP32-C3 + Shield, chưa có kích thước cơ khí công khai nên cần gá rãnh trượt điều chỉnh), pin 2S 18650 7.4V, giới hạn luật <= 300x300x850mm.";
+  if (sections.length > 0) return sections.join("\n\n");
+  return "FANROC 2026-2027 CYAN FLAMES Luật V4 — Bot 2 Mẫu B: Hút hông trái + Vít tải đứng Ø50/56 (bước 45, cao 300) + Khay chờ 2 ngăn Z=300 (TCS3200 + S4) + Tháp xoay ±180° (S1 MG996R 2:1 lùi 155 mm) + Tay 1 bậc 335 mm (S2) & Cốc nhả Ø60 (S3) + Giá giữ cờ B2-09 + Móc leo 650 mm (B2-10) & Tời vít vô tận 20:1 tự khóa M4 (không pawl) + S5 dự phòng trống.";
 }
 
-const HARDWARE_REPORT_CONTEXT = loadHardwareReport();
+const REFERENCE_CONTEXT = loadReferenceBriefs();
 
 async function startServer() {
   const app = express();
   app.use(express.json({ limit: "2mb" }));
 
+  // Serve generated deliverables directly (DXF, SVG, STL, CSV, JSON, MD)
+  const deliverablesDir = path.resolve(__dirname, "public/deliverables");
+  if (fs.existsSync(deliverablesDir)) {
+    app.use("/deliverables", express.static(deliverablesDir));
+  }
+
   app.post("/api/engineering/analyze", async (req, res) => {
     try {
-      const { prompt, mode, calibration, selectedModule, assemblySummary } =
-        req.body ?? {};
+      const { prompt, mode, selectedModule, assemblySummary } = req.body ?? {};
 
       if (!prompt || typeof prompt !== "string" || !prompt.trim()) {
-        return res
-          .status(400)
-          .json({ error: "Vui lòng nhập câu hỏi hoặc yêu cầu phân tích kỹ thuật." });
+        return res.status(400).json({
+          error: "Vui lòng nhập câu hỏi hoặc yêu cầu phân tích kỹ thuật.",
+        });
       }
 
       const ai = getGeminiClient();
       const isDeep = mode === "deep";
+      // Free-tier safe models (user declined paid API key flow)
       const model = isDeep ? "gemini-4-hydrogen" : "gemini-3.1-flash-lite";
 
-      const systemInstruction = `Bạn là Kỹ sư Cơ khí Chế tạo & CAD/CAM cao cấp chuyên về robot thi đấu STEM (Green STEM Challenge - Bảng D2 ThingBot).
-Nhiệm vụ của bạn là tư vấn cực kỳ chính xác, thực tế, có số liệu milimet rõ ràng về:
-- Dung sai lắp ghép (fit & clearance) cho cắt laser Mica (kerf 0.12–0.18mm) và in 3D FDM nhựa PETG/PLA+ (khe hở 0.18–0.30mm).
-- Khớp nối cơ học: mộng đuôi én 60° (sliding dovetail), khớp răng lược chữ T (tab-and-slot + captive nut M3), khớp trục chữ D đôi (Ø5.4/3.7mm), ray trượt điều chỉnh mạch ThingBot.
-- Tính toán độ bền kết cấu, trọng tâm, mô-men xoắn động cơ TT 1:48 (0.8 kg·cm @ 6V) và tuân thủ luật thi đấu (<= 300x300mm, cao <850mm, 1 mạch ThingBot, tối đa 4 động cơ DC <6V, pin 2S 7.4V).
+      const systemInstruction = `Bạn là Kỹ sư Cơ khí Chế tạo & CAD/CAM cao cấp phụ trách Bot 2 (ThingBot 02 — Mẫu B) cho cuộc thi FANROC 2026–2027 (Bảng Robotics, Luật V4, chủ đề CYAN FLAMES / THANH HỎA).
 
-QUY TẮC QUAN TRỌNG:
-1. Trả lời bằng tiếng Việt kỹ thuật mạch lạc, ngắn gọn, có số liệu cụ thể (mm, độ, Nm/kg·cm, cỡ vít M3).
-2. Phân biệt rõ số liệu ĐÃ KIỂM CHỨNG (động cơ TT, luật thi) với số liệu TẠM/CẦN ĐO THỰC TẾ trên mạch ThingBot thật (theo Mục 4 & 5 của báo cáo).
-3. Đưa ra khuyến nghị chế tạo thực chiến ngay lập tức (thông số in 3D, hướng đặt lớp in để tránh gãy đuôi én, bù kerf laser, thứ tự siết ốc).
+NGUỒN SỰ THẬT DUY NHẤT (Single Source of Truth — §B + §7):
+- Thân thu gọn: 280 × 280 × 450 mm (≤ 300×300×850 mm R01). Không còn "Bảng D2", không còn tay kẹp SG92R hay càng chống lật SG90.
+- 4 Động cơ TT 1:48 (4/4): M1/M2 bánh lái Ø65; M3 CHUNG ĐAI GT2 cho con lăn hút hông trái (scoop 120 mm, cửa nạp 55 mm) & vít tải đứng Ø50/ống Ø56 (bước 45 mm, cao 300 mm); M4 tời vít vô tận 20:1 TỰ KHÓA (KHÔNG dùng chốt pawl), tang Ø24 mm (lực kéo 3.21 kgf = 2.17× tải 1.48 kg, thời gian leo 19.5 s ≤ 20 s).
+- 5 Servo (4/5 + S5 DỰ PHÒNG TRỐNG): S1 MG996R 180° + bánh răng 2:1 = ±180° (trục tháp lùi 155 mm ≥ 150 mm); S2 MG996R tay 1 bậc 335 mm ≤ 340 mm (cắm cờ dài tổng 465 mm / worst-case 472 mm ≤ 500 mm); S3 SG90 cốc nhả Ø60 mm + kẹp cờ; S4 SG90 nắp lật phân loại 2 ngăn Z=300 sau TCS3200 đọc dừng; S5 ĐỂ TRỐNG DỰ PHÒNG.
+- Cờ: Giá giữ cờ B2-09 trên thân, rút cờ ở Lượt 4 (148–152 s) rồi cắm lỗ Ø45 trên đỉnh núi.
+- Cảnh báo trung thực: Vít tải cần ≥ 133 RPM có tải để đạt K-B2 (≤ 3 s/bóng); V-1 kích thước lỗ ThingBot thật cần đo (gá rãnh ±15 mm); V-29 lỗ cờ cách chân núi 200 ± 20 mm; P12 robot chỉ móc thanh thang 650 mm ở Khu Đất, không trèo lên núi.
 
---- BÁO CÁO KỸ THUẬT GỐC ---
-${HARDWARE_REPORT_CONTEXT}`;
+Trả lời tiếng Việt kỹ thuật ngắn gọn, chính xác, có số liệu mm / kgf / giây cụ thể.
+
+--- TÀI LIỆU THAM CHIẾU ---
+${REFERENCE_CONTEXT}`;
 
       const contextBlock = [
-        "--- CẤU HÌNH CAD HIỆN TẠI ---",
-        calibration ? `Thông số hiệu chỉnh (mm): ${JSON.stringify(calibration)}` : "",
-        assemblySummary ? `Tổng thể robot: ${JSON.stringify(assemblySummary)}` : "",
+        "--- CẤU HÌNH MẪU B HIỆN TẠI ---",
+        assemblySummary ? `Thông số chính: ${JSON.stringify(assemblySummary)}` : "",
         selectedModule
-          ? `Mảnh ghép đang chọn: ${JSON.stringify(selectedModule)}`
-          : "Đang xem toàn bộ cụm lắp ráp.",
+          ? `Mảnh đang chọn: ${JSON.stringify(selectedModule)}`
+          : "Đang xem toàn bộ 13 mảnh ghép Bot 2 Mẫu B.",
         "",
-        "--- YÊU CẦU CỦA KỸ SƯ ---",
+        "--- YÊU CẦU ---",
         prompt.trim(),
       ]
         .filter(Boolean)
@@ -95,9 +108,7 @@ ${HARDWARE_REPORT_CONTEXT}`;
       const config: {
         systemInstruction: string;
         thinkingConfig?: { thinkingLevel: ThinkingLevel };
-      } = {
-        systemInstruction,
-      };
+      } = { systemInstruction };
 
       if (isDeep) {
         config.thinkingConfig = {
@@ -113,9 +124,9 @@ ${HARDWARE_REPORT_CONTEXT}`;
 
       const answer = response.text?.trim();
       if (!answer) {
-        return res
-          .status(502)
-          .json({ error: "Mô hình không trả về nội dung phân tích. Vui lòng thử lại." });
+        return res.status(502).json({
+          error: "Mô hình không trả về nội dung phân tích. Vui lòng thử lại.",
+        });
       }
 
       return res.json({
@@ -151,7 +162,9 @@ ${HARDWARE_REPORT_CONTEXT}`;
   }
 
   app.listen(PORT, "0.0.0.0", () => {
-    console.log(`ThingBot CAD 3D server running on http://localhost:${PORT}`);
+    console.log(
+      `FANROC Bot 2 Model B CAD 3D server running on http://localhost:${PORT}`
+    );
   });
 }
 

@@ -4,6 +4,7 @@ export interface ProceduralTextures {
   pcbShieldMap: THREE.CanvasTexture;
   pcbCoreMap: THREE.CanvasTexture;
   brushedMetalRoughness: THREE.CanvasTexture;
+  wormThreadMap: THREE.CanvasTexture;
   tireTreadBump: THREE.CanvasTexture;
   floorGridMap: THREE.CanvasTexture;
   contactShadowMap: THREE.CanvasTexture;
@@ -16,12 +17,10 @@ function createShieldPcbTexture(maxAnisotropy: number): THREE.CanvasTexture {
   canvas.height = 768;
   const ctx = canvas.getContext("2d")!;
 
-  // Matte deep navy-emerald ThingBot Shield solder mask
-  ctx.fillStyle = "#12344d";
+  ctx.fillStyle = "#102f47";
   ctx.fillRect(0, 0, canvas.width, canvas.height);
 
-  // Subtle copper ground plane grid & traces
-  ctx.strokeStyle = "#1b4a6c";
+  ctx.strokeStyle = "#1a486b";
   ctx.lineWidth = 3;
   for (let i = 40; i < canvas.width; i += 36) {
     ctx.beginPath();
@@ -36,31 +35,10 @@ function createShieldPcbTexture(maxAnisotropy: number): THREE.CanvasTexture {
     ctx.stroke();
   }
 
-  // Diagonal routed copper bus traces
-  ctx.strokeStyle = "#22638f";
-  ctx.lineWidth = 5;
-  const traces: Array<[number, number, number, number]> = [
-    [120, 140, 340, 320],
-    [120, 175, 340, 355],
-    [120, 600, 360, 440],
-    [880, 160, 620, 320],
-    [880, 580, 620, 440],
-    [420, 110, 420, 290],
-    [540, 110, 540, 290],
-  ];
-  for (const [x1, y1, x2, y2] of traces) {
-    ctx.beginPath();
-    ctx.moveTo(x1, y1);
-    ctx.lineTo(x2, y2);
-    ctx.stroke();
-  }
-
-  // White silkscreen perimeter border
   ctx.strokeStyle = "#e2e8f0";
   ctx.lineWidth = 5;
   ctx.strokeRect(24, 24, canvas.width - 48, canvas.height - 48);
 
-  // Corner mounting hole copper pads
   const holes: Array<[number, number]> = [
     [66, 66],
     [canvas.width - 66, 66],
@@ -78,30 +56,31 @@ function createShieldPcbTexture(maxAnisotropy: number): THREE.CanvasTexture {
     ctx.fill();
   }
 
-  // Silkscreen port legends matching the verified ThingBot report
   ctx.fillStyle = "#f8fafc";
-  ctx.font = "bold 30px monospace";
+  ctx.font = "bold 28px monospace";
   ctx.textAlign = "center";
-  ctx.fillText("THINGBOT SHIELD", canvas.width / 2, 76);
+  ctx.fillText("THINGBOT SHIELD · BOT 2 MAU B", canvas.width / 2, 74);
 
-  ctx.font = "bold 22px monospace";
-  ctx.fillStyle = "#fde68a";
-  ctx.fillText("M1", 920, 235);
-  ctx.fillText("M2", 920, 520);
-  ctx.fillText("M3", 104, 235);
-  ctx.fillText("M4", 104, 520);
-
-  ctx.fillStyle = "#cbd5e1";
   ctx.font = "bold 20px monospace";
-  ctx.fillText("S1  S2  S3  S4  S5 (GND-5V-S)", 512, 718);
-  ctx.fillText("PS2-6P  |  I2C  |  GPIO", 512, 128);
-  ctx.fillText("DC 5-9V   ON/OFF", 240, 718);
+  ctx.fillStyle = "#fde68a";
+  ctx.textAlign = "right";
+  ctx.fillText("M1:L-DRV", 965, 225);
+  ctx.fillText("M2:R-DRV", 965, 510);
+  ctx.textAlign = "left";
+  ctx.fillText("M3:AUGER", 58, 225);
+  ctx.fillText("M4:WINCH", 58, 510);
 
-  // Gold header pad banks
+  ctx.textAlign = "center";
+  ctx.fillStyle = "#cbd5e1";
+  ctx.font = "bold 18px monospace";
+  ctx.fillText("S1:SLEW  S2:ARM  S3:CUP  S4:FLAP  S5:FREE", 512, 720);
+  ctx.fillStyle = "#93c5fd";
+  ctx.fillText("PS2-6P  |  TCS3200  |  2S-7.4V", 512, 124);
+
   ctx.fillStyle = "#eab308";
   for (let i = 0; i < 15; i++) {
     ctx.beginPath();
-    ctx.arc(320 + i * 28, 670, 6, 0, Math.PI * 2);
+    ctx.arc(316 + i * 28, 672, 6, 0, Math.PI * 2);
     ctx.fill();
   }
 
@@ -138,12 +117,11 @@ function createCorePcbTexture(maxAnisotropy: number): THREE.CanvasTexture {
   ctx.font = "bold 28px monospace";
   ctx.textAlign = "center";
   ctx.fillText("THINGBOT CORE", 256, 72);
-  ctx.font = "600 22px monospace";
+  ctx.font = "600 21px monospace";
   ctx.fillStyle = "#bbf7d0";
-  ctx.fillText("ESP32-C3 WiFi / BLE", 256, 108);
+  ctx.fillText("ESP32-C3 · FANROC V4", 256, 108);
   ctx.fillText("USB-C", 256, 466);
 
-  // Dual 20-pin GPIO pads along edges
   ctx.fillStyle = "#facc15";
   for (let i = 0; i < 12; i++) {
     ctx.beginPath();
@@ -166,19 +144,52 @@ function createBrushedMetalTexture(): THREE.CanvasTexture {
   canvas.width = 256;
   canvas.height = 256;
   const ctx = canvas.getContext("2d")!;
-
   ctx.fillStyle = "#808080";
   ctx.fillRect(0, 0, 256, 256);
-
   for (let y = 0; y < 256; y++) {
-    const shade = 110 + Math.floor(Math.sin(y * 0.7) * 18 + ((y * 37) % 35));
+    const shade = 112 + Math.floor(Math.sin(y * 0.7) * 16 + ((y * 37) % 32));
     ctx.fillStyle = `rgb(${shade},${shade},${shade})`;
     ctx.fillRect(0, y, 256, 1);
   }
-
   const tex = new THREE.CanvasTexture(canvas);
   tex.wrapS = THREE.RepeatWrapping;
   tex.wrapT = THREE.RepeatWrapping;
+  tex.needsUpdate = true;
+  return tex;
+}
+
+function createWormThreadTexture(maxAnisotropy: number): THREE.CanvasTexture {
+  const canvas = document.createElement("canvas");
+  canvas.width = 256;
+  canvas.height = 256;
+  const ctx = canvas.getContext("2d")!;
+
+  ctx.fillStyle = "#cbd5e1";
+  ctx.fillRect(0, 0, 256, 256);
+
+  const pitchPx = 22;
+  for (let y = -128; y < 384; y += pitchPx) {
+    ctx.strokeStyle = "#334155";
+    ctx.lineWidth = 8;
+    ctx.beginPath();
+    ctx.moveTo(0, y);
+    ctx.lineTo(256, y + pitchPx);
+    ctx.stroke();
+
+    ctx.strokeStyle = "#f8fafc";
+    ctx.lineWidth = 5;
+    ctx.beginPath();
+    ctx.moveTo(0, y + 8);
+    ctx.lineTo(256, y + pitchPx + 8);
+    ctx.stroke();
+  }
+
+  const tex = new THREE.CanvasTexture(canvas);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.wrapS = THREE.RepeatWrapping;
+  tex.wrapT = THREE.RepeatWrapping;
+  tex.repeat.set(1, 2);
+  tex.anisotropy = maxAnisotropy;
   tex.needsUpdate = true;
   return tex;
 }
@@ -188,16 +199,13 @@ function createTireTreadTexture(): THREE.CanvasTexture {
   canvas.width = 512;
   canvas.height = 128;
   const ctx = canvas.getContext("2d")!;
-
-  ctx.fillStyle = "#2b2b2b";
+  ctx.fillStyle = "#262b33";
   ctx.fillRect(0, 0, 512, 128);
-
   ctx.fillStyle = "#d8d8d8";
   const cols = 24;
   const step = 512 / cols;
   for (let i = 0; i < cols; i++) {
     const x = i * step;
-    // Chevron lugs
     ctx.beginPath();
     ctx.moveTo(x + 2, 10);
     ctx.lineTo(x + step * 0.65, 10);
@@ -205,7 +213,6 @@ function createTireTreadTexture(): THREE.CanvasTexture {
     ctx.lineTo(x + step * 0.35, 58);
     ctx.closePath();
     ctx.fill();
-
     ctx.beginPath();
     ctx.moveTo(x + step * 0.35, 70);
     ctx.lineTo(x + step * 0.9, 70);
@@ -214,7 +221,6 @@ function createTireTreadTexture(): THREE.CanvasTexture {
     ctx.closePath();
     ctx.fill();
   }
-
   const tex = new THREE.CanvasTexture(canvas);
   tex.wrapS = THREE.RepeatWrapping;
   tex.wrapT = THREE.ClampToEdgeWrapping;
@@ -222,57 +228,56 @@ function createTireTreadTexture(): THREE.CanvasTexture {
   return tex;
 }
 
+/**
+ * 1:1 mm Engineering Floor Grid (2400 mm × 2400 mm)
+ * Highlights the 300×300 mm R01 start box and 100 mm / 50 mm CAD grid.
+ */
 function createFloorGridTexture(maxAnisotropy: number): THREE.CanvasTexture {
-  // Represents a 600mm x 600mm CAD mat (60 units x 60 units in Three.js)
-  // Center 300mm x 300mm is highlighted as the Green STEM competition boundary!
   const size = 2048;
   const canvas = document.createElement("canvas");
   canvas.width = size;
   canvas.height = size;
   const ctx = canvas.getContext("2d")!;
 
-  // Clean light drafting studio mat surface
-  ctx.fillStyle = "#e6ecf2";
+  ctx.fillStyle = "#e8eef4";
   ctx.fillRect(0, 0, size, size);
 
-  const mmTotal = 600;
+  const mmTotal = 2400;
   const pxPerMm = size / mmTotal;
 
-  // Minor 10mm grid
+  // Minor 50 mm grid
   ctx.strokeStyle = "rgba(100, 116, 139, 0.14)";
   ctx.lineWidth = 1;
-  for (let mm = 0; mm <= mmTotal; mm += 10) {
-    const p = Math.round(mm * pxPerMm) + 0.5;
-    ctx.beginPath();
-    ctx.moveTo(p, 0);
-    ctx.lineTo(p, size);
-    ctx.stroke();
-
-    ctx.beginPath();
-    ctx.moveTo(0, p);
-    ctx.lineTo(size, p);
-    ctx.stroke();
-  }
-
-  // Major 50mm grid
-  ctx.strokeStyle = "rgba(71, 85, 105, 0.28)";
-  ctx.lineWidth = 2;
   for (let mm = 0; mm <= mmTotal; mm += 50) {
     const p = Math.round(mm * pxPerMm) + 0.5;
     ctx.beginPath();
     ctx.moveTo(p, 0);
     ctx.lineTo(p, size);
     ctx.stroke();
-
     ctx.beginPath();
     ctx.moveTo(0, p);
     ctx.lineTo(size, p);
     ctx.stroke();
   }
 
-  // Center axes
-  ctx.strokeStyle = "rgba(37, 99, 235, 0.32)";
-  ctx.lineWidth = 2.5;
+  // Major 100 mm grid
+  ctx.strokeStyle = "rgba(71, 85, 105, 0.24)";
+  ctx.lineWidth = 1.8;
+  for (let mm = 0; mm <= mmTotal; mm += 100) {
+    const p = Math.round(mm * pxPerMm) + 0.5;
+    ctx.beginPath();
+    ctx.moveTo(p, 0);
+    ctx.lineTo(p, size);
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.moveTo(0, p);
+    ctx.lineTo(size, p);
+    ctx.stroke();
+  }
+
+  // Origin axes
+  ctx.strokeStyle = "rgba(37, 99, 235, 0.35)";
+  ctx.lineWidth = 2.4;
   ctx.beginPath();
   ctx.moveTo(size / 2, 0);
   ctx.lineTo(size / 2, size);
@@ -280,11 +285,38 @@ function createFloorGridTexture(maxAnisotropy: number): THREE.CanvasTexture {
   ctx.lineTo(size, size / 2);
   ctx.stroke();
 
-  // Subtle millimeter ruler marks inside 300x300 boundary
-  ctx.fillStyle = "#475569";
-  ctx.font = "600 22px monospace";
+  // R01 300×300 mm start box centered at origin
+  const r01Half = 150 * pxPerMm;
+  ctx.strokeStyle = "rgba(14, 116, 144, 0.72)";
+  ctx.lineWidth = 3.5;
+  ctx.setLineDash([12, 8]);
+  ctx.strokeRect(
+    size / 2 - r01Half,
+    size / 2 - r01Half,
+    r01Half * 2,
+    r01Half * 2
+  );
+  ctx.setLineDash([]);
+
+  // R01 500 mm forward extension limit line (from rear -140 -> +360 mm)
+  const frontLimitY = size / 2 + 360 * pxPerMm;
+  ctx.strokeStyle = "rgba(217, 119, 6, 0.55)";
+  ctx.lineWidth = 2.5;
+  ctx.setLineDash([8, 8]);
+  ctx.beginPath();
+  ctx.moveTo(size / 2 - 220 * pxPerMm, frontLimitY);
+  ctx.lineTo(size / 2 + 220 * pxPerMm, frontLimitY);
+  ctx.stroke();
+  ctx.setLineDash([]);
+
+  ctx.fillStyle = "#0e7490";
+  ctx.font = "bold 20px monospace";
   ctx.textAlign = "center";
-  ctx.fillText("MAT PHANG CHE TAO (LUOI 10 mm / 50 mm)", size / 2, size * 0.22);
+  ctx.fillText(
+    "R01 START BOX 300×300 mm · SCALE 1:1 mm",
+    size / 2,
+    size / 2 - r01Half - 14
+  );
 
   const tex = new THREE.CanvasTexture(canvas);
   tex.colorSpace = THREE.SRGBColorSpace;
@@ -299,7 +331,6 @@ function createContactShadowTexture(): THREE.CanvasTexture {
   canvas.width = size;
   canvas.height = size;
   const ctx = canvas.getContext("2d")!;
-
   const grad = ctx.createRadialGradient(
     size / 2,
     size / 2,
@@ -308,13 +339,11 @@ function createContactShadowTexture(): THREE.CanvasTexture {
     size / 2,
     size * 0.5
   );
-  grad.addColorStop(0, "rgba(15, 23, 42, 0.48)");
-  grad.addColorStop(0.55, "rgba(15, 23, 42, 0.22)");
+  grad.addColorStop(0, "rgba(15, 23, 42, 0.42)");
+  grad.addColorStop(0.55, "rgba(15, 23, 42, 0.16)");
   grad.addColorStop(1, "rgba(15, 23, 42, 0.0)");
-
   ctx.fillStyle = grad;
   ctx.fillRect(0, 0, size, size);
-
   const tex = new THREE.CanvasTexture(canvas);
   tex.needsUpdate = true;
   return tex;
@@ -327,6 +356,7 @@ export function createProceduralTextures(
   const pcbShieldMap = createShieldPcbTexture(maxAnisotropy);
   const pcbCoreMap = createCorePcbTexture(maxAnisotropy);
   const brushedMetalRoughness = createBrushedMetalTexture();
+  const wormThreadMap = createWormThreadTexture(maxAnisotropy);
   const tireTreadBump = createTireTreadTexture();
   const floorGridMap = createFloorGridTexture(maxAnisotropy);
   const contactShadowMap = createContactShadowTexture();
@@ -335,6 +365,7 @@ export function createProceduralTextures(
     pcbShieldMap,
     pcbCoreMap,
     brushedMetalRoughness,
+    wormThreadMap,
     tireTreadBump,
     floorGridMap,
     contactShadowMap,
@@ -342,6 +373,7 @@ export function createProceduralTextures(
       pcbShieldMap.dispose();
       pcbCoreMap.dispose();
       brushedMetalRoughness.dispose();
+      wormThreadMap.dispose();
       tireTreadBump.dispose();
       floorGridMap.dispose();
       contactShadowMap.dispose();

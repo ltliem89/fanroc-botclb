@@ -1,267 +1,301 @@
-import React, { useEffect, useMemo, useState } from "react";
-import { Ruler, Wrench, Sparkles } from "lucide-react";
+import { useCallback, useRef, useState } from "react";
 import {
-  DEFAULT_CALIBRATION,
-  computeAssemblySummary,
-  computeModules,
-  type CalibrationParams,
-  type ModuleId,
-} from "./data/thingbotSpecs";
-import { CadViewport, type CameraPreset } from "./components/CadViewport";
-import { BottomControlDock } from "./components/BottomControlDock";
-import { SpecsAndCalibrationDrawer } from "./components/SpecsAndCalibrationDrawer";
-import { AssemblyGuideDrawer } from "./components/AssemblyGuideDrawer";
+  FileCode2,
+  Layers,
+  Package,
+  ShieldCheck,
+  Sparkles,
+  Wrench,
+} from "lucide-react";
 import { AiEngineerDrawer } from "./components/AiEngineerDrawer";
-
-type ActiveDrawer = "none" | "specs" | "assembly" | "ai";
+import { BottomControlDock } from "./components/BottomControlDock";
+import {
+  CadViewport,
+  type CadViewportHandle,
+  type CameraPreset,
+} from "./components/CadViewport";
+import {
+  EngineeringDrawer,
+  type EngineeringTab,
+} from "./components/EngineeringDrawer";
+import {
+  ASSEMBLY_STEPS,
+  BOT2_MODULES,
+  type ModuleId,
+  type SimulationState,
+} from "./data/bot2ModelBSpecs";
+import type {
+  CollisionScanResult,
+  ScaleCheckResult,
+  SimulationReadout,
+} from "./three/bot2ModelBBuilder";
+import { triggerTextDownload } from "./utils/cadExporters";
 
 export default function App() {
-  const [calibration, setCalibration] =
-    useState<CalibrationParams>(DEFAULT_CALIBRATION);
-  const [explodeFactor, setExplodeFactor] = useState<number>(0);
-  const [activeAssemblyStage, setActiveAssemblyStage] = useState<number | null>(
-    null
-  );
+  const viewportRef = useRef<CadViewportHandle>(null);
+
+  const [explodeProgress, setExplodeProgress] = useState(0);
+  const [assemblyStage, setAssemblyStage] = useState(ASSEMBLY_STEPS.length);
   const [selectedModuleId, setSelectedModuleId] = useState<ModuleId | null>(
     null
   );
-  const [isolatedModuleId, setIsolatedModuleId] = useState<ModuleId | null>(
-    null
-  );
+  const [isolateSelected, setIsolateSelected] = useState(false);
+  const [xrayMode, setXrayMode] = useState(false);
+  const [showEnvelope, setShowEnvelope] = useState(false);
   const [cameraPreset, setCameraPreset] = useState<CameraPreset>("iso");
-  const [cameraPresetNonce, setCameraPresetNonce] = useState<number>(0);
-  const [showDimensions, setShowDimensions] = useState<boolean>(true);
-  const [showGuideLines, setShowGuideLines] = useState<boolean>(true);
-  const [showLimitBox, setShowLimitBox] = useState<boolean>(true);
-  const [xRayMode, setXRayMode] = useState<boolean>(false);
-  const [dockCollapsed, setDockCollapsed] = useState<boolean>(false);
-  const [activeDrawer, setActiveDrawer] = useState<ActiveDrawer>("none");
+  const [cameraTrigger, setCameraTrigger] = useState(0);
 
-  const modules = useMemo(() => computeModules(calibration), [calibration]);
-  const summary = useMemo(
-    () => computeAssemblySummary(calibration, modules),
-    [calibration, modules]
+  const [simulation, setSimulation] = useState<SimulationState>({
+    playing: false,
+    timeSec: 0,
+    speed: 2,
+    showArena: true,
+  });
+  const [simReadout, setSimReadout] = useState<SimulationReadout | null>(null);
+  const [isRecording, setIsRecording] = useState(false);
+
+  const [drawerOpen, setDrawerOpen] = useState(false);
+  const [drawerTab, setDrawerTab] = useState<EngineeringTab>("modules");
+  const [aiOpen, setAiOpen] = useState(false);
+
+  const [scaleChecks, setScaleChecks] = useState<ScaleCheckResult[]>([]);
+  const [collisionScans, setCollisionScans] = useState<CollisionScanResult[]>(
+    []
   );
 
-  const selectedModule = useMemo(
-    () => modules.find((m) => m.id === selectedModuleId) ?? null,
-    [modules, selectedModuleId]
-  );
-
-  const handleSelectCameraPreset = (preset: CameraPreset) => {
-    setCameraPreset(preset);
-    setCameraPresetNonce((n) => n + 1);
+  const handleOpenDrawerTab = (tab: EngineeringTab) => {
+    setAiOpen(false);
+    if (drawerOpen && drawerTab === tab) {
+      setDrawerOpen(false);
+    } else {
+      setDrawerTab(tab);
+      setDrawerOpen(true);
+    }
   };
 
-  // Global keyboard shortcuts (H = toggle HUD, Space = toggle explode, Escape = close drawer/isolation)
-  useEffect(() => {
-    const onKeyDown = (e: KeyboardEvent) => {
-      const target = e.target as HTMLElement | null;
-      const isTyping =
-        target &&
-        (target.tagName === "INPUT" ||
-          target.tagName === "TEXTAREA" ||
-          target.isContentEditable);
-      if (isTyping) return;
+  const handleSelectCamera = (preset: CameraPreset) => {
+    setCameraPreset(preset);
+    setCameraTrigger((c) => c + 1);
+  };
 
-      if (e.key === "h" || e.key === "H") {
-        setDockCollapsed((prev) => !prev);
-      } else if (e.code === "Space") {
-        e.preventDefault();
-        setExplodeFactor((prev) => (prev > 0.05 ? 0 : 1));
-      } else if (e.key === "Escape") {
-        if (activeDrawer !== "none") {
-          setActiveDrawer("none");
-        } else if (isolatedModuleId !== null) {
-          setIsolatedModuleId(null);
-        } else if (selectedModuleId !== null) {
-          setSelectedModuleId(null);
-        }
+  const handleReadyDiagnostics = useCallback(
+    (scales: ScaleCheckResult[], collisions: CollisionScanResult[]) => {
+      setScaleChecks(scales);
+      setCollisionScans(collisions);
+    },
+    []
+  );
+
+  const handleRescanCollisions = () => {
+    const results = viewportRef.current?.runCollisionSuite();
+    if (results) setCollisionScans(results);
+    const scales = viewportRef.current?.getScaleChecks();
+    if (scales) setScaleChecks(scales);
+  };
+
+  const handleExportStl = (id: ModuleId) => {
+    const stl = viewportRef.current?.exportModuleStl(id);
+    if (!stl) return;
+    const mod = BOT2_MODULES.find((m) => m.id === id);
+    const fname = `${mod?.code ?? id}_${id}.stl`;
+    triggerTextDownload(fname, stl, "model/stl");
+  };
+
+  const handleSimTogglePlay = () => {
+    setExplodeProgress(0);
+    setAssemblyStage(ASSEMBLY_STEPS.length);
+    setIsolateSelected(false);
+    setSimulation((s) => ({
+      ...s,
+      playing: !s.playing,
+      timeSec: s.timeSec >= 180 ? 0 : s.timeSec,
+      showArena: true,
+    }));
+  };
+
+  const handleSimSeek = (timeSec: number) => {
+    setExplodeProgress(0);
+    setSimulation((s) => ({ ...s, timeSec, showArena: true }));
+  };
+
+  const handleSimReset = () => {
+    setSimulation((s) => ({ ...s, playing: false, timeSec: 0 }));
+    handleSelectCamera("iso");
+  };
+
+  const handleToggleRecording = () => {
+    if (isRecording) {
+      viewportRef.current?.stopRecordingWebm();
+    } else {
+      const started = viewportRef.current?.startRecordingWebm();
+      if (started && !simulation.playing) {
+        handleSimTogglePlay();
       }
-    };
-    window.addEventListener("keydown", onKeyDown);
-    return () => window.removeEventListener("keydown", onKeyDown);
-  }, [activeDrawer, isolatedModuleId, selectedModuleId]);
+    }
+  };
+
+  const handleSimTick = useCallback(
+    (nextSec: number, readout: SimulationReadout) => {
+      setSimReadout(readout);
+      setSimulation((prev) =>
+        Math.abs(prev.timeSec - nextSec) > 0.05
+          ? { ...prev, timeSec: nextSec }
+          : prev
+      );
+    },
+    []
+  );
+
+  const handleSimFinished = useCallback(() => {
+    setSimulation((prev) => ({ ...prev, playing: false, timeSec: 180 }));
+    if (isRecording) {
+      viewportRef.current?.stopRecordingWebm();
+    }
+  }, [isRecording]);
 
   return (
-    <main className="relative w-screen h-screen overflow-hidden bg-[#e8edf3]">
-      {/* Full-bleed 100vw x 100vh 3D CAD Viewport */}
-      <CadViewport
-        calibration={calibration}
-        modulesSpec={modules}
-        summary={summary}
-        explodeFactor={explodeFactor}
-        activeAssemblyStage={activeAssemblyStage}
-        selectedModuleId={selectedModuleId}
-        isolatedModuleId={isolatedModuleId}
-        cameraPreset={cameraPreset}
-        cameraPresetNonce={cameraPresetNonce}
-        showDimensions={showDimensions}
-        showGuideLines={showGuideLines}
-        showLimitBox={showLimitBox}
-        xRayMode={xRayMode}
-        onSelectModule={(id) => {
-          setSelectedModuleId(id);
-          if (id === null) setIsolatedModuleId(null);
-        }}
-      />
-
-      {/* Top Overlay Header (Minimal, zero viewport occlusion, zero pill clutter) */}
-      <header className="pointer-events-none fixed top-0 left-0 right-0 z-20 flex items-center justify-between gap-4 px-5 py-3.5">
-        <div className="pointer-events-auto flex items-baseline gap-3 bg-white/94 border border-slate-300/80 rounded-xl px-4 py-2 shadow-sm">
-          <h1 className="text-sm font-bold tracking-tight text-slate-950 whitespace-nowrap shrink-0">
-            ThingBot CAD 3D
-          </h1>
-          <div className="hidden sm:flex items-center gap-2 text-xs text-slate-600 font-mono-tabular whitespace-nowrap">
-            <span>
-              {summary.totalLengthMm} × {summary.totalWidthMm} ×{" "}
-              {summary.totalHeightMm} mm
-            </span>
-            <span aria-hidden="true" className="text-slate-300">
-              ·
-            </span>
-            <span
-              className={
-                summary.withinGreenStemLimit
-                  ? "text-emerald-700 font-medium"
-                  : "text-red-700 font-medium"
-              }
-            >
-              {summary.withinGreenStemLimit
-                ? "Đạt chuẩn D2 ≤300 mm"
-                : "Vượt chuẩn 300 mm"}
-            </span>
+    <div className="relative flex h-screen w-screen flex-col overflow-hidden bg-[#eef3f8] text-slate-900">
+      {/* Clean Top Engineering Bar (Zero backdrop-filter over WebGL, P2-02 title visible) */}
+      <header className="z-30 flex h-12 shrink-0 items-center justify-between border-b border-slate-300 bg-white px-4">
+        <div className="flex min-w-0 items-center gap-3">
+          <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-md bg-cyan-800 font-mono text-xs font-bold text-white">
+            B2
+          </div>
+          <div className="min-w-0">
+            <h1 className="truncate text-sm font-bold tracking-tight text-slate-900">
+              FANROC 2026–2027 · CYAN FLAMES · Bot 2 — Mẫu B
+            </h1>
+            <p className="hidden truncate font-mono text-[10px] text-slate-500 md:block">
+              Hút hông + Vít tải đứng Ø50/56 + Tháp ±180° + Cờ B2-09 + Tời vít vô tận M4 · Tỷ lệ 1:1 mm
+            </p>
           </div>
         </div>
 
-        {/* Clean single-line utility drawer triggers */}
-        <nav
-          aria-label="Công cụ kỹ thuật"
-          className="pointer-events-auto flex items-center gap-2 shrink-0"
-        >
-          <button
-            type="button"
-            onClick={() =>
-              setActiveDrawer(activeDrawer === "specs" ? "none" : "specs")
-            }
-            className={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold border transition-colors whitespace-nowrap shrink-0 shadow-sm cursor-pointer ${
-              activeDrawer === "specs"
-                ? "bg-slate-900 border-slate-900 text-white"
-                : "bg-white/94 border-slate-300/90 text-slate-800 hover:bg-white hover:border-slate-400"
-            }`}
-          >
-            <Ruler className="w-3.5 h-3.5" />
-            <span>Thông số & Chế tạo</span>
-          </button>
+        <nav className="flex items-center gap-1">
+          {(
+            [
+              { id: "modules", label: "13 Mảnh", icon: Layers },
+              { id: "cad-files", label: "DXF / STL", icon: FileCode2 },
+              { id: "bom", label: "BOM Giá", icon: Package },
+              { id: "verification", label: "R01 · Cổng", icon: ShieldCheck },
+              { id: "assembly", label: "Lắp ráp", icon: Wrench },
+            ] as const
+          ).map((btn) => {
+            const Icon = btn.icon;
+            const active = drawerOpen && drawerTab === btn.id;
+            return (
+              <button
+                key={btn.id}
+                onClick={() => handleOpenDrawerTab(btn.id)}
+                className={`flex items-center gap-1.5 rounded-md px-2.5 py-1.5 text-xs font-semibold transition-colors ${
+                  active
+                    ? "bg-slate-900 text-white"
+                    : "text-slate-700 hover:bg-slate-100"
+                }`}
+              >
+                <Icon className="h-3.5 w-3.5" />
+                <span className="hidden sm:inline">{btn.label}</span>
+              </button>
+            );
+          })}
+
+          <div className="mx-1 h-4 w-px bg-slate-200" />
 
           <button
-            type="button"
-            onClick={() =>
-              setActiveDrawer(activeDrawer === "assembly" ? "none" : "assembly")
-            }
-            className={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold border transition-colors whitespace-nowrap shrink-0 shadow-sm cursor-pointer ${
-              activeDrawer === "assembly"
-                ? "bg-slate-900 border-slate-900 text-white"
-                : "bg-white/94 border-slate-300/90 text-slate-800 hover:bg-white hover:border-slate-400"
+            onClick={() => {
+              setDrawerOpen(false);
+              setAiOpen((o) => !o);
+            }}
+            className={`flex items-center gap-1.5 rounded-md border px-2.5 py-1.5 text-xs font-semibold transition-colors ${
+              aiOpen
+                ? "border-cyan-700 bg-cyan-700 text-white"
+                : "border-slate-300 bg-white text-slate-700 hover:bg-slate-50"
             }`}
           >
-            <Wrench className="w-3.5 h-3.5" />
-            <span>Trình lắp ráp</span>
-          </button>
-
-          <button
-            type="button"
-            onClick={() =>
-              setActiveDrawer(activeDrawer === "ai" ? "none" : "ai")
-            }
-            className={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold border transition-colors whitespace-nowrap shrink-0 shadow-sm cursor-pointer ${
-              activeDrawer === "ai"
-                ? "bg-blue-700 border-blue-700 text-white"
-                : "bg-white/94 border-slate-300/90 text-slate-800 hover:bg-white hover:border-slate-400"
-            }`}
-          >
-            <Sparkles
-              className={`w-3.5 h-3.5 ${
-                activeDrawer === "ai" ? "text-white" : "text-blue-600"
-              }`}
-            />
-            <span>Kỹ sư AI</span>
+            <Sparkles className="h-3.5 w-3.5" />
+            <span className="hidden lg:inline">Cố vấn AI</span>
           </button>
         </nav>
       </header>
 
-      {/* Collapsible Unified Bottom CAD Control Dock */}
-      <BottomControlDock
-        collapsed={dockCollapsed}
-        onToggleCollapse={() => setDockCollapsed((v) => !v)}
-        explodeFactor={explodeFactor}
-        onChangeExplode={setExplodeFactor}
-        cameraPreset={cameraPreset}
-        onSelectCameraPreset={handleSelectCameraPreset}
-        showDimensions={showDimensions}
-        onToggleDimensions={() => setShowDimensions((v) => !v)}
-        showGuideLines={showGuideLines}
-        onToggleGuideLines={() => setShowGuideLines((v) => !v)}
-        showLimitBox={showLimitBox}
-        onToggleLimitBox={() => setShowLimitBox((v) => !v)}
-        xRayMode={xRayMode}
-        onToggleXRay={() => setXRayMode((v) => !v)}
-        selectedModule={selectedModule}
-        isolatedModuleId={isolatedModuleId}
-        onToggleIsolate={() => {
-          if (!selectedModuleId) return;
-          setIsolatedModuleId((prev) =>
-            prev === selectedModuleId ? null : selectedModuleId
-          );
-        }}
-        onClearSelection={() => {
-          setSelectedModuleId(null);
-          setIsolatedModuleId(null);
-        }}
-        onOpenSpecsForSelected={() => setActiveDrawer("specs")}
-        activeAssemblyStage={activeAssemblyStage}
-        onExitAssemblyStage={() => setActiveAssemblyStage(null)}
-      />
+      {/* Main 3D WebGL Viewport */}
+      <main className="relative flex-1 overflow-hidden">
+        <CadViewport
+          ref={viewportRef}
+          explodeProgress={explodeProgress}
+          assemblyStage={assemblyStage}
+          selectedModuleId={selectedModuleId}
+          isolateSelected={isolateSelected}
+          xrayMode={xrayMode}
+          showEnvelope={showEnvelope}
+          cameraPreset={cameraPreset}
+          cameraTrigger={cameraTrigger}
+          simulation={simulation}
+          onSelectModule={(id) => {
+            setSelectedModuleId(id);
+            if (!id) setIsolateSelected(false);
+          }}
+          onSimTimeTick={handleSimTick}
+          onSimFinished={handleSimFinished}
+          onRecordingChange={setIsRecording}
+          onReadyDiagnostics={handleReadyDiagnostics}
+        />
 
-      {/* On-Demand Slide-Over Engineering Drawers */}
-      <SpecsAndCalibrationDrawer
-        open={activeDrawer === "specs"}
-        onClose={() => setActiveDrawer("none")}
-        modules={modules}
-        summary={summary}
-        calibration={calibration}
-        onChangeCalibration={setCalibration}
-        selectedModuleId={selectedModuleId}
-        isolatedModuleId={isolatedModuleId}
-        onSelectModule={(id) => {
-          setSelectedModuleId(id);
-          setActiveAssemblyStage(null);
-        }}
-        onIsolateModule={(id) => {
-          setIsolatedModuleId(id);
-          if (id) setSelectedModuleId(id);
-        }}
-      />
+        {/* Bottom Collapsible Control Dock */}
+        <BottomControlDock
+          explodeProgress={explodeProgress}
+          onExplodeChange={(v) => {
+            setExplodeProgress(v);
+            if (v > 0 && simulation.playing) {
+              setSimulation((s) => ({ ...s, playing: false }));
+            }
+          }}
+          xrayMode={xrayMode}
+          onToggleXray={() => setXrayMode((x) => !x)}
+          showEnvelope={showEnvelope}
+          onToggleEnvelope={() => setShowEnvelope((e) => !e)}
+          onSelectCamera={handleSelectCamera}
+          simulation={simulation}
+          simReadout={simReadout}
+          onSimTogglePlay={handleSimTogglePlay}
+          onSimSeek={handleSimSeek}
+          onSimSpeedChange={(speed) => setSimulation((s) => ({ ...s, speed }))}
+          onSimToggleArena={() =>
+            setSimulation((s) => ({ ...s, showArena: !s.showArena }))
+          }
+          onSimReset={handleSimReset}
+          isRecording={isRecording}
+          onToggleRecording={handleToggleRecording}
+        />
 
-      <AssemblyGuideDrawer
-        open={activeDrawer === "assembly"}
-        onClose={() => setActiveDrawer("none")}
-        activeStage={activeAssemblyStage}
-        onSelectStage={(stage) => {
-          setActiveAssemblyStage(stage);
-          setIsolatedModuleId(null);
-        }}
-        explodeFactor={explodeFactor}
-        onChangeExplode={setExplodeFactor}
-      />
+        {/* Unified Engineering Slide-Over Drawer */}
+        <EngineeringDrawer
+          open={drawerOpen}
+          activeTab={drawerTab}
+          onTabChange={setDrawerTab}
+          onClose={() => setDrawerOpen(false)}
+          selectedModuleId={selectedModuleId}
+          isolateSelected={isolateSelected}
+          onSelectModule={setSelectedModuleId}
+          onToggleIsolate={() => setIsolateSelected((i) => !i)}
+          assemblyStage={assemblyStage}
+          onAssemblyStageChange={(stage) => {
+            setAssemblyStage(stage);
+            setIsolateSelected(false);
+          }}
+          scaleChecks={scaleChecks}
+          collisionScans={collisionScans}
+          onRescanCollisions={handleRescanCollisions}
+          onExportStl={handleExportStl}
+        />
 
-      <AiEngineerDrawer
-        open={activeDrawer === "ai"}
-        onClose={() => setActiveDrawer("none")}
-        calibration={calibration}
-        summary={summary}
-        selectedModule={selectedModule}
-      />
-    </main>
+        {/* Optional Non-Blocking AI Engineer Drawer */}
+        <AiEngineerDrawer
+          open={aiOpen}
+          onClose={() => setAiOpen(false)}
+          selectedModuleId={selectedModuleId}
+        />
+      </main>
+    </div>
   );
 }
