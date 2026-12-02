@@ -127,11 +127,11 @@ Giả định mở (V-A1–V-A7 trong bản thảo): lỗ cờ ~200 mm (K-A1); b
 
 ## MẪU B — Hút hông + vít tải đứng + tháp xoay + tay 1 bậc tự do
 
-> Mẫu DUY NHẤT giữ leo. Mục tiêu ~242đ, hệ số ×1,10 (chỉ robot leo).
+> Mẫu DUY NHẤT giữ leo (ĐÃ HOÃN — Lệnh 03, 02/12/2026). Mục tiêu 220đ, hệ số ×1,00; 242đ (×1,10) chỉ là dự phòng khi T4 ĐẠT + ông chủ quyết lại.
 
 ### B.1. Nguyên lý hoạt động
 
-Robot hút bóng ở hông trái bằng con lăn/scoop, vít tải đứng nâng bóng lên khay chờ (Z~300 mm), cảm biến màu ở cửa ra vít tải phân luồng cam/xanh, tháp xoay + tay 1 bậc tự do gắp từng bóng ở khay và đặt vào rãnh núi (xanh) hoặc Khu Chữa Cháy (cam), tay tháp tự cắm cờ, cuối trận tời vít vô tận kéo robot treo trên thanh thang. Một chuỗi nâng–chờ–đặt duy nhất phục vụ cả hai loại bóng, không cần súng.
+Robot hút bóng ở hông trái bằng con lăn/scoop, vít tải đứng nâng bóng lên khay chờ (Z~300 mm), cảm biến màu ở cửa ra vít tải phân luồng cam/xanh, tháp xoay + tay 1 bậc tự do gắp từng bóng ở khay và đặt vào rãnh núi (xanh) hoặc Khu Chữa Cháy (cam), tay tháp tự cắm cờ; leo HOÃN (20 s cuối: lượt bóng bổ sung/kết thúc sớm), móc/tời chỉ còn là phương án dự phòng. Một chuỗi nâng–chờ–đặt duy nhất phục vụ cả hai loại bóng, không cần súng.
 
 ### B.2. Chuỗi cơ cấu
 
@@ -140,11 +140,12 @@ Robot hút bóng ở hông trái bằng con lăn/scoop, vít tải đứng nâng
 | Hút | Gom bóng sàn vào miệng hút | Con lăn cao su + scoop hông trái, miệng rộng ~120 mm, sát sàn (khe ~5 mm) | Con lăn quay cuốn bóng vào (M3) |
 | Truyền | Nâng bóng sàn → Z~300 mm | Vít tải ĐỨNG Ø50 trong ống Ø56, bước vít ~45 mm, trục đứng sát hông trái | Vít quay, bóng xoắn ốc đi lên (M3, chung đai với con lăn) |
 | Chờ / phân loại | Giữ 2 bóng, tách cam/xanh | Khay chờ 2 ngăn ở Z~300 mm; TCS3200 ở cửa ra vít tải; nắp lật phân luồng (S4) | Nắp lật gạt bóng sang ngăn cam hoặc ngăn xanh |
+| Ra điểm chờ | Đưa bóng từ khay ra điểm chờ (Y=-188,5, Z=200) | Máng trượt gập 2 đoạn (Lệnh 04 — sửa handoff P0-1/P0-2 trong hướng O-2 đã duyệt): A 81,9 mm @12,5° trong thân + B 123,2 mm @8° ngoài thân (gập nhẹ 4,5° so với A) → đầu máng (Y=-122, Z=260,2), cao hơn mép cốc (Z=217) 43,2 mm | Bóng lăn vật lý vào cốc đang chờ (v đầu máng ~0,70 m/s, hở mép 7,0 mm, thử 10 lần: 10/10 vào cốc) |
 | Tay servo | Gắp 1 bóng, đưa vào khu | Tháp xoay (S1 slew) + tay 1 bậc tự do (S2) + cốc nhả (S3), cốc Ø~60 mm | Tháp xoay ±180°, tay nâng/hạ ~0–85°, cốc mở nhả bóng |
-| Cắm cờ | Cắm cờ vào lỗ Ø45 trên núi | Tay tháp gắp cờ (cờ nạp sẵn lúc bắt đầu), đưa tới lỗ, ấn xuống | Tay hạ + ấn thẳng đứng, không ray riêng |
-| Leo | Treo robot trên thanh thang | Móc thụ động gập sát thân + tời vít vô tận (M4) | Móc lên thanh, tời kéo robot lên, tự khóa |
+| Cắm cờ | Cắm cờ vào lỗ Ø45 trên núi | Tay tháp gắp cờ ở điểm chờ từ giá cờ gập B15 (cờ nạp sẵn lúc bắt đầu), đưa tới lỗ, ấn xuống | Giá cờ gập bình hành 2 tay 178,5 mm đưa cờ ra điểm chờ lúc 136–140 s |
+| Leo | HOÃN (dự phòng) | Móc thụ động gập sát thân + tời vít vô tận (M4) — CHƯA CHỨNG MINH | Không chạy pha leo; quay lại chỉ khi T4 ĐẠT + ông chủ quyết lại |
 
-**Vì sao vít tải đứng thay băng nghiêng:** băng nghiêng cần chiều dài dốc lớn để lên Z~300 mm (góc <30° → dài >600 mm, chiếm gần hết thân), bóng dễ lăn ngược khi băng dừng. Vít tải đứng chiếm mặt bằng chỉ Ø56 mm, bóng bị kẹp giữa rãnh vít và thành ống nên không lăn ngược, dừng giữa chừng vẫn giữ bóng, nâng thẳng đứng đúng vào khay chờ trên cao. **Vì sao bỏ súng:** tháp + tay đã làm được cả 2 loại bóng, súng thêm khối lượng/điểm fail.
+**Vì sao vít tải đứng thay băng nghiêng:** băng nghiêng cần chiều dài dốc lớn để lên Z~300 mm (góc <30° → dài >600 mm, chiếm gần hết thân), bóng dễ lăn ngược khi băng dừng. Vít tải đứng chiếm mặt bằng chỉ Ø56 mm, bóng bị kẹp giữa rãnh vít và thành ống nên ít lăn ngược — NHƯNG dừng giữa chừng bóng vẫn tụt (gia tốc lăn ngược 1,93 m/s² trên dốc 16°), nên Lệnh 03 thêm 13 lá một chiều PETG 0,5 mm trong ống (cách 22,5 mm, tụt tối đa 22,5 mm < 45 mm) để giữ bóng khi dừng (thử T8: dừng vít 10 s, 0 bóng tụt quá 45 mm), nâng thẳng đứng đúng vào khay chờ trên cao. **Vì sao bỏ súng:** tháp + tay đã làm được cả 2 loại bóng, súng thêm khối lượng/điểm fail.
 
 ### B.3. Bao hình + tầm với + góc làm việc chính
 
@@ -153,21 +154,21 @@ Robot hút bóng ở hông trái bằng con lăn/scoop, vít tải đứng nâng
 | Thân robot (thu gọn) | 280 × 280 × 450 cao (tháp gập) |
 | Vít tải / ống | Vít Ø50, ống Ø56, cao 300 (sàn → Z~300); đặt sát hông trái, trong bao 280 |
 | Khay chờ | 2 ngăn, cao độ Z~300, mỗi ngăn 1 bóng; cửa ra vít tải → ngăn qua nắp lật S4 |
-| Tháp xoay | S1 slew, xoay ±180°, trục tháp ở tâm thân, cao tháp ~380 khi gập |
+| Tháp xoay | S1 slew, xoay ±180°, trục tháp ở tâm thân (140,140), cao độ trục Z=318 mm (Lệnh 03, hiệu chỉnh Lệnh 04: cửa sổ [315,3; 320,8] — biên dưới thật 315,33 mm) |
 | Tay 1 bậc (S2) | Dài ~350, góc làm việc 0–85° so với phương ngang; cốc nhả S3 ở đầu tay |
 | Tầm với ngang tối đa | Tay vươn khỏi mép thân ≤200 mm (cắm cờ / đặt bóng rãnh ngoài) |
-| Móc leo | Móc thụ động gập sát thân, vươn lên thanh thang cao 650 mm; tời vít vô tận M4 |
-| Chiều cao khi leo | Đỉnh thân ≤~620 mm (treo dưới thanh 650 mm), giới hạn 850 mm |
+| Móc leo (HOÃN) | Móc thụ động gập sát thân, vươn lên thanh thang cao 650 mm; tời vít vô tận M4 — dự phòng, CHƯA CHỨNG MINH |
+| Chiều cao khi leo (dự phòng) | Đỉnh thân ≤~620 mm (treo dưới thanh 650 mm), giới hạn 850 mm |
 
 **Kiểm tra R01 ở 3 tư thế:**
 
 | Tư thế | Kích thước | Giới hạn | Biên | Kết luận |
 |---|---|---|---|---|
-| Thu gọn (lúc bắt đầu) | 280 × 280 × 450 | 300 × 300 × 850 | 20 / 20 / 400 mm | ĐẠT |
-| Tay vươn cắm cờ | Dài 280 + 200 = 480, cao ~450 | 500 (một chiều) | 20 mm | ĐẠT, sát giới hạn — studio KHÔNG tăng tầm với |
-| Đang leo (treo dưới thanh 650) | Cao ~620, dài 280 | 850 cao | 230 mm | ĐẠT |
+| Thu gọn (lúc bắt đầu) | 297,5 × 297,5 × 450 | 300 × 300 × 850 | 2,5 / 2,5 / 400 mm | ĐẠT (biên mỏng — giữ đúng elev −59,0° ±0,5°) |
+| Tay vươn cắm cờ | Dài 280 + 218,5 = 498,5, cao ~450 | 500 (một chiều) | 1,5 mm | ĐẠT, biên chỉ 1,5 mm — KHÔNG tăng tầm với |
+| Đang leo (DỰ PHÒNG — hoãn) | Cao ~620, dài 280 | 850 cao | 230 mm | Chưa chứng minh (T4) — không chạy trong trận |
 
-**Điều kiện bổ sung sau kiểm tra độc lập:** tháp đặt ở tâm thân (cách mép trước ~140 mm) mà tay dài ~350 mm thì vươn qua mép = 210 mm, không phải ≤200 mm như bản thảo ghi — trường hợp xấu dài 490 mm, biên chỉ còn 10 mm (vẫn đạt). Studio chốt vị trí tháp lùi ≥150 mm khỏi mép trước, hoặc tay hiệu dụng ≤340 mm. Không có nòng nên không lặp lỗi v3 (cờ + nòng 85° = 503,0 mm FAIL).
+**Điều kiện bổ sung sau kiểm tra độc lập (ĐÃ GIẢI — Lệnh 03, O-1):** cửa sổ cao độ trục tháp [315,3; 320,8] mm — chốt Z=318 mm (giữa cửa sổ): cờ 349,05 mm (biên 0,95); R1 357,6 mm (tới gần 7,6 < 10); R2 339,3 mm (biên 10,7); cất −59,0° → bao 297,5×297,5 mm, đáy cốc cách sàn 0,49 mm (ở −59,5° đáy cốc −1,07 mm — Lệnh 04). Ngưỡng elev thật 58,3°; code giữ 66,4° (biên 8,1°). Góc đặt R1 −55,0° (thật −55,02°; cũ −53,9° sai 1,1°). Hai giới hạn Lệnh 02 §2.3 (≤221,8; ≤276,6) KHÔNG áp dụng — giả định cốc hạ tới miệng lỗ Z=160, tiền đề sai (kẹp giữa cột, cốc ở Z=200). Z=321 cũ nằm ngoài cửa sổ 0,2 mm. Không có nòng nên không lặp lỗi v3 (cờ + nòng 85° = 503,0 mm FAIL).
 
 ### B.4. Ngân sách cổng (4 TT + 5 servo — S5 dự phòng)
 
@@ -175,16 +176,16 @@ Robot hút bóng ở hông trái bằng con lăn/scoop, vít tải đứng nâng
 |---|---|---|
 | M1 / M2 | Bánh trái / phải | Chạy |
 | M3 | Con lăn hút + vít tải đứng | CHUNG qua dây đai, đồng bộ nhịp cấp–nâng |
-| M4 | Tời leo (vít vô tận) | Tự khóa, không pawl |
+| M4 | Tời leo (vít vô tận) — HOÃN, dự phòng | Tự khóa, không pawl; không chạy trong trận |
 | S1 | Tháp xoay (slew) | ±180° |
 | S2 | Tay 1 bậc tự do | 0–85° |
 | S3 | Cốc nhả | Mở/đóng cốc |
 | S4 | Nắp lật khay chờ | Phân luồng cam/xanh |
 | S5 | Dự phòng | Chưa gán — giữ trống cho sửa chữa sau thử nghiệm |
 
-M3 chung đai giải phóng đúng 1 cổng TT (M4 dành cho tời leo), đồng thời khóa nhịp hút–nâng thành một tốc độ duy nhất nên bóng vào vít cách nhịp, giảm nguy cơ 2 bóng chui cùng lúc. Giá phải trả: không chỉnh độc lập tốc độ hút và vít — chấp nhận được vì tỉ số đai cố định đã tính theo bước vít 45 mm.
+M3 chung đai giải phóng đúng 1 cổng TT (M4 dành cho tời leo — đã hoãn, giữ làm dự phòng), đồng thời khóa nhịp hút–nâng thành một tốc độ duy nhất nên bóng vào vít cách nhịp, giảm nguy cơ 2 bóng chui cùng lúc. Giá phải trả: không chỉnh độc lập tốc độ hút và vít — chấp nhận được vì tỉ số đai cố định đã tính theo bước vít 45 mm.
 
-### B.5. Điểm đóng góp theo luật V4 trong 180 s (hệ số ×1,10 — chỉ robot leo)
+### B.5. Điểm đóng góp theo luật V4 trong 180 s (hệ số ×1,00 — hoãn leo, Lệnh 03)
 
 | Lượt | Thời gian | Việc làm | Điểm |
 |---|---|---|---|
@@ -192,10 +193,10 @@ M3 chung đai giải phóng đúng 1 cổng TT (M4 dành cho tời leo), đồng
 | 2 | 35–75 s | Hút 3 cam + 1 xanh → 3 cam vào Khu CC, 1 xanh R1 | 15 + 5 = 20 |
 | 3 | 75–120 s | Như lượt 2 (3 cam + 1 xanh R1) | 15 + 5 = 20 |
 | 4 | 120–160 s | Hút 2 xanh → R2, tay cắm cờ | 2×10 + 20 = 40 |
-| Leo | 160–180 s | Móc + tời treo hoàn toàn trong Khu Đất | Hệ số +0,10 |
+| Lượt bóng bổ sung / kết thúc sớm | 160–180 s | Leo HOÃN — lượt bóng bổ sung hoặc kết thúc sớm | Hệ số ×1,00 |
 | **Tổng robot** | | 10 cam + 4 xanh (2 R1, 2 R2) + cờ | **100đ** |
 
-Điểm trận: điểm nhiệm vụ = robot 100 + 2 đồng đội mỗi lượt ~60đ = 220đ; hệ số leo = 1,0 + 0,10 = 1,10; điểm trận = ⌈220 × 1,10⌉ = **242đ**, chia chung 4 đội. Cờ chỉ 20đ vì chỉ R1/R2 có bóng xanh (R3 trống), không đủ điều kiện 40đ. Mẫu B chỉ nhắm R1/R2 (đủ 100đ robot); R3 để đồng đội hoặc bản sau. *(Đã kiểm chứng lại toàn bộ: bóng, điểm, timeline 35+40+45+40+20 = 180 s, phép nhân 220×1,10 = 242 — đều đúng.)*
+Điểm trận: điểm nhiệm vụ = robot 100 + 2 đồng đội mỗi lượt ~60đ = 220đ; hệ số = ×1,00 (leo hoãn); điểm trận = **220đ**, chia chung 4 đội. Cờ chỉ 20đ vì chỉ R1/R2 có bóng xanh (R3 trống), không đủ điều kiện 40đ. Mẫu B chỉ nhắm R1/R2 (đủ 100đ robot); R3 để đồng đội hoặc bản sau. *(Lệnh 03: timeline 35+40+45+40+20 = 180 s giữ nguyên; 20 s cuối là lượt bóng bổ sung/kết thúc sớm thay pha leo. 242đ (×1,10) chỉ là dự phòng khi T4 ĐẠT + ông chủ quyết lại.)*
 
 ### B.6. Tính khả thi + rủi ro lớn nhất
 
@@ -211,9 +212,9 @@ Khả thi tổng thể: cơ cấu đều là chi tiết quen thuộc (vít tải
 | R-B6 | Hút hông bỏ sót bóng khi sân đông | Thấp | Miệng hút rộng 120 mm, chạy quét chậm |
 
 **Điều kiện bổ sung sau kiểm tra độc lập:**
-1. **Thiếu chỗ giữ cờ:** cờ cắm ở lượt 4, nhưng lượt 1–3 tay tháp bận đặt bóng — vậy cờ để ở đâu trong lượt 1–3, và bước "lấy cờ" trước lượt 4 là gì? Bản thảo không mô tả. Studio phải thiết kế giá giữ cờ trên thân + bước lấy cờ vào timeline lượt 4 trước khi vẽ.
-2. **Ngân sách leo 20 s chưa chứng minh:** v3 cần ~76 s cho pha leo; timeline B không tính thời gian chạy từ khu bóng tới thanh thang. Nếu leo lố giờ hoặc thất bại, hệ số rơi về ×1,00 → điểm trận 242đ → 220đ. Phải đo/chứng minh thời gian leo (móc + tời + di chuyển tới thang) trước khi vẽ; phương án dự phòng: bắt đầu leo sớm hơn bằng cách rút ngắn lượt 4.
-3. **Điểm đọc màu phải là điểm DỪNG thật:** K-B3 phải thử đọc với vít tải ĐANG CHẠY; nếu trượt, thêm cửa dừng ở cửa ra (như mẫu A).
+1. **Thiếu chỗ giữ cờ — ĐÃ GIẢI (Lệnh 03):** giá cờ gập bình hành 2 tay 178,5 mm ở mặt trước + máng trượt gập 2 đoạn chung điểm chờ (140,−188,5,200); bước lấy cờ 136–140 s trong timeline lượt 4.
+2. **Leo HOÃN (quyết định, Lệnh 03):** cửa sổ lực–tốc độ không có nghiệm, tự khóa chưa chứng minh, móc chưa mô tả — 20 s cuối dùng cho lượt bóng bổ sung/kết thúc sớm, điểm trận 220đ (×1,00). Quay lại leo chỉ khi T4 ĐẠT (treo 30 s không tụt + leo ≤20 s) VÀ ông chủ quyết lại — khi đó điểm trận 242đ (×1,10).
+3. **Điểm đọc màu phải là điểm DỪNG thật + giữ bóng khi dừng (T8):** K-B3 phải thử đọc với vít tải ĐANG CHẠY; giữ bóng khi dừng đã có 13 lá một chiều PETG trong ống B04 (Lệnh 03, thử T8: dừng vít 10 s, 0 bóng tụt quá 45 mm).
 
 ### B.7. Việc cần kiểm chứng trước khi studio vẽ
 
@@ -407,7 +408,7 @@ Thứ tự đo: đo P0 trước (V-29, V-1, V-C1, V-C2), rồi P1. "MỞ" = chư
 | Cờ | Tay tự cắm | Tay tháp tự cắm | Tay thò thụt tự cắm, cờ trước bóng sau |
 | Leo | Hoãn | **GIỮ — tời vít vô tận M4** | Hoãn (quyết định, không phải lỗi) |
 | Điểm robot (đã kiểm chứng) | **110đ** | **100đ** | **95đ** |
-| Điểm trận mục tiêu (đã kiểm chứng) | **~220–230đ** (×1,00) | **242đ** (×1,10, chỉ khi leo thành công; rớt về 220đ nếu leo fail) | **215đ** (×1,00); kỳ vọng thực tế **235–255đ** nhờ lượt 2 |
+| Điểm trận mục tiêu (đã kiểm chứng) | **~220–230đ** (×1,00) | **220đ** (×1,00, leo hoãn; 242đ ×1,10 chỉ là dự phòng khi T4 ĐẠT + ông chủ quyết lại) | **215đ** (×1,00); kỳ vọng thực tế **235–255đ** nhờ lượt 2 |
 | R01 — biên mỏng nhất | 0 mm (tư thế cất — phải giữ ≤295 mm); 30 mm (đặt R3) | 10–20 mm (tay vươn cắm cờ) | 5 mm worst-case (rộng cất 295 mm); 37 mm worst-case (vươn cờ) |
 | Cổng (4 TT + 5 servo) | 4 + 5, dùng hết, **0 dự phòng** | 4 + 4, **S5 dự phòng** | 4 + 4, **S5 dự phòng** |
 | Rủi ro P0 lớn nhất | Bóng lăn ngược/kẹt chân băng (R-A1); đọc sai nếu bóng chưa dừng (R-A2) | Kẹt vít tải (R-B1); ngân sách leo 20 s chưa chứng minh (R-B4/B5) | Bóng kẹt dưới gầm / bênh bánh (R-C1); đọc sai trên bóng lăn → lệch FIFO (R-C2) |
@@ -436,7 +437,7 @@ Thứ tự đo: đo P0 trước (V-29, V-1, V-C1, V-C2), rồi P1. "MỞ" = chư
 
 ### Mẫu dự phòng: B — Hút hông + vít tải đứng + tháp xoay
 
-**Lý do:** trần điểm cao nhất (242đ) vì là mẫu duy nhất giữ leo; vít tải đứng giải quyết gọn bài toán nâng bóng (không lăn ngược, chiếm ít mặt bằng); M3 chung đai là ý hay (đồng bộ nhịp, giải phóng M4 cho tời). **Điều kiện để B thành mẫu chính:** (1) chứng minh ngân sách leo 20 s (so với 76 s của v3) hoặc rút ngắn lượt 4 để leo sớm; (2) thiết kế giá giữ cờ + bước lấy cờ trước lượt 4; (3) K-B3 thử đọc màu với vít tải đang chạy phải đạt; (4) chốt vị trí tháp (biên cắm cờ thực chỉ 10 mm). Nếu cả 4 điều kiện đều đạt trước khi vẽ, B có thể vượt C nhờ trần 242đ.
+**Lý do:** trần điểm 220đ (242đ chỉ là dự phòng khi leo lại — T4 ĐẠT + ông chủ quyết lại; leo đã hoãn Lệnh 03) vì là mẫu duy nhất giữ leo; vít tải đứng giải quyết gọn bài toán nâng bóng (không lăn ngược, chiếm ít mặt bằng); M3 chung đai là ý hay (đồng bộ nhịp, giải phóng M4 cho tời). **Điều kiện để B thành mẫu chính:** (1) chứng minh ngân sách leo 20 s (so với 76 s của v3) hoặc rút ngắn lượt 4 để leo sớm; (2) thiết kế giá giữ cờ + bước lấy cờ trước lượt 4; (3) K-B3 thử đọc màu với vít tải đang chạy phải đạt; (4) chốt vị trí tháp (biên cắm cờ thực chỉ 10 mm). Nếu cả 4 điều kiện đều đạt trước khi vẽ VÀ T4 ĐẠT + ông chủ quyết leo lại, B có thể vượt C nhờ trần 242đ (dự phòng).
 
 ### Mẫu thứ ba: A — Băng tải nghiêng + tay 2 bậc
 

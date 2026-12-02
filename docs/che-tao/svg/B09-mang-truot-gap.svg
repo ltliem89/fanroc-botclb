@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- B09 - MANG TRUOT GAP, mat ben (nhin tu hong phai) | Bot 2 / Mau B | 1 unit = 1 mm | Dung sai cat laser +-0,5 mm -->
+<!-- NGUON SO: robotSpec.ts / thingbotSpecs.ts (Lệnh 04, 02/12/2026): diem cho (Y=-188,5, Z=200); khay Z~300; bong O40; coc O60. -->
+<!-- BAN PHAC DUONG BAO NGOAI - KHONG CAT THEO. So nao ghi "CHO DO" thi CHUA duoc cat theo so do - phai do that truoc (T1-T8). -->
+<!-- LENH 04 (02/12/2026): SUA HANDOFF P0-1/P0-2 trong huong O-2 da duyet - B doi thanh 123,2 mm @ 8 do (gap nhe 4,5 do so voi A): dau mang (Y=-122, Z=260,2), cao hon mep coc (Z=217) 43,2 mm; bong roi dau mang ~0,70 m/s, bay qua mep coc (ho mep 7,0 mm) roi vao coc; mo phong lan vat ly 10 lan: 10/10 vao coc, 0 ket, 0 roi. -->
+<!-- LOI CU (Lệnh 03): B 227,6 mm @ 28,5 do toi dau mang (Y=-200, Z=168,7) - nam DUOI day coc; bong dap mat ngoai thanh coc, khong vao duoc (P0-1); mang B xuyen thanh + day coc o tu the mo (P0-2). -->
+<svg xmlns="http://www.w3.org/2000/svg" width="620" height="540" viewBox="-260 -20 620 540">
+<style>
+ .pl{fill:#ffffff;stroke:#000000;stroke-width:1.2}
+ .bd{fill:#f2f2f2;stroke:#000000;stroke-width:1.2}
+ .cut{fill:none;stroke:#c00000;stroke-width:1;stroke-dasharray:5 3}
+ .dim{fill:none;stroke:#0044cc;stroke-width:0.8}
+ .dt{fill:#0044cc;font-family:sans-serif;font-size:7px}
+ .t{fill:#000000;font-family:sans-serif;font-size:8px;font-weight:bold}
+ .n{fill:#000000;font-family:sans-serif;font-size:7px}
+ .warn{fill:#c00000;font-family:sans-serif;font-size:7px;font-weight:bold}
+ .ts{fill:none;stroke:#c00000;stroke-width:1;stroke-dasharray:4 3}
+ .ch{fill:none;stroke:#000000;stroke-width:1.5}
+ .cup{fill:none;stroke:#0044cc;stroke-width:0.8;stroke-dasharray:4 3}
+</style>
+<text x="-250" y="-8" class="t">B09 - MANG TRUOT GAP, mat ben (BAN PHAC - KHONG CAT THEO)</text>
+<text x="-250" y="2" class="n">Bot 2 (ThingBot 02) - Mau B | 1 unit = 1 mm | Goc toa do: mat truoc than Y=0, Z=0 la san | X am (trai) = ra truoc mat truoc</text>
+<!-- Than robot (mat ben) -->
+<rect x="0" y="30" width="280" height="450" class="bd"/>
+<line x1="0" y1="30" x2="0" y2="480" stroke="#000000" stroke-width="2"/>
+<text x="140" y="60" class="n" text-anchor="middle">THAN ROBOT (280 mm)</text>
+<text x="140" y="72" class="n" text-anchor="middle">Mat truoc: duong Y=0</text>
+<!-- San -->
+<line x1="-260" y1="480" x2="360" y2="480" stroke="#000000" stroke-width="1.5"/>
+<text x="350" y="475" class="n" text-anchor="end">SAN (Z=0)</text>
+<!-- Khay B09 (Y 80-200, Z~300) -->
+<rect x="80" y="140" width="120" height="40" class="pl"/>
+<text x="140" y="134" class="n" text-anchor="middle">KHAY B09 (Z~300)</text>
+<text x="140" y="160" class="n" text-anchor="middle">2 ngan, moi ngan ~44 mm</text>
+<!-- Mang: doan A trong than (81,9 mm @ 12,5 do) -->
+<line x1="80" y1="185" x2="0" y2="202.7" class="ch"/>
+<text x="75" y="168" class="n" text-anchor="middle">Doan A: 81,9 mm @ 12,5 do</text>
+<text x="75" y="177" class="n" text-anchor="middle">(Y=80, Z=295 -&gt; Y=0, Z=277,3)</text>
+<!-- Ban le gap -->
+<circle cx="0" cy="202.7" r="4" class="cut"/>
+<text x="12" y="200" class="warn">BAN LE GAP (Y=0, Z=277,3)</text>
+<!-- Mang: doan B ngoai than (123,2 mm @ 8 do, Lệnh 04) -->
+<line x1="0" y1="202.7" x2="-122" y2="219.8" class="ch"/>
+<text x="-60" y="200" class="n" text-anchor="middle">Doan B: 123,2 mm @ 8 do</text>
+<text x="-60" y="210" class="n" text-anchor="middle">-&gt; dau mang (Y=-122, Z=260,2)</text>
+<text x="-60" y="235" class="n" text-anchor="middle">Cao hon mep coc (Z=217) 43,2 mm</text>
+<!-- Vi tri gap khi cat (trong than, Y=80) -->
+<line x1="80" y1="103.1" x2="80" y2="226.3" class="ts"/>
+<text x="86" y="220" class="n">KHI CAT: A dung trong than (dinh Z=376,9),</text>
+<text x="86" y="230" class="n">B gap nguoc xuong (dau B Z~253,7, trong than)</text>
+<!-- Diem cho: bong nghi trong coc + coc -->
+<circle cx="-188.5" cy="274.5" r="20" class="pl"/>
+<circle cx="-188.5" cy="280" r="30" class="cup"/>
+<text x="-188.5" y="330" class="n" text-anchor="middle">BONG O40 NGHI TRONG COC (tam Z=205,5)</text>
+<text x="-188.5" y="340" class="warn" text-anchor="middle">DIEM CHO (Y=-188,5, Z=200) - CHOT (theo code)</text>
+<text x="-188.5" y="350" class="n" text-anchor="middle">Vong dut: coc O60 don bong (cua dung)</text>
+<!-- Kich thuoc doc -->
+<line x1="-230" y1="180" x2="-230" y2="280" class="dim"/><line x1="-236" y1="180" x2="-224" y2="180" class="dim"/><line x1="-236" y1="280" x2="-224" y2="280" class="dim"/>
+<text x="-236" y="232" class="dt" text-anchor="end">100 mm (Z 300 -&gt; 200)</text>
+<text x="-250" y="400" class="warn">LENH 04 - SUA HANDOFF P0-1/P0-2: B 123,2 mm @ 8 do (gap nhe 4,5 do so voi A); dau mang (Y=-122, Z=260,2), cao hon mep coc 43,2 mm.</text>
+<text x="-250" y="410" class="warn">Bong roi dau mang ~0,70 m/s, bay qua mep coc (ho mep 7,0 mm), roi vao coc; mo phong lan vat ly 10 lan: 10/10 vao coc, 0 ket, 0 roi.</text>
+<text x="-250" y="424" class="n">CHO DO: chieu rong mang (suy ra &gt;=44 mm vua bong O40 + 2 mm/ben - CHO DO chot); thu lan bong that 10/10.</text>
+<text x="-250" y="434" class="n">THU MO KHOA: lan bong O40 qua mang that 10 lan (10/10 toi diem cho, 0 ket, 0 roi); mo/gap 10 lan, khoa chac khi mo.</text>
+<text x="-250" y="458" class="warn">LO M3: xem bang lo trong ban-ve-laser.md - vi tri lo nao ghi CHO DO thi KHONG khoan/cat theo ban ve nay.</text>
+<text x="-250" y="468" class="n">Kiem tra ti le: in/khi mo file, do chieu dai tham chieu tren ban ve phai dung so mm ghi tren do (vd B01: 280 mm).</text>
+</svg>

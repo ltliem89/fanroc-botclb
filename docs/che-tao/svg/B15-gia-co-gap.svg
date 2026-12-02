@@ -1,0 +1,69 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- B15 - GIA GIU CO GAP, mat ben (nhin tu hong phai) | Bot 2 / Mau B | 1 unit = 1 mm | Dung sai cat laser +-0,5 mm -->
+<!-- NGUON SO: robotSpec.ts / thingbotSpecs.ts (Lệnh 03, 02/12/2026): tam ray 60 x 180 (Z 140-320); diem cho (Y=-188,5, Z=200); cot co O10 x 140, giua cot Z=200 (day cot Z=130, dinh Z=270); co 90x60 (2:3). -->
+<!-- BAN PHAC DUONG BAO NGOAI - KHONG CAT THEO. So nao ghi "CHO DO" thi CHUA duoc cat theo so do - phai do that truoc (T1-T8). -->
+<!-- LENH 03 (02/12/2026): MAU THUAN DA GIAI - tam ray 60x180 KHONG phai phan vuon (chi la ray dung gan ban le); phan vuon la TAY BINH HANH 2 tay 178,5 mm (giu o giu luon dung khi gap), o giu cot O14x40 om day cot Z=130-170; gap len giua cot Z=378,5 (dinh 448,5). Coc kep giua cot o Z=200 khong vuong o giu. -->
+<svg xmlns="http://www.w3.org/2000/svg" width="620" height="540" viewBox="-260 -20 620 540">
+<style>
+ .pl{fill:#ffffff;stroke:#000000;stroke-width:1.2}
+ .bd{fill:#f2f2f2;stroke:#000000;stroke-width:1.2}
+ .sk{fill:#dbeafe;stroke:#000000;stroke-width:1.2}
+ .fl{fill:#dc2626;stroke:#7f1d1d;stroke-width:1}
+ .cut{fill:none;stroke:#c00000;stroke-width:1;stroke-dasharray:5 3}
+ .dim{fill:none;stroke:#0044cc;stroke-width:0.8}
+ .dt{fill:#0044cc;font-family:sans-serif;font-size:7px}
+ .t{fill:#000000;font-family:sans-serif;font-size:8px;font-weight:bold}
+ .n{fill:#000000;font-family:sans-serif;font-size:7px}
+ .warn{fill:#c00000;font-family:sans-serif;font-size:7px;font-weight:bold}
+ .ts{fill:none;stroke:#c00000;stroke-width:1;stroke-dasharray:4 3}
+ .ch{fill:none;stroke:#000000;stroke-width:1.5}
+</style>
+<text x="-250" y="-8" class="t">B15 - GIA GIU CO GAP, mat ben (BAN PHAC - KHONG CAT THEO)</text>
+<text x="-250" y="2" class="n">Bot 2 (ThingBot 02) - Mau B | 1 unit = 1 mm | Goc toa do: mat truoc than Y=0, Z=0 la san | X am (trai) = ra truoc mat truoc</text>
+<!-- Than robot (mat ben) -->
+<rect x="0" y="30" width="280" height="450" class="bd"/>
+<line x1="0" y1="30" x2="0" y2="480" stroke="#000000" stroke-width="2"/>
+<text x="140" y="60" class="n" text-anchor="middle">THAN ROBOT (280 mm)</text>
+<text x="140" y="72" class="n" text-anchor="middle">Mat truoc: duong Y=0</text>
+<!-- San -->
+<line x1="-260" y1="480" x2="360" y2="480" stroke="#000000" stroke-width="1.5"/>
+<text x="350" y="475" class="n" text-anchor="end">SAN (Z=0)</text>
+<!-- Ray dung 60x180 (Z 140-320) -->
+<rect x="6" y="160" width="8" height="180" class="pl"/>
+<text x="20" y="250" class="n">RAY 60x180 (Z 140-320)</text>
+<text x="20" y="260" class="n">chi gan ban le - khong vuon ra diem cho</text>
+<!-- Tay binh hanh gap len (khi cat) -->
+<line x1="-10" y1="151.5" x2="-10" y2="330" class="ts"/>
+<text x="-16" y="240" class="n" text-anchor="end">KHI CAT: tay gap len</text>
+<text x="-16" y="250" class="n" text-anchor="end">(2 tay //, giu o giu dung)</text>
+<!-- Cot co khi cat (giua cot Z=378,5) -->
+<rect x="-15" y="31.5" width="10" height="140" class="pl" stroke-dasharray="4 3"/>
+<text x="-20" y="100" class="n" text-anchor="end">KHI CAT: cot dung o mat truoc,</text>
+<text x="-20" y="110" class="n" text-anchor="end">giua cot Z=378,5 (dinh 448,5)</text>
+<!-- Ban le gap -->
+<circle cx="-10" cy="330" r="4" class="cut"/>
+<text x="2" y="326" class="warn">BAN LE GAP (Y=-10, Z=150)</text>
+<!-- Tay binh hanh (mo) -->
+<line x1="-10" y1="330" x2="-188.5" y2="330" class="ch" stroke-dasharray="6 3"/>
+<text x="-100" y="322" class="n" text-anchor="middle">TAY BINH HANH 2 tay x 178,5 mm (mo)</text>
+<!-- O giu cot (mo) -->
+<rect x="-193.5" y="310" width="10" height="40" class="sk"/>
+<text x="-176" y="326" class="n">O GIU cot O14x40</text>
+<text x="-176" y="336" class="n">om day cot (Z 130-170)</text>
+<!-- Cot co (vi tri mo) -->
+<rect x="-193.5" y="210" width="10" height="140" class="pl"/>
+<text x="-200" y="200" class="n" text-anchor="end">COT CO O10 x 140</text>
+<text x="-200" y="210" class="n" text-anchor="end">giua cot Z=200 (theo code)</text>
+<!-- La co -->
+<rect x="-188.5" y="210" width="90" height="60" class="fl"/>
+<text x="-143" y="244" class="n" text-anchor="middle" fill="#ffffff">CO 90x60 (2:3)</text>
+<!-- Kich thuoc doc cot co -->
+<line x1="-230" y1="210" x2="-230" y2="350" class="dim"/><line x1="-236" y1="210" x2="-224" y2="210" class="dim"/><line x1="-236" y1="350" x2="-224" y2="350" class="dim"/>
+<text x="-236" y="282" class="dt" text-anchor="end">140 mm (Z 130 -&gt; 270)</text>
+<text x="-250" y="400" class="warn">LENH 03 - MAU THUAN DA GIAI: tam ray 60x180 ngan hon 188,5 mm vi ray KHONG phai phan vuon.</text>
+<text x="-250" y="410" class="warn">Phan vuon la TAY BINH HANH 2 tay 178,5 mm: o giu O14x40 om day cot Z=130-170; gap len giua cot Z=378,5 (dinh 448,5).</text>
+<text x="-250" y="424" class="n">CHO DO: luc kep o giu + chot khoa khi mo (thu giu co 5/5 khi xe chay 2 m + phanh gap + quay 180 do x5); mo/gap 10 lan, khoa chac khi mo.</text>
+<text x="-250" y="434" class="n">THU MO KHOA: giu co 5/5 khi xe chay 2 m + phanh gap + quay 180 do x5; mo/gap 10 lan, khoa chac khi mo.</text>
+<text x="-250" y="458" class="warn">LO M3: xem bang lo trong ban-ve-laser.md - vi tri lo nao ghi CHO DO thi KHONG khoan/cat theo ban ve nay.</text>
+<text x="-250" y="468" class="n">Kiem tra ti le: in/khi mo file, do chieu dai tham chieu tren ban ve phai dung so mm ghi tren do (vd B01: 280 mm).</text>
+</svg>

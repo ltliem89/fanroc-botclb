@@ -1,0 +1,280 @@
+{
+  "date": "2026-12-02T06:42:14.594Z",
+  "nominal": {
+    "label": "danh nghĩa (không nhiễu)",
+    "outcome": "in-cup",
+    "outcomeVi": "VÀO CỐC ✓",
+    "tipSpeedMps": 0.699,
+    "rimClearanceMm": 7,
+    "rimCrossOffsetMm": 2.4,
+    "landingOffsetMm": 9.3,
+    "settleTimeSec": 0.806,
+    "samples": 1614,
+    "events": [
+      "t=0.534s: rời đầu máng v=0.699 m/s",
+      "t=0.647s: chạm đáy trong cốc, lệch tâm 9.3 mm",
+      "t=0.649s: chạm thành trong cốc (giữ bóng)",
+      "t=0.806s: bóng NẰM YÊN trong cốc (lệch tâm 8.1 mm)"
+    ]
+  },
+  "trials": [
+    {
+      "label": "lần 1",
+      "outcome": "in-cup",
+      "outcomeVi": "VÀO CỐC ✓",
+      "tipSpeedMps": 0.701,
+      "rimClearanceMm": 6.4,
+      "rimCrossOffsetMm": 2.6,
+      "landingOffsetMm": 9.5,
+      "settleTimeSec": 0.846,
+      "samples": 1694,
+      "events": [
+        "t=0.506s: rời đầu máng v=0.701 m/s",
+        "t=0.619s: chạm đáy trong cốc, lệch tâm 9.5 mm",
+        "t=0.620s: chạm thành trong cốc (giữ bóng)",
+        "t=0.726s: chạm thành trong cốc (giữ bóng)",
+        "t=0.827s: chạm thành trong cốc (giữ bóng)",
+        "t=0.846s: bóng NẰM YÊN trong cốc (lệch tâm 10.0 mm)"
+      ],
+      "jitter": {
+        "v0Mps": 0.044,
+        "lateralMm": 2.2,
+        "restitution": 0.28,
+        "frictionMmS2": 1153
+      }
+    },
+    {
+      "label": "lần 2",
+      "outcome": "in-cup",
+      "outcomeVi": "VÀO CỐC ✓",
+      "tipSpeedMps": 0.699,
+      "rimClearanceMm": 6.5,
+      "rimCrossOffsetMm": 2.4,
+      "landingOffsetMm": 9.3,
+      "settleTimeSec": 0.916,
+      "samples": 1834,
+      "events": [
+        "t=0.532s: rời đầu máng v=0.699 m/s",
+        "t=0.646s: chạm đáy trong cốc, lệch tâm 9.3 mm",
+        "t=0.647s: chạm thành trong cốc (giữ bóng)",
+        "t=0.764s: chạm thành trong cốc (giữ bóng)",
+        "t=0.864s: chạm thành trong cốc (giữ bóng)",
+        "t=0.916s: bóng NẰM YÊN trong cốc (lệch tâm 10.0 mm)"
+      ],
+      "jitter": {
+        "v0Mps": 0.002,
+        "lateralMm": -2.2,
+        "restitution": 0.35,
+        "frictionMmS2": 1025
+      }
+    },
+    {
+      "label": "lần 3",
+      "outcome": "in-cup",
+      "outcomeVi": "VÀO CỐC ✓",
+      "tipSpeedMps": 0.7,
+      "rimClearanceMm": 7,
+      "rimCrossOffsetMm": 2.5,
+      "landingOffsetMm": 9.4,
+      "settleTimeSec": 0.824,
+      "samples": 1649,
+      "events": [
+        "t=0.505s: rời đầu máng v=0.700 m/s",
+        "t=0.618s: chạm đáy trong cốc, lệch tâm 9.4 mm",
+        "t=0.619s: chạm thành trong cốc (giữ bóng)",
+        "t=0.824s: bóng NẰM YÊN trong cốc (lệch tâm 7.0 mm)"
+      ],
+      "jitter": {
+        "v0Mps": 0.045,
+        "lateralMm": 1,
+        "restitution": 0.32,
+        "frictionMmS2": 886
+      }
+    },
+    {
+      "label": "lần 4",
+      "outcome": "in-cup",
+      "outcomeVi": "VÀO CỐC ✓",
+      "tipSpeedMps": 0.7,
+      "rimClearanceMm": 6.5,
+      "rimCrossOffsetMm": 2.5,
+      "landingOffsetMm": 9.4,
+      "settleTimeSec": 0.868,
+      "samples": 1737,
+      "events": [
+        "t=0.518s: rời đầu máng v=0.700 m/s",
+        "t=0.632s: chạm đáy trong cốc, lệch tâm 9.4 mm",
+        "t=0.633s: chạm thành trong cốc (giữ bóng)",
+        "t=0.753s: chạm thành trong cốc (giữ bóng)",
+        "t=0.854s: chạm thành trong cốc (giữ bóng)",
+        "t=0.868s: bóng NẰM YÊN trong cốc (lệch tâm 10.0 mm)"
+      ],
+      "jitter": {
+        "v0Mps": 0.024,
+        "lateralMm": -2.2,
+        "restitution": 0.33,
+        "frictionMmS2": 1195
+      }
+    },
+    {
+      "label": "lần 5",
+      "outcome": "in-cup",
+      "outcomeVi": "VÀO CỐC ✓",
+      "tipSpeedMps": 0.701,
+      "rimClearanceMm": 6,
+      "rimCrossOffsetMm": 2.6,
+      "landingOffsetMm": 9.5,
+      "settleTimeSec": 0.89,
+      "samples": 1782,
+      "events": [
+        "t=0.503s: rời đầu máng v=0.701 m/s",
+        "t=0.617s: chạm đáy trong cốc, lệch tâm 9.5 mm",
+        "t=0.617s: chạm thành trong cốc (giữ bóng)",
+        "t=0.721s: chạm thành trong cốc (giữ bóng)",
+        "t=0.822s: chạm thành trong cốc (giữ bóng)",
+        "t=0.890s: bóng NẰM YÊN trong cốc (lệch tâm 10.0 mm)"
+      ],
+      "jitter": {
+        "v0Mps": 0.048,
+        "lateralMm": 2.8,
+        "restitution": 0.32,
+        "frictionMmS2": 1117
+      }
+    },
+    {
+      "label": "lần 6",
+      "outcome": "in-cup",
+      "outcomeVi": "VÀO CỐC ✓",
+      "tipSpeedMps": 0.7,
+      "rimClearanceMm": 7,
+      "rimCrossOffsetMm": 2.5,
+      "landingOffsetMm": 9.4,
+      "settleTimeSec": 0.826,
+      "samples": 1654,
+      "events": [
+        "t=0.512s: rời đầu máng v=0.700 m/s",
+        "t=0.625s: chạm đáy trong cốc, lệch tâm 9.4 mm",
+        "t=0.626s: chạm thành trong cốc (giữ bóng)",
+        "t=0.826s: bóng NẰM YÊN trong cốc (lệch tâm 7.1 mm)"
+      ],
+      "jitter": {
+        "v0Mps": 0.034,
+        "lateralMm": 1,
+        "restitution": 0.32,
+        "frictionMmS2": 944
+      }
+    },
+    {
+      "label": "lần 7",
+      "outcome": "in-cup",
+      "outcomeVi": "VÀO CỐC ✓",
+      "tipSpeedMps": 0.7,
+      "rimClearanceMm": 6.6,
+      "rimCrossOffsetMm": 2.5,
+      "landingOffsetMm": 9.3,
+      "settleTimeSec": 0.87,
+      "samples": 1741,
+      "events": [
+        "t=0.519s: rời đầu máng v=0.700 m/s",
+        "t=0.633s: chạm đáy trong cốc, lệch tâm 9.3 mm",
+        "t=0.634s: chạm thành trong cốc (giữ bóng)",
+        "t=0.774s: chạm thành trong cốc (giữ bóng)",
+        "t=0.870s: bóng NẰM YÊN trong cốc (lệch tâm 10.0 mm)"
+      ],
+      "jitter": {
+        "v0Mps": 0.022,
+        "lateralMm": -1.9,
+        "restitution": 0.35,
+        "frictionMmS2": 1168
+      }
+    },
+    {
+      "label": "lần 8",
+      "outcome": "in-cup",
+      "outcomeVi": "VÀO CỐC ✓",
+      "tipSpeedMps": 0.7,
+      "rimClearanceMm": 7.1,
+      "rimCrossOffsetMm": 2.5,
+      "landingOffsetMm": 9.4,
+      "settleTimeSec": 0.822,
+      "samples": 1646,
+      "events": [
+        "t=0.510s: rời đầu máng v=0.700 m/s",
+        "t=0.624s: chạm đáy trong cốc, lệch tâm 9.4 mm",
+        "t=0.625s: chạm thành trong cốc (giữ bóng)",
+        "t=0.822s: bóng NẰM YÊN trong cốc (lệch tâm 4.1 mm)"
+      ],
+      "jitter": {
+        "v0Mps": 0.036,
+        "lateralMm": 0.1,
+        "restitution": 0.34,
+        "frictionMmS2": 880
+      }
+    },
+    {
+      "label": "lần 9",
+      "outcome": "in-cup",
+      "outcomeVi": "VÀO CỐC ✓",
+      "tipSpeedMps": 0.7,
+      "rimClearanceMm": 6.9,
+      "rimCrossOffsetMm": 2.5,
+      "landingOffsetMm": 9.4,
+      "settleTimeSec": 0.816,
+      "samples": 1633,
+      "events": [
+        "t=0.512s: rời đầu máng v=0.700 m/s",
+        "t=0.626s: chạm đáy trong cốc, lệch tâm 9.4 mm",
+        "t=0.627s: chạm thành trong cốc (giữ bóng)",
+        "t=0.816s: bóng NẰM YÊN trong cốc (lệch tâm 8.9 mm)"
+      ],
+      "jitter": {
+        "v0Mps": 0.033,
+        "lateralMm": 1.3,
+        "restitution": 0.25,
+        "frictionMmS2": 863
+      }
+    },
+    {
+      "label": "lần 10",
+      "outcome": "in-cup",
+      "outcomeVi": "VÀO CỐC ✓",
+      "tipSpeedMps": 0.701,
+      "rimClearanceMm": 6.4,
+      "rimCrossOffsetMm": 2.6,
+      "landingOffsetMm": 9.5,
+      "settleTimeSec": 0.858,
+      "samples": 1717,
+      "events": [
+        "t=0.503s: rời đầu máng v=0.701 m/s",
+        "t=0.617s: chạm đáy trong cốc, lệch tâm 9.5 mm",
+        "t=0.617s: chạm thành trong cốc (giữ bóng)",
+        "t=0.741s: chạm thành trong cốc (giữ bóng)",
+        "t=0.842s: chạm thành trong cốc (giữ bóng)",
+        "t=0.858s: bóng NẰM YÊN trong cốc (lệch tâm 10.0 mm)"
+      ],
+      "jitter": {
+        "v0Mps": 0.048,
+        "lateralMm": 2.1,
+        "restitution": 0.34,
+        "frictionMmS2": 1177
+      }
+    }
+  ],
+  "passed": 10,
+  "control": {
+    "label": "đối chứng hình học CŨ",
+    "outcome": "hit-outer-wall",
+    "outcomeVi": "ĐẬP MẶT NGOÀI THÀNH ✗",
+    "tipSpeedMps": 0,
+    "rimClearanceMm": 999,
+    "rimCrossOffsetMm": null,
+    "landingOffsetMm": null,
+    "settleTimeSec": null,
+    "samples": 1060,
+    "events": [
+      "t=0.529s: ĐẬP MẶT NGOÀI THÀNH CỐC ngay trên máng (tâm bóng Y=-138.5, Z=214.5, kc tâm–thành 20.0 mm < 20) — bóng KẸT, không tới được đầu máng"
+    ]
+  },
+  "controlFails": true,
+  "verdict": "DAT"
+}
