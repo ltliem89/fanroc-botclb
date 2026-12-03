@@ -1,352 +1,319 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useRef, useState } from "react";
 import {
-  Bot,
-  FileSpreadsheet,
-  ListChecks,
-  PlayCircle,
-  RotateCcw,
-} from 'lucide-react';
+  FileCode2,
+  FlaskConical,
+  Package,
+  ShieldCheck,
+  Sliders,
+  Sparkles,
+} from "lucide-react";
+import { AiEngineerDrawer } from "./components/AiEngineerDrawer";
+import { BottomControlDock } from "./components/BottomControlDock";
+import {
+  CadViewport,
+  type CadViewportHandle,
+  type CameraPreset,
+} from "./components/CadViewport";
+import {
+  EngineeringDrawer,
+  type EngineeringTab,
+} from "./components/EngineeringDrawer";
 import {
   ASSEMBLY_STEPS,
-  MATERIAL_LEGEND,
-  PARTS_BY_ID,
-  type RobotPartSpec,
-  type RobotPose,
-} from './data/robotSpec';
-import {
-  RobotViewport,
-  type RobotViewportHandle,
-  type SimTelemetry,
-} from './components/RobotViewport';
-import { ControlDock } from './components/ControlDock';
-import { PartInspector } from './components/PartInspector';
-import { AssemblyGuideDrawer } from './components/AssemblyGuideDrawer';
-import { EngineerAssistant } from './components/EngineerAssistant';
-import { DeliverablesModal } from './components/DeliverablesModal';
-import type { CollisionAndScaleReport } from './three/buildRobot';
-import { downloadTextFile } from './utils/exporters';
+  BOT2_MODULES,
+  DEFAULT_BOT2_PARAMS,
+  type Bot2ParametricConfig,
+  type ModuleId,
+  type SimulationState,
+} from "./data/bot2ModelBSpecs";
+import type {
+  CollisionScanResult,
+  ScaleCheckResult,
+  SimulationReadout,
+} from "./three/bot2ModelBBuilder";
+import { triggerTextDownload } from "./utils/cadExporters";
 
 export default function App() {
-  const viewportRef = useRef<RobotViewportHandle>(null);
+  const viewportRef = useRef<CadViewportHandle>(null);
 
-  const [pose, setPose] = useState<RobotPose>('stowed');
-  const [explodePercent, setExplodePercent] = useState(0);
-  const [showDimensions, setShowDimensions] = useState(false);
-  const [showGrid, setShowGrid] = useState(true);
-  const [micaWireframe, setMicaWireframe] = useState(false);
-  const [autoRotate, setAutoRotate] = useState(false);
-  const [dockCollapsed, setDockCollapsed] = useState(false);
-  const [resetSignal, setResetSignal] = useState(0);
+  const [explodeProgress, setExplodeProgress] = useState(0);
+  const [assemblyStage, setAssemblyStage] = useState(ASSEMBLY_STEPS.length);
+  const [selectedModuleId, setSelectedModuleId] = useState<ModuleId | null>(
+    null
+  );
+  const [isolateSelected, setIsolateSelected] = useState(false);
+  const [xrayMode, setXrayMode] = useState(false);
+  const [showEnvelope, setShowEnvelope] = useState(false);
+  const [cameraPreset, setCameraPreset] = useState<CameraPreset>("iso");
+  const [cameraTrigger, setCameraTrigger] = useState(0);
 
-  const [selectedPartId, setSelectedPartId] = useState<string | null>(null);
-  const [guideOpen, setGuideOpen] = useState(false);
-  const [activeStep, setActiveStep] = useState(1);
-  const [engineerOpen, setEngineerOpen] = useState(false);
-  const [pendingPrompt, setPendingPrompt] = useState<string | null>(null);
-  const [deliverablesOpen, setDeliverablesOpen] = useState(false);
-  const [auditReport, setAuditReport] = useState<CollisionAndScaleReport | null>(null);
+  const [parametricConfig, setParametricConfig] =
+    useState<Bot2ParametricConfig>(DEFAULT_BOT2_PARAMS);
 
-  // 180s Match Simulation state
-  const [simMode, setSimMode] = useState(false);
-  const [simPlaying, setSimPlaying] = useState(false);
-  const [simSpeed, setSimSpeed] = useState<0.5 | 1 | 2>(1);
-  const [simResetSignal, setSimResetSignal] = useState(0);
-  const [simTelemetry, setSimTelemetry] = useState<SimTelemetry | null>(null);
+  const [simulation, setSimulation] = useState<SimulationState>({
+    playing: false,
+    timeSec: 0,
+    speed: 2,
+    showArena: true,
+  });
+  const [simReadout, setSimReadout] = useState<SimulationReadout | null>(null);
   const [isRecording, setIsRecording] = useState(false);
-  // Thử T8 — dừng vít giữa chừng (16 s)
-  const [t8TestMode, setT8TestMode] = useState(false);
 
-  const selectedPart: RobotPartSpec | null = selectedPartId
-    ? PARTS_BY_ID[selectedPartId] ?? null
-    : null;
+  const [drawerOpen, setDrawerOpen] = useState(false);
+  const [drawerTab, setDrawerTab] = useState<EngineeringTab>("b24-parts");
+  const [aiOpen, setAiOpen] = useState(false);
 
-  const highlightedPartIds = useMemo(() => {
-    if (!guideOpen) return null;
-    const step = ASSEMBLY_STEPS.find((s) => s.step === activeStep);
-    return step ? step.partIds : null;
-  }, [guideOpen, activeStep]);
+  const [scaleChecks, setScaleChecks] = useState<ScaleCheckResult[]>([]);
+  const [collisionScans, setCollisionScans] = useState<CollisionScanResult[]>(
+    []
+  );
 
-  const handleSelectPose = useCallback((nextPose: RobotPose) => {
-    setSimMode(false);
-    setSimPlaying(false);
-    setPose(nextPose);
-    if (nextPose === 'exploded') {
-      setExplodePercent(100);
+  const handleOpenDrawerTab = (tab: EngineeringTab) => {
+    setAiOpen(false);
+    if (drawerOpen && drawerTab === tab) {
+      setDrawerOpen(false);
     } else {
-      setExplodePercent(0);
+      setDrawerTab(tab);
+      setDrawerOpen(true);
     }
-  }, []);
+  };
 
-  const handleExplodeChange = useCallback((pct: number) => {
-    setExplodePercent(pct);
-    if (pct > 10) {
-      setPose('exploded');
-    } else if (pct === 0) {
-      setPose('stowed');
-    }
-  }, []);
+  const handleSelectCamera = (preset: CameraPreset) => {
+    setCameraPreset(preset);
+    setCameraTrigger((c) => c + 1);
+  };
 
-  const handleToggleSimMode = useCallback(() => {
-    setSimMode((prev) => {
-      const next = !prev;
-      if (next) {
-        setGuideOpen(false);
-        setSelectedPartId(null);
-        setExplodePercent(0);
-        setPose('stowed');
-        setSimPlaying(true);
-        setSimResetSignal((c) => c + 1);
-      } else {
-        setSimPlaying(false);
-      }
-      return next;
-    });
-  }, []);
+  const handleReadyDiagnostics = useCallback(
+    (scales: ScaleCheckResult[], collisions: CollisionScanResult[]) => {
+      setScaleChecks(scales);
+      setCollisionScans(collisions);
+    },
+    []
+  );
 
-  // Thử T8: bật → vào chế độ sim 16 s (dừng vít giữa chừng); tắt → về sim 180 s.
-  const handleToggleT8TestMode = useCallback(() => {
-    setT8TestMode((prev) => !prev);
-    setSimMode(true);
-    setSimPlaying(true);
-    setSimResetSignal((c) => c + 1);
-  }, []);
+  const handleRescanCollisions = () => {
+    const results = viewportRef.current?.runCollisionSuite();
+    if (results) setCollisionScans(results);
+    const scales = viewportRef.current?.getScaleChecks();
+    if (scales) setScaleChecks(scales);
+  };
 
-  const handleOpenDeliverables = useCallback(() => {
-    const report = viewportRef.current?.getCollisionAndScaleReport() ?? null;
-    setAuditReport(report);
-    setDeliverablesOpen(true);
-  }, []);
-
-  const handleExportSTL = useCallback((partId: string) => {
-    const stl = viewportRef.current?.exportPartSTL(partId);
+  const handleExportStl = (id: ModuleId) => {
+    const stl = viewportRef.current?.exportModuleStl(id);
     if (!stl) return;
-    const spec = PARTS_BY_ID[partId];
-    downloadTextFile(`${spec?.code ?? partId}.stl`, stl, 'model/stl');
-  }, []);
+    const mod = BOT2_MODULES.find((m) => m.id === id);
+    const fname = `${mod?.code ?? id}_${id}.stl`;
+    triggerTextDownload(fname, stl, "model/stl");
+  };
 
-  const handleAskEngineer = useCallback((part: RobotPartSpec) => {
-    setEngineerOpen(true);
-    setPendingPrompt(
-      `Phân tích chi tiết ${part.code} (${part.name}, ${part.material}, ${part.dimensionsMm}) trên Bot 2 Mẫu B: lưu ý gia công, dung sai lắp ghép M3 và rủi ro cần thử thật.`
-    );
-  }, []);
+  const handleSimTogglePlay = () => {
+    setExplodeProgress(0);
+    setAssemblyStage(ASSEMBLY_STEPS.length);
+    setIsolateSelected(false);
+    setSimulation((s) => ({
+      ...s,
+      playing: !s.playing,
+      timeSec: s.timeSec >= 180 ? 0 : s.timeSec,
+      showArena: true,
+    }));
+  };
 
-  // Keyboard shortcut 'H' to toggle dock visibility
-  useEffect(() => {
-    const onKeyDown = (e: KeyboardEvent) => {
-      if (
-        e.target instanceof HTMLInputElement ||
-        e.target instanceof HTMLTextAreaElement
-      ) {
-        return;
+  const handleSimSeek = (timeSec: number) => {
+    setExplodeProgress(0);
+    setSimulation((s) => ({ ...s, timeSec, showArena: true }));
+  };
+
+  const handleSimReset = () => {
+    setSimulation((s) => ({ ...s, playing: false, timeSec: 0 }));
+    handleSelectCamera("iso");
+  };
+
+  const handleToggleRecording = () => {
+    if (isRecording) {
+      viewportRef.current?.stopRecordingWebm();
+    } else {
+      const started = viewportRef.current?.startRecordingWebm();
+      if (started && !simulation.playing) {
+        handleSimTogglePlay();
       }
-      if (e.key.toLowerCase() === 'h') {
-        setDockCollapsed((prev) => !prev);
-      }
-    };
-    window.addEventListener('keydown', onKeyDown);
-    return () => window.removeEventListener('keydown', onKeyDown);
-  }, []);
+    }
+  };
+
+  const handleToggleClimbMode = () => {
+    setParametricConfig((prev) => ({
+      ...prev,
+      climbMode:
+        prev.climbMode === "keep-climb" ? "defer-climb-t4" : "keep-climb",
+    }));
+  };
+
+  const handleSimTick = useCallback(
+    (nextSec: number, readout: SimulationReadout) => {
+      setSimReadout(readout);
+      setSimulation((prev) =>
+        Math.abs(prev.timeSec - nextSec) > 0.05
+          ? { ...prev, timeSec: nextSec }
+          : prev
+      );
+    },
+    []
+  );
+
+  const handleSimFinished = useCallback(() => {
+    setSimulation((prev) => ({ ...prev, playing: false, timeSec: 180 }));
+    if (isRecording) {
+      viewportRef.current?.stopRecordingWebm();
+    }
+  }, [isRecording]);
 
   return (
-    <div className="relative h-screen w-screen overflow-hidden bg-[#eef1f5] font-sans text-slate-900">
-      {/* Full-bleed 3D CAD & Simulation Viewport */}
-      <RobotViewport
-        ref={viewportRef}
-        pose={pose}
-        explodePercent={explodePercent}
-        showDimensions={showDimensions}
-        showGrid={showGrid}
-        micaWireframe={micaWireframe}
-        autoRotate={autoRotate}
-        selectedPartId={selectedPartId}
-        highlightedPartIds={highlightedPartIds}
-        resetSignal={resetSignal}
-        simMode={simMode}
-        simPlaying={simPlaying}
-        simSpeed={simSpeed}
-        simResetSignal={simResetSignal}
-        t8TestMode={t8TestMode}
-        onSelectPart={(id) => {
-          setSelectedPartId(id);
-          if (id) setEngineerOpen(false);
-        }}
-        onSimTelemetry={setSimTelemetry}
-        onRecordingChange={setIsRecording}
-      />
-
-      {/* Clean 3-Zone Top Navigation Bar */}
-      <header className="fixed left-0 right-0 top-0 z-30 flex h-13 items-center justify-between border-b border-slate-200 bg-white px-4">
-        {/* Zone 1: Brand Title */}
-        <div className="flex items-center gap-3 min-w-0">
-          <h1 className="truncate text-sm font-bold tracking-tight text-slate-900">
-            Bot 2 · ThingBot 02 (Mẫu B)
-          </h1>
-          <span className="hidden text-xs text-slate-500 sm:inline">
-            Vòng 2 · 24 mảnh (12 chốt + 12 chờ đo) · Vít Ø50/ống Ø56 · Tháp ±180° · 1:1 mm
-          </span>
+    <div className="relative flex h-screen w-screen flex-col overflow-hidden bg-[#eef3f8] text-slate-900">
+      {/* Clean Top Engineering Bar (Zero backdrop-filter over WebGL, P2-02 title visible) */}
+      <header className="z-30 flex h-12 shrink-0 items-center justify-between border-b border-slate-300 bg-white px-4">
+        <div className="flex min-w-0 items-center gap-3">
+          <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-md bg-cyan-800 font-mono text-xs font-bold text-white">
+            B2
+          </div>
+          <div className="min-w-0">
+            <h1 className="truncate text-sm font-bold tracking-tight text-slate-900">
+              FANROC 2026–2027 · CYAN FLAMES · Bot 2 — Mẫu B (Lệnh 02 · B01–B24)
+            </h1>
+            <p className="hidden truncate font-mono text-[10px] text-slate-500 md:block">
+              Vít tải Ø50/56 ≥133 rpm + Khóa xoay ≥66.4° + Cốc Gimbal 188.5 mm (187–190) + Cờ B15 + Leo xà 657.4 mm / Hoãn leo T4 · 1:1 mm
+            </p>
+          </div>
         </div>
 
-        {/* Zone 2: Primary Actions */}
-        <nav className="flex items-center gap-1.5">
+        <nav className="flex items-center gap-1">
+          {(
+            [
+              { id: "b24-parts", label: "24 Mảnh B01–B24", icon: Sliders },
+              { id: "tests-modules", label: "T1–T8 & 13 Cụm", icon: FlaskConical },
+              { id: "cad-files", label: "DXF / STL", icon: FileCode2 },
+              { id: "bom", label: "BOM Giá", icon: Package },
+              { id: "verification", label: "R01 · Cổng · 8B", icon: ShieldCheck },
+            ] as const
+          ).map((btn) => {
+            const Icon = btn.icon;
+            const active = drawerOpen && drawerTab === btn.id;
+            return (
+              <button
+                key={btn.id}
+                onClick={() => handleOpenDrawerTab(btn.id)}
+                className={`flex items-center gap-1.5 rounded-md px-2.5 py-1.5 text-xs font-semibold transition-colors ${
+                  active
+                    ? "bg-slate-900 text-white"
+                    : "text-slate-700 hover:bg-slate-100"
+                }`}
+              >
+                <Icon className="h-3.5 w-3.5" />
+                <span className="hidden sm:inline">{btn.label}</span>
+              </button>
+            );
+          })}
+
+          <div className="mx-1 h-4 w-px bg-slate-200" />
+
           <button
-            type="button"
-            onClick={handleToggleSimMode}
-            className={`flex items-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-xs font-semibold transition-colors ${
-              simMode
-                ? 'border-emerald-700 bg-emerald-700 text-white'
-                : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-50'
-            }`}
-          >
-            <PlayCircle className="h-3.5 w-3.5" />
-            Mô phỏng 180s
-          </button>
-          <button
-            type="button"
             onClick={() => {
-              setSimMode(false);
-              setSimPlaying(false);
-              setGuideOpen((prev) => !prev);
+              setDrawerOpen(false);
+              setAiOpen((o) => !o);
             }}
-            className={`flex items-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-xs font-semibold transition-colors ${
-              guideOpen
-                ? 'border-slate-900 bg-slate-900 text-white'
-                : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-50'
+            className={`flex items-center gap-1.5 rounded-md border px-2.5 py-1.5 text-xs font-semibold transition-colors ${
+              aiOpen
+                ? "border-cyan-700 bg-cyan-700 text-white"
+                : "border-slate-300 bg-white text-slate-700 hover:bg-slate-50"
             }`}
           >
-            <ListChecks className="h-3.5 w-3.5" />
-            <span className="hidden md:inline">Lắp ráp 12 bước</span>
-          </button>
-          <button
-            type="button"
-            onClick={handleOpenDeliverables}
-            className="flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50"
-          >
-            <FileSpreadsheet className="h-3.5 w-3.5" />
-            <span className="hidden md:inline">Hồ sơ chế tạo</span>
-          </button>
-          <button
-            type="button"
-            onClick={() => setResetSignal((c) => c + 1)}
-            title="Đặt lại góc nhìn chuẩn"
-            className="flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50"
-          >
-            <RotateCcw className="h-3.5 w-3.5" />
-            <span className="hidden lg:inline">Đặt lại góc nhìn</span>
+            <Sparkles className="h-3.5 w-3.5" />
+            <span className="hidden lg:inline">Cố vấn AI</span>
           </button>
         </nav>
-
-        {/* Zone 3: Engineer AI CTA */}
-        <button
-          type="button"
-          onClick={() => {
-            setEngineerOpen((prev) => !prev);
-            setSelectedPartId(null);
-          }}
-          className={`flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors ${
-            engineerOpen
-              ? 'bg-orange-600 text-white hover:bg-orange-700'
-              : 'bg-slate-900 text-white hover:bg-slate-800'
-          }`}
-        >
-          <Bot className="h-3.5 w-3.5" />
-          Kỹ sư AI
-        </button>
       </header>
 
-      {/* Compact Material Legend (Bottom-Left, hidden when Assembly Drawer is open) */}
-      {!guideOpen && !dockCollapsed && (
-        <div className="pointer-events-none fixed bottom-24 left-4 z-20 hidden rounded-lg border border-slate-200 bg-white/95 px-3 py-2 shadow-sm xl:block">
-          <div className="mb-1.5 text-[10px] font-semibold uppercase tracking-wider text-slate-500">
-            Vật liệu · Tỉ lệ 1 unit = 1 mm
-          </div>
-          <div className="grid grid-cols-2 gap-x-4 gap-y-1">
-            {MATERIAL_LEGEND.map((item) => (
-              <div key={item.key} className="flex items-center gap-1.5 text-[11px] text-slate-700">
-                <span
-                  className="inline-block h-2.5 w-2.5 shrink-0 rounded-[2px]"
-                  style={{
-                    backgroundColor: item.swatch,
-                    border: `1px solid ${item.border ?? '#cbd5e1'}`,
-                  }}
-                />
-                <span>{item.label}</span>
-              </div>
-            ))}
-          </div>
-        </div>
-      )}
+      {/* Main 3D WebGL Viewport */}
+      <main className="relative flex-1 overflow-hidden">
+        <CadViewport
+          ref={viewportRef}
+          explodeProgress={explodeProgress}
+          assemblyStage={assemblyStage}
+          selectedModuleId={selectedModuleId}
+          isolateSelected={isolateSelected}
+          xrayMode={xrayMode}
+          showEnvelope={showEnvelope}
+          cameraPreset={cameraPreset}
+          cameraTrigger={cameraTrigger}
+          simulation={simulation}
+          parametricConfig={parametricConfig}
+          onSelectModule={(id) => {
+            setSelectedModuleId(id);
+            if (!id) setIsolateSelected(false);
+          }}
+          onSimTimeTick={handleSimTick}
+          onSimFinished={handleSimFinished}
+          onRecordingChange={setIsRecording}
+          onReadyDiagnostics={handleReadyDiagnostics}
+        />
 
-      {/* Assembly 12-Step Drawer */}
-      <AssemblyGuideDrawer
-        open={guideOpen}
-        activeStep={activeStep}
-        onSelectStep={setActiveStep}
-        onClose={() => setGuideOpen(false)}
-      />
+        {/* Bottom Collapsible Control Dock */}
+        <BottomControlDock
+          explodeProgress={explodeProgress}
+          onExplodeChange={(v) => {
+            setExplodeProgress(v);
+            if (v > 0 && simulation.playing) {
+              setSimulation((s) => ({ ...s, playing: false }));
+            }
+          }}
+          xrayMode={xrayMode}
+          onToggleXray={() => setXrayMode((x) => !x)}
+          showEnvelope={showEnvelope}
+          onToggleEnvelope={() => setShowEnvelope((e) => !e)}
+          onSelectCamera={handleSelectCamera}
+          simulation={simulation}
+          simReadout={simReadout}
+          parametricConfig={parametricConfig}
+          onToggleClimbMode={handleToggleClimbMode}
+          onSimTogglePlay={handleSimTogglePlay}
+          onSimSeek={handleSimSeek}
+          onSimSpeedChange={(speed) => setSimulation((s) => ({ ...s, speed }))}
+          onSimToggleArena={() =>
+            setSimulation((s) => ({ ...s, showArena: !s.showArena }))
+          }
+          onSimReset={handleSimReset}
+          isRecording={isRecording}
+          onToggleRecording={handleToggleRecording}
+        />
 
-      {/* Selected Part Technical Inspector */}
-      <PartInspector
-        part={selectedPart}
-        onClose={() => setSelectedPartId(null)}
-        onAskEngineer={handleAskEngineer}
-        onDownloadSTL={(part) => handleExportSTL(part.id)}
-      />
+        {/* Unified Engineering Slide-Over Drawer */}
+        <EngineeringDrawer
+          open={drawerOpen}
+          activeTab={drawerTab}
+          onTabChange={setDrawerTab}
+          onClose={() => setDrawerOpen(false)}
+          selectedModuleId={selectedModuleId}
+          isolateSelected={isolateSelected}
+          onSelectModule={setSelectedModuleId}
+          onToggleIsolate={() => setIsolateSelected((i) => !i)}
+          assemblyStage={assemblyStage}
+          onAssemblyStageChange={(stage) => {
+            setAssemblyStage(stage);
+            setIsolateSelected(false);
+          }}
+          parametricConfig={parametricConfig}
+          onParametricChange={setParametricConfig}
+          scaleChecks={scaleChecks}
+          collisionScans={collisionScans}
+          onRescanCollisions={handleRescanCollisions}
+          onExportStl={handleExportStl}
+        />
 
-      {/* Engineer AI Side Panel */}
-      <EngineerAssistant
-        open={engineerOpen}
-        onClose={() => setEngineerOpen(false)}
-        contextPart={selectedPart}
-        pendingPrompt={pendingPrompt}
-        onClearPendingPrompt={() => setPendingPrompt(null)}
-      />
-
-      {/* Bottom Collapsible Control & 180s Simulation Dock */}
-      <ControlDock
-        collapsed={dockCollapsed}
-        onToggleCollapsed={() => setDockCollapsed((p) => !p)}
-        pose={pose}
-        onSelectPose={handleSelectPose}
-        explodePercent={explodePercent}
-        onExplodeChange={handleExplodeChange}
-        showDimensions={showDimensions}
-        onToggleDimensions={() => setShowDimensions((p) => !p)}
-        showGrid={showGrid}
-        onToggleGrid={() => setShowGrid((p) => !p)}
-        micaWireframe={micaWireframe}
-        onToggleMicaWireframe={() => setMicaWireframe((p) => !p)}
-        autoRotate={autoRotate}
-        onToggleAutoRotate={() => setAutoRotate((p) => !p)}
-        simMode={simMode}
-        simPlaying={simPlaying}
-        simSpeed={simSpeed}
-        simTelemetry={simTelemetry}
-        onToggleSimPlaying={() => setSimPlaying((p) => !p)}
-        onChangeSimSpeed={setSimSpeed}
-        onResetSim={() => {
-          setSimResetSignal((c) => c + 1);
-          setSimPlaying(true);
-        }}
-        t8TestMode={t8TestMode}
-        onToggleT8TestMode={handleToggleT8TestMode}
-        isRecording={isRecording}
-        onToggleRecording={() => {
-          viewportRef.current?.toggleRecording();
-        }}
-      />
-
-      {/* Manufacturing Deliverables & Audit Modal (R01, Ports, Collision, DXF/SVG, STL, BOM, K-B1..B6) */}
-      <DeliverablesModal
-        open={deliverablesOpen}
-        onClose={() => setDeliverablesOpen(false)}
-        auditReport={auditReport}
-        onExportSTL={handleExportSTL}
-        onFocusPart={(partId) => {
-          setSimMode(false);
-          setSelectedPartId(partId);
-        }}
-      />
+        {/* Optional Non-Blocking AI Engineer Drawer */}
+        <AiEngineerDrawer
+          open={aiOpen}
+          onClose={() => setAiOpen(false)}
+          selectedModuleId={selectedModuleId}
+        />
+      </main>
     </div>
   );
 }
