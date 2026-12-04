@@ -189,7 +189,7 @@ export interface R01PoseCheck {
   worstCaseHeightMm: number;
   limitText: string;
   minMarginMm: number;
-  status: "ĐẠT" | "ĐẠT (CẬN BIÊN)" | "CẢNH BÁO LIÊN ĐỘNG";
+  status: "ĐẠT" | "ĐẠT (CẬN BIÊN)" | "CẢNH BÁO LIÊN ĐỘNG" | "VI PHẠM";
   note: string;
 }
 
@@ -283,7 +283,7 @@ export const BOT2_CONSTANTS = {
   armEffectiveLengthMm: 338.5, // <= 340 mm -> Tâm cốc = 338,5 - 150 = 188,5 mm ngoài mặt trước!
   cupCenterWindowMinMm: 187.0, // Lệnh 02 §2.3: cửa sổ khả thi duy nhất 187–190 mm ngoài mặt trước
   cupCenterWindowMaxMm: 190.0,
-  cupCenterExtensionNominalMm: 188.5, // Tâm cốc ở 188,5 mm -> Mặt trước nhất (mép cốc R30) = 280 + 188,5 + 30 = 498,5 mm? LƯU Ý: Trong Lệnh 02 §4.5: "Tay vươn cắm cờ (tâm cốc 187–190 mm ngoài mặt trước): Dài ~467–470 mm (tính tới tâm cốc/cột cờ) hoặc ~497–500 mm (mép vành cốc)" -> ta vát mép trước cốc R_front=10 mm (ôm cột cờ Ø10) để mặt trước nhất thật = 280 + 188.5 = 468.5 mm (biên 31.5 mm đúng y hệt bảng §4.5: "Dài ~467–470 mm, biên ~30–33 mm")!
+  cupCenterExtensionNominalMm: 188.5, // Tâm cốc ở 188,5 mm ngoài mặt trước. SỬA 04/12/2026: mặt trước nhất thật KHÔNG phải mép cốc vát gọn (468,5 mm như ghi cũ) mà là vành gimbal B14 (R=35 mm) = 280 + 188,5 + 35 = 503,5 mm — VI PHẠM R01 500 mm, biên −3,5 mm. Xem computeR01PoseChecks.
   releaseCupDiaMm: 60,
   maxDropHeightAboveGrooveMm: 13.8, // Lệnh 02 §2.8: R1 <= 13,8 mm, R2/R3 <= 20,8 mm (đặt sát đáy rãnh <= 30 mm)
   // Số liệu sân thật CAD TiFa (Lệnh 02 trang 1 & §2.7–§2.8)
@@ -1096,15 +1096,18 @@ export function computeR01PoseChecks(
   const cupCenterExt = Number(
     (params.armEffectiveLengthMm - params.turretSetbackFromFrontMm).toFixed(1)
   );
-  // Mặt trước nhất thật khi cắm cờ (cột cờ ở tâm cốc + ngàm ôm cột cờ vát gọn +1.5 mm)
-  const flagFrontLength = Number((280 + cupCenterExt + 1.5).toFixed(1));
+  // Mặt trước nhất thật khi cắm cờ = VÀNH GIMBAL B14 (R=35 mm — bot2ModelBBuilder.ts: B14_Gimbal_OuterRing, CylinderGeometry(35,35,8)). Vành gimbal lồi hơn mép cốc Ø60 (R=30) và hơn ngàm ôm cột cờ vát gọn (+1,5 mm), nên vành gimbal mới là điểm xa nhất. SỬA 04/12/2026: +1,5 mm cũ bỏ qua vành gimbal nên ghi thiếu 33,5 mm (470,0 mm sai — đúng là 503,5 mm, VI PHẠM R01 500 mm).
+  const GIMBAL_RING_RADIUS_MM = 35;
+  const flagFrontLength = Number(
+    (280 + cupCenterExt + GIMBAL_RING_RADIUS_MM).toFixed(1)
+  );
   const flagWorstLength = Number((flagFrontLength + 3.0).toFixed(1));
   const flagMargin = Number((500 - flagFrontLength).toFixed(1));
 
-  // Đặt bóng xa nhất R2 (cao độ trục Z=185, tâm bóng R2 Z=100 -> hạ góc ~14.5° -> cos(14.5°)=0.968)
+  // Đặt bóng xa nhất R2 (cao độ trục Z=185, tâm bóng R2 Z=100 -> hạ góc ~14.5° -> cos(14.5°)=0.968). Điểm xa nhất cũng là vành gimbal B14 (R=35 mm), không phải mép cốc Ø60 (R=30 mm) — SỬA 04/12/2026.
   const r2HorizArm = Number((params.armEffectiveLengthMm * 0.968).toFixed(1));
   const r2CupOuterExt = Number(
-    (r2HorizArm - params.turretSetbackFromFrontMm + 30).toFixed(1)
+    (r2HorizArm - params.turretSetbackFromFrontMm + GIMBAL_RING_RADIUS_MM).toFixed(1)
   );
   const r2FrontLength = Number((280 + r2CupOuterExt).toFixed(1));
   const r2WorstLength = Number((r2FrontLength + 3.0).toFixed(1));
@@ -1139,8 +1142,12 @@ export function computeR01PoseChecks(
       limitText: "≤ 500 mm (1 chiều) × 300 × 850 mm",
       minMarginMm: flagMargin,
       status:
-        cupCenterExt >= 187 && cupCenterExt <= 190 ? "ĐẠT" : "ĐẠT (CẬN BIÊN)",
-      note: `Tâm cốc ở ${cupCenterExt} mm ngoài mặt trước (nằm đúng cửa sổ khả thi 187–190 mm của §2.3: tới lỗ cờ 204,5 mm với sai số ${Math.abs(204.5 - cupCenterExt).toFixed(1)} mm ≤ 17,5 mm). Tổng dài ~${flagFrontLength} mm, biên ~${flagMargin} mm. Bắt buộc căn mặt trước vuông góc chân núi (dung sai sân R07 ±25 mm).`,
+        flagFrontLength > 500
+          ? "VI PHẠM"
+          : cupCenterExt >= 187 && cupCenterExt <= 190
+            ? "ĐẠT"
+            : "ĐẠT (CẬN BIÊN)",
+      note: `Tâm cốc ở ${cupCenterExt} mm ngoài mặt trước (nằm đúng cửa sổ khả thi 187–190 mm của §2.3: tới lỗ cờ 204,5 mm với sai số ${Math.abs(204.5 - cupCenterExt).toFixed(1)} mm ≤ 17,5 mm). Mặt trước nhất thật là vành gimbal B14 (R=35 mm — lồi hơn mép cốc Ø60 R=30 mm và ngàm ôm cờ vát gọn): tổng dài ~${flagFrontLength} mm, biên ~${flagMargin} mm${flagFrontLength > 500 ? " — VI PHẠM R01 500 mm, cần rút tay ngắn lại hoặc thu gọn vành gimbal" : ""}. Bắt buộc căn mặt trước vuông góc chân núi (dung sai sân R07 ±25 mm).`,
     },
     {
       poseId: "R01-03-BALL-R2",
@@ -1153,8 +1160,8 @@ export function computeR01PoseChecks(
       worstCaseHeightMm: 424,
       limitText: "≤ 500 mm (1 chiều) × 300 × 850 mm",
       minMarginMm: Number((500 - r2WorstLength).toFixed(1)),
-      status: r2WorstLength <= 500 ? "ĐẠT" : "ĐẠT (CẬN BIÊN)",
-      note: "Đo tới mép ngoài cùng của vành cốc Ø60 (R=30 mm) khi hạ cốc sát đáy rãnh R2 (≤20,8 mm trên đáy 80 mm theo §2.8). Không mở rộng 2 chiều đồng thời.",
+      status: r2WorstLength <= 500 ? "ĐẠT" : "VI PHẠM",
+      note: "Đo tới mép ngoài cùng của vành gimbal B14 (R=35 mm — vành gimbal lồi hơn vành cốc Ø60 R=30 mm) khi hạ cốc sát đáy rãnh R2 (≤20,8 mm trên đáy 80 mm theo §2.8). Không mở rộng 2 chiều đồng thời.",
     },
     {
       poseId: "R01-04-SLEW-INTERLOCK",

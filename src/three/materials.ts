@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import type { createProceduralTextures } from './textures';
 
 export interface RobotMaterialLibrary {
   formex: THREE.MeshStandardMaterial;
@@ -585,6 +586,401 @@ export function createRobotMaterials(
     dispose: () => {
       for (const m of allMaterials) m.dispose();
       for (const t of textures) t.dispose();
+    },
+  };
+}
+
+// =============================================================================
+// Thư viện vật liệu CAD cho app mới (CadViewport + bot2ModelBBuilder).
+// 33 key đúng theo mọi chỗ `materials.<key>` trong bot2ModelBBuilder.ts.
+// =============================================================================
+export interface CadMaterialLibrary {
+  arenaFireZone: THREE.MeshStandardMaterial;
+  arenaLadderSteel: THREE.MeshStandardMaterial;
+  arenaMountain: THREE.MeshStandardMaterial;
+  // augerTubeClear / micaClear: dùng MeshPhysicalMaterial khi chạy GPU thật,
+  // MeshStandardMaterial khi software GL (xem createCadMaterials) nên interface
+  // khai kiểu cha MeshStandardMaterial để nhận cả hai nhánh.
+  augerTubeClear: THREE.MeshStandardMaterial;
+  ballBlue: THREE.MeshStandardMaterial;
+  ballOrange: THREE.MeshStandardMaterial;
+  batteryCellBlue: THREE.MeshStandardMaterial;
+  brassStandoff: THREE.MeshStandardMaterial;
+  connectorWhite: THREE.MeshStandardMaterial;
+  dyneemaCable: THREE.MeshStandardMaterial;
+  flagRed: THREE.MeshStandardMaterial;
+  formexDark: THREE.MeshStandardMaterial;
+  formexWhite: THREE.MeshStandardMaterial;
+  gt2BeltBlack: THREE.MeshStandardMaterial;
+  micaClear: THREE.MeshStandardMaterial;
+  motorSteel: THREE.MeshStandardMaterial;
+  pcbCore: THREE.MeshStandardMaterial;
+  pcbShield: THREE.MeshStandardMaterial;
+  petgCyan: THREE.MeshStandardMaterial;
+  petgDark: THREE.MeshStandardMaterial;
+  petgOrange: THREE.MeshStandardMaterial;
+  petgSlate: THREE.MeshStandardMaterial;
+  rubberTire: THREE.MeshStandardMaterial;
+  servoMg996Black: THREE.MeshStandardMaterial;
+  servoSg90Blue: THREE.MeshStandardMaterial;
+  steelFastener: THREE.MeshStandardMaterial;
+  tcsSensorBlue: THREE.MeshStandardMaterial;
+  ttWhiteShaft: THREE.MeshStandardMaterial;
+  ttYellowAbs: THREE.MeshStandardMaterial;
+  wheelRimYellow: THREE.MeshStandardMaterial;
+  wormGearBrass: THREE.MeshStandardMaterial;
+  wormShaftSteel: THREE.MeshStandardMaterial;
+  dispose: () => void;
+  setXRayMode: (on: boolean) => void;
+}
+
+export function createCadMaterials(
+  textures: ReturnType<typeof createProceduralTextures>,
+  isSoftwareGl: boolean
+): CadMaterialLibrary {
+  // Tái dùng các texture bump/map đã có trong file; độ nét lấy từ floorGridMap.
+  const maxAnisotropy = textures.floorGridMap.anisotropy;
+  const localTextures: THREE.Texture[] = [];
+
+  const formexBump = createFormexBumpTexture(maxAnisotropy);
+  const fdmBump = createFdmLayerBumpTexture(maxAnisotropy);
+  const beltMap = createBeltTreadTexture(maxAnisotropy);
+  const tireBump = createTireTreadBumpTexture(maxAnisotropy);
+  const pcbMap = createThingBotPcbTexture(maxAnisotropy);
+  const flagMap = createFlagTexture(maxAnisotropy);
+  localTextures.push(formexBump, fdmBump, beltMap, tireBump, pcbMap, flagMap);
+
+  // Ống trong suốt: dùng MeshStandardMaterial khi chạy software GL cho nhẹ.
+  const clearMat = (
+    color: number,
+    opacity: number
+  ): THREE.MeshPhysicalMaterial | THREE.MeshStandardMaterial =>
+    isSoftwareGl
+      ? new THREE.MeshStandardMaterial({
+          color,
+          roughness: 0.08,
+          metalness: 0.0,
+          transparent: true,
+          opacity,
+          depthWrite: false,
+          side: THREE.DoubleSide,
+        })
+      : new THREE.MeshPhysicalMaterial({
+          color,
+          roughness: 0.08,
+          metalness: 0.0,
+          clearcoat: 1.0,
+          clearcoatRoughness: 0.06,
+          transparent: true,
+          opacity,
+          depthWrite: false,
+          side: THREE.DoubleSide,
+        });
+
+  const arenaFireZone = new THREE.MeshStandardMaterial({
+    color: 0xf97316,
+    roughness: 0.8,
+    metalness: 0.02,
+    transparent: true,
+    opacity: 0.32,
+  });
+
+  const arenaLadderSteel = new THREE.MeshStandardMaterial({
+    color: 0x94a3b8,
+    roughness: 0.35,
+    metalness: 0.85,
+  });
+
+  const arenaMountain = new THREE.MeshStandardMaterial({
+    color: 0x64748b,
+    roughness: 0.85,
+    metalness: 0.04,
+  });
+
+  const augerTubeClear = clearMat(0xbae6fd, 0.3);
+
+  const ballBlue = new THREE.MeshStandardMaterial({
+    color: 0x0ea5e9,
+    roughness: 0.5,
+    metalness: 0.0,
+  });
+
+  const ballOrange = new THREE.MeshStandardMaterial({
+    color: 0xf97316,
+    roughness: 0.5,
+    metalness: 0.0,
+  });
+
+  const batteryCellBlue = new THREE.MeshStandardMaterial({
+    color: 0x0284c7,
+    roughness: 0.3,
+    metalness: 0.25,
+  });
+
+  const brassStandoff = new THREE.MeshStandardMaterial({
+    color: 0xd4a63a,
+    roughness: 0.28,
+    metalness: 0.86,
+  });
+
+  const connectorWhite = new THREE.MeshStandardMaterial({
+    color: 0xf1f5f9,
+    roughness: 0.4,
+    metalness: 0.02,
+  });
+
+  const dyneemaCable = new THREE.MeshStandardMaterial({
+    color: 0x334155,
+    roughness: 0.7,
+    metalness: 0.05,
+  });
+
+  const flagRed = new THREE.MeshStandardMaterial({
+    map: flagMap,
+    roughness: 0.78,
+    metalness: 0.02,
+    side: THREE.DoubleSide,
+  });
+
+  const formexDark = new THREE.MeshStandardMaterial({
+    color: 0x4a7d5e,
+    roughness: 0.78,
+    metalness: 0.02,
+    bumpMap: formexBump,
+    bumpScale: 0.35,
+  });
+
+  const formexWhite = new THREE.MeshStandardMaterial({
+    color: 0xf1f5f9,
+    roughness: 0.78,
+    metalness: 0.02,
+    bumpMap: formexBump,
+    bumpScale: 0.35,
+  });
+
+  const gt2BeltBlack = new THREE.MeshStandardMaterial({
+    map: beltMap,
+    roughness: 0.85,
+    metalness: 0.04,
+  });
+
+  const micaClear = clearMat(0x7dd3fc, isSoftwareGl ? 0.32 : 0.28);
+
+  const motorSteel = new THREE.MeshStandardMaterial({
+    color: 0xcbd5e1,
+    roughness: 0.26,
+    metalness: 0.86,
+  });
+
+  const pcbCore = new THREE.MeshStandardMaterial({
+    map: pcbMap,
+    roughness: 0.36,
+    metalness: 0.14,
+  });
+
+  const pcbShield = new THREE.MeshStandardMaterial({
+    color: 0x94a3b8,
+    roughness: 0.3,
+    metalness: 0.9,
+  });
+
+  const petgCyan = new THREE.MeshStandardMaterial({
+    color: 0x06b6d4,
+    roughness: 0.42,
+    metalness: 0.05,
+    bumpMap: fdmBump,
+    bumpScale: 0.25,
+  });
+
+  const petgDark = new THREE.MeshStandardMaterial({
+    color: 0x262c35,
+    roughness: 0.55,
+    metalness: 0.05,
+    bumpMap: fdmBump,
+    bumpScale: 0.25,
+  });
+
+  const petgOrange = new THREE.MeshStandardMaterial({
+    color: 0xea6c1e,
+    roughness: 0.42,
+    metalness: 0.05,
+    bumpMap: fdmBump,
+    bumpScale: 0.25,
+  });
+
+  const petgSlate = new THREE.MeshStandardMaterial({
+    color: 0x475569,
+    roughness: 0.5,
+    metalness: 0.05,
+    bumpMap: fdmBump,
+    bumpScale: 0.25,
+  });
+
+  const rubberTire = new THREE.MeshStandardMaterial({
+    color: 0x1e242b,
+    roughness: 0.88,
+    metalness: 0.02,
+    bumpMap: tireBump,
+    bumpScale: 1.0,
+  });
+
+  const servoMg996Black = new THREE.MeshStandardMaterial({
+    color: 0x1e293b,
+    roughness: 0.5,
+    metalness: 0.1,
+  });
+
+  const servoSg90Blue = new THREE.MeshStandardMaterial({
+    color: 0x2563eb,
+    roughness: 0.34,
+    metalness: 0.06,
+  });
+
+  const steelFastener = new THREE.MeshStandardMaterial({
+    color: 0xdbe2ea,
+    roughness: 0.18,
+    metalness: 0.92,
+  });
+
+  const tcsSensorBlue = new THREE.MeshStandardMaterial({
+    color: 0x0284c7,
+    roughness: 0.35,
+    metalness: 0.1,
+  });
+
+  const ttWhiteShaft = new THREE.MeshStandardMaterial({
+    color: 0xf8fafc,
+    roughness: 0.3,
+    metalness: 0.6,
+  });
+
+  const ttYellowAbs = new THREE.MeshStandardMaterial({
+    color: 0xf2c51d,
+    roughness: 0.38,
+    metalness: 0.04,
+  });
+
+  const wheelRimYellow = new THREE.MeshStandardMaterial({
+    color: 0xeab308,
+    roughness: 0.35,
+    metalness: 0.06,
+  });
+
+  const wormGearBrass = new THREE.MeshStandardMaterial({
+    color: 0xd4a63a,
+    roughness: 0.28,
+    metalness: 0.86,
+  });
+
+  const wormShaftSteel = new THREE.MeshStandardMaterial({
+    color: 0x94a3b8,
+    roughness: 0.25,
+    metalness: 0.9,
+  });
+
+  const allMaterials: THREE.Material[] = [
+    arenaFireZone,
+    arenaLadderSteel,
+    arenaMountain,
+    augerTubeClear,
+    ballBlue,
+    ballOrange,
+    batteryCellBlue,
+    brassStandoff,
+    connectorWhite,
+    dyneemaCable,
+    flagRed,
+    formexDark,
+    formexWhite,
+    gt2BeltBlack,
+    micaClear,
+    motorSteel,
+    pcbCore,
+    pcbShield,
+    petgCyan,
+    petgDark,
+    petgOrange,
+    petgSlate,
+    rubberTire,
+    servoMg996Black,
+    servoSg90Blue,
+    steelFastener,
+    tcsSensorBlue,
+    ttWhiteShaft,
+    ttYellowAbs,
+    wheelRimYellow,
+    wormGearBrass,
+    wormShaftSteel,
+  ];
+
+  // Nhóm vỏ đặc dùng cho chế độ X-quang; chụp lại trạng thái gốc để khôi phục.
+  // (micaClear vốn đã trong suốt opacity ~0.28 nên khôi phục theo giá trị gốc,
+  // không ép thành đục như vật liệu đặc.)
+  const shellMaterials: THREE.Material[] = [
+    formexDark,
+    formexWhite,
+    micaClear,
+    petgDark,
+    petgSlate,
+    petgCyan,
+    petgOrange,
+  ];
+  const shellBase = shellMaterials.map((m) => ({
+    transparent: m.transparent,
+    opacity: m.opacity,
+    depthWrite: m.depthWrite,
+  }));
+
+  return {
+    arenaFireZone,
+    arenaLadderSteel,
+    arenaMountain,
+    augerTubeClear,
+    ballBlue,
+    ballOrange,
+    batteryCellBlue,
+    brassStandoff,
+    connectorWhite,
+    dyneemaCable,
+    flagRed,
+    formexDark,
+    formexWhite,
+    gt2BeltBlack,
+    micaClear,
+    motorSteel,
+    pcbCore,
+    pcbShield,
+    petgCyan,
+    petgDark,
+    petgOrange,
+    petgSlate,
+    rubberTire,
+    servoMg996Black,
+    servoSg90Blue,
+    steelFastener,
+    tcsSensorBlue,
+    ttWhiteShaft,
+    ttYellowAbs,
+    wheelRimYellow,
+    wormGearBrass,
+    wormShaftSteel,
+    dispose: () => {
+      for (const m of allMaterials) m.dispose();
+      for (const t of localTextures) t.dispose();
+    },
+    setXRayMode: (on: boolean) => {
+      shellMaterials.forEach((m, i) => {
+        if (on) {
+          m.transparent = true;
+          m.opacity = 0.25;
+          m.depthWrite = false;
+        } else {
+          m.transparent = shellBase[i].transparent;
+          m.opacity = shellBase[i].opacity;
+          m.depthWrite = shellBase[i].depthWrite;
+        }
+        m.needsUpdate = true;
+      });
     },
   };
 }

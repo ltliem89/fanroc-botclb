@@ -953,9 +953,11 @@ export function EngineeringDrawer({
                       </span>
                       <span
                         className={`font-mono text-[11px] font-bold ${
-                          r.status.includes("CẢNH BÁO")
-                            ? "text-amber-700"
-                            : "text-emerald-700"
+                          r.status === "VI PHẠM"
+                            ? "text-red-600"
+                            : r.status.includes("CẢNH BÁO")
+                              ? "text-amber-700"
+                              : "text-emerald-700"
                         }`}
                       >
                         {r.status} (biên {r.minMarginMm} mm)
